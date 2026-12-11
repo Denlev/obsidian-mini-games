@@ -7392,7 +7392,1624 @@ const JET_I18N = {
 };
 for (const l in JET_I18N) Object.assign(I18N[l], JET_I18N[l]);
 
+/* ---------- Диско-блоки ---------- */
+
+const DW = 640;
+const DH = 420;
+const D_C = 18;
+const D_COLS = 10;
+const D_ROWS = 22; // the top 2 rows are hidden: pieces appear there
+const D_HID = 2;
+const D_BX = (DW - D_COLS * D_C) / 2;
+const D_BY = 46;
+const D_BH = (D_ROWS - D_HID) * D_C;
+const D_STEP = 1 / 120;
+const D_DAS = 0.16;
+const D_ARR = 0.045;
+const D_SOFT = 0.03;
+const D_LOCK = 0.5;
+const D_RESETS = 15;
+const D_CLEAR = 0.34;
+const D_MAXLVL = 20;
+const D_PAD = 3; // glow around a block sprite
+const D_BALL = { x: DW / 2, y: 22, r: 17 };
+
+const D_PIECES = {
+  I: { n: 4, c: [[0, 1], [1, 1], [2, 1], [3, 1]], col: 0 },
+  O: { n: 2, c: [[0, 0], [1, 0], [0, 1], [1, 1]], col: 1 },
+  T: { n: 3, c: [[1, 0], [0, 1], [1, 1], [2, 1]], col: 2 },
+  S: { n: 3, c: [[1, 0], [2, 0], [0, 1], [1, 1]], col: 3 },
+  Z: { n: 3, c: [[0, 0], [1, 0], [1, 1], [2, 1]], col: 4 },
+  J: { n: 3, c: [[0, 0], [0, 1], [1, 1], [2, 1]], col: 5 },
+  L: { n: 3, c: [[2, 0], [0, 1], [1, 1], [2, 1]], col: 6 },
+};
+const D_KINDS = Object.keys(D_PIECES);
+for (const k of D_KINDS) {
+  const p = D_PIECES[k];
+  p.rot = [p.c];
+  for (let r = 1; r < 4; r++) p.rot.push(p.rot[r - 1].map(([x, y]) => [p.n - 1 - y, x]));
+}
+
+/** [light, base, dark] for each piece colour; the last one is the grey of a finished game */
+const D_COLORS = [
+  ['#c4fcff', '#22d8f5', '#0a78a8'],
+  ['#fff4b0', '#ffd23a', '#c27f00'],
+  ['#ead0ff', '#a955ff', '#5a1cae'],
+  ['#c8ffd9', '#37e87a', '#0f8442'],
+  ['#ffc6d8', '#ff3d78', '#a20f3c'],
+  ['#c8d8ff', '#4a7dff', '#1b37a3'],
+  ['#ffdcb8', '#ff9330', '#ab4f00'],
+  ['#c3c6d6', '#6b7088', '#30334a'],
+];
+const D_GREY = 7;
+const D_LIGHTS = ['#ff4fd8', '#34e6ff', '#b26bff', '#ffd23a', '#4dff9a'];
+
+/** wall kicks: offsets tried in turn when a rotation is blocked (x right, y up) */
+const D_KICKS = {
+  '01': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '10': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '12': [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  '21': [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+  '23': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  '32': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '30': [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  '03': [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+};
+const D_KICKS_I = {
+  '01': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '10': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '12': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+  '21': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '23': [[0, 0], [2, 0], [-1, 0], [2, 1], [-1, -2]],
+  '32': [[0, 0], [-2, 0], [1, 0], [-2, -1], [1, 2]],
+  '30': [[0, 0], [1, 0], [-2, 0], [1, -2], [-2, 1]],
+  '03': [[0, 0], [-1, 0], [2, 0], [-1, 2], [2, -1]],
+};
+
+/** seconds for one row of fall at a level */
+function dGravity(level) {
+  return Math.pow(0.8 - (level - 1) * 0.007, level - 1);
+}
+
+function dRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+const D_FONT = '"Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+
+class DiscoGame {
+  constructor(host, ctx) {
+    this.ctx = ctx;
+    this.best = ctx.best || 0;
+    const st = ctx.loadState() || {};
+    this.startLevel = clamp(st.startLevel || 1, 1, 15);
+    this.wrap = el('div', 'mg-stage mg8-stage', host);
+    this.wrap.tabIndex = 0;
+    this.box = el('div', 'mg8-box', this.wrap);
+    this.canvas = el('canvas', 'mg8-canvas', this.box);
+    this.g = this.canvas.getContext('2d');
+    this.ui = el('div', 'mg8-ui', this.box);
+    this.scale = 1;
+    this.acc = 0;
+    this.t = 0;
+    this.beat = 0;
+    this.level = this.startLevel;
+    this.score = 0;
+    this.lines = 0;
+    this.parts = [];
+    this.pops = [];
+    this.trails = [];
+    this.flashes = [];
+    this.eq = new Array(11).fill(0.2);
+    this.eqBoost = 0;
+    this.keys = { left: false, right: false };
+    this.dir = 0;
+    this.soft = false;
+    this.cur = null;
+    this.queue = [];
+    this.holdKind = null;
+    this.grads = {};
+    this.spots = [];
+    for (let i = 0; i < 44; i++) {
+      this.spots.push({ x0: Math.random() * (DW + 60), y: 30 + Math.random() * (DH - 50), v: 14 + Math.random() * 16, r: 2 + Math.random() * 3.5, ph: Math.random() * 7 });
+    }
+    this.resetBoard(true);
+    this.state = 'menu';
+
+    this.onKey = (e) => this.keyDown(e);
+    this.onKeyUp = (e) => this.keyUp(e);
+    this.onBlur = () => {
+      this.keys.left = this.keys.right = false;
+      this.dir = 0;
+      this.soft = false;
+      if (this.state === 'play') this.pause();
+    };
+    this.onDown = (e) => this.pointerDown(e);
+    this.onMove = (e) => this.pointerMove(e);
+    this.onUp = (e) => this.pointerUp(e);
+    this.wrap.addEventListener('keydown', this.onKey);
+    this.wrap.addEventListener('keyup', this.onKeyUp);
+    this.wrap.addEventListener('blur', this.onBlur);
+    this.canvas.addEventListener('pointerdown', this.onDown);
+    this.canvas.addEventListener('pointermove', this.onMove);
+    this.canvas.addEventListener('pointerup', this.onUp);
+    this.canvas.addEventListener('pointercancel', this.onUp);
+
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(this.wrap);
+    this.resize();
+    this.showMenu();
+
+    this.last = performance.now();
+    this.loop = (now) => {
+      const dt = Math.min((now - this.last) / 1000, 0.1);
+      this.last = now;
+      this.acc += dt;
+      while (this.acc >= D_STEP) {
+        this.update(D_STEP);
+        this.acc -= D_STEP;
+      }
+      this.draw();
+      this.raf = requestAnimationFrame(this.loop);
+    };
+    this.raf = requestAnimationFrame(this.loop);
+    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+    this.wrap.removeEventListener('keydown', this.onKey);
+    this.wrap.removeEventListener('keyup', this.onKeyUp);
+    this.wrap.removeEventListener('blur', this.onBlur);
+    this.canvas.removeEventListener('pointerdown', this.onDown);
+    this.canvas.removeEventListener('pointermove', this.onMove);
+    this.canvas.removeEventListener('pointerup', this.onUp);
+    this.canvas.removeEventListener('pointercancel', this.onUp);
+    this.wrap.remove();
+  }
+
+  resize() {
+    const cw = this.wrap.clientWidth;
+    const ch = this.wrap.clientHeight;
+    if (!cw || !ch) return;
+    const s = Math.min(cw / DW, ch / DH);
+    const dpr = window.devicePixelRatio || 1;
+    this.box.style.width = Math.floor(DW * s) + 'px';
+    this.box.style.height = Math.floor(DH * s) + 'px';
+    this.canvas.width = Math.round(DW * s * dpr);
+    this.canvas.height = Math.round(DH * s * dpr);
+    this.scale = this.canvas.width / DW;
+    this.buildSprites();
+    this.buildBackground();
+    this.draw();
+  }
+
+  /* ----- board and pieces ----- */
+
+  resetBoard(decor) {
+    this.grid = [];
+    for (let r = 0; r < D_ROWS; r++) this.grid.push(new Array(D_COLS).fill(-1));
+    if (!decor) return;
+    // a colourful half-built stack for the title screen
+    const heights = [5, 6, 4, 7, 3, 0, 5, 6, 7, 4];
+    for (let c = 0; c < D_COLS; c++) {
+      for (let i = 0; i < heights[c]; i++) this.grid[D_ROWS - 1 - i][c] = (c * 3 + i * 5 + (i >> 1)) % 7;
+    }
+  }
+
+  fromBag() {
+    if (!this.bag || !this.bag.length) this.bag = shuffled(D_KINDS.slice());
+    return this.bag.pop();
+  }
+
+  fits(k, r, x, y) {
+    for (const [cx, cy] of D_PIECES[k].rot[r]) {
+      const gx = x + cx;
+      const gy = y + cy;
+      if (gx < 0 || gx >= D_COLS || gy >= D_ROWS) return false;
+      if (gy >= 0 && this.grid[gy][gx] >= 0) return false;
+    }
+    return true;
+  }
+
+  ghostY() {
+    const p = this.cur;
+    let y = p.y;
+    while (this.fits(p.k, p.r, p.x, y + 1)) y++;
+    return y;
+  }
+
+  spawn(kind) {
+    const k = kind || this.queue.shift();
+    if (!kind) this.queue.push(this.fromBag());
+    this.cur = { k, r: 0, x: k === 'O' ? 4 : 3, y: 1 };
+    if (!this.fits(k, 0, this.cur.x, 1)) {
+      if (this.fits(k, 0, this.cur.x, 0)) this.cur.y = 0;
+      else return this.gameOver();
+    }
+    this.fallT = 0;
+    this.lockT = 0;
+    this.resets = 0;
+    this.lowest = this.cur.y;
+    this.lastRot = false;
+  }
+
+  grounded() {
+    const p = this.cur;
+    return !this.fits(p.k, p.r, p.x, p.y + 1);
+  }
+
+  /** a move or turn on the ground restarts the lock timer, up to a limit */
+  moved() {
+    if (this.grounded() && this.resets < D_RESETS) {
+      this.lockT = 0;
+      this.resets++;
+    }
+  }
+
+  shift(dx) {
+    const p = this.cur;
+    if (!p || !this.fits(p.k, p.r, p.x + dx, p.y)) return false;
+    p.x += dx;
+    this.lastRot = false;
+    this.moved();
+    return true;
+  }
+
+  turn(dir) {
+    const p = this.cur;
+    if (!p || p.k === 'O') return;
+    const to = (p.r + dir + 4) % 4;
+    const kicks = (p.k === 'I' ? D_KICKS_I : D_KICKS)['' + p.r + to];
+    for (const [kx, ky] of kicks) {
+      if (this.fits(p.k, to, p.x + kx, p.y - ky)) {
+        p.x += kx;
+        p.y -= ky;
+        p.r = to;
+        this.lastRot = true;
+        this.moved();
+        return;
+      }
+    }
+  }
+
+  softStep() {
+    const p = this.cur;
+    if (!p || !this.fits(p.k, p.r, p.x, p.y + 1)) return false;
+    p.y++;
+    this.score += 1;
+    this.lastRot = false;
+    if (p.y > this.lowest) {
+      this.lowest = p.y;
+      this.resets = 0;
+    }
+    return true;
+  }
+
+  hardDrop() {
+    const p = this.cur;
+    if (!p) return;
+    const y = this.ghostY();
+    const rows = y - p.y;
+    if (rows > 0) {
+      for (const [cx, cy] of D_PIECES[p.k].rot[p.r]) {
+        this.trails.push({ x: p.x + cx, y0: p.y + cy, y1: y + cy, col: D_PIECES[p.k].col, t: 0 });
+      }
+      p.y = y;
+      this.lastRot = false;
+    }
+    this.score += rows * 2;
+    this.lock();
+  }
+
+  hold() {
+    if (!this.cur || !this.canHold) return;
+    const k = this.cur.k;
+    this.canHold = false;
+    if (this.holdKind) {
+      const other = this.holdKind;
+      this.holdKind = k;
+      this.spawn(other);
+    } else {
+      this.holdKind = k;
+      this.spawn();
+    }
+  }
+
+  isTSpin() {
+    const p = this.cur;
+    if (p.k !== 'T' || !this.lastRot) return false;
+    let n = 0;
+    for (const [cx, cy] of [[0, 0], [2, 0], [0, 2], [2, 2]]) {
+      const gx = p.x + cx;
+      const gy = p.y + cy;
+      if (gx < 0 || gx >= D_COLS || gy >= D_ROWS || (gy >= 0 && this.grid[gy][gx] >= 0)) n++;
+    }
+    return n >= 3;
+  }
+
+  lock() {
+    const p = this.cur;
+    const def = D_PIECES[p.k];
+    const tspin = this.isTSpin();
+    let above = true;
+    for (const [cx, cy] of def.rot[p.r]) {
+      const gx = p.x + cx;
+      const gy = p.y + cy;
+      if (gy >= 0) this.grid[gy][gx] = def.col;
+      if (gy >= D_HID) above = false;
+      this.flashes.push({ x: gx, y: gy, t: 0 });
+    }
+    this.cur = null;
+    const full = [];
+    for (let r = 0; r < D_ROWS; r++) if (this.grid[r].every((v) => v >= 0)) full.push(r);
+    if (above && !full.length) return this.gameOver();
+
+    const n = full.length;
+    const L = this.level;
+    let pts = tspin ? [400, 800, 1200, 1600][n] * L : [0, 100, 300, 500, 800][n] * L;
+    const labels = [];
+    if (tspin) labels.push({ key: 'disco.tspin', col: '#d9a4ff' });
+    if (n === 2) labels.push({ key: 'disco.l2', col: '#7ef3ff' });
+    if (n === 3) labels.push({ key: 'disco.l3', col: '#ffe066' });
+    if (n === 4) labels.push({ key: 'disco.l4', col: '#ff6be0', big: true });
+    if (n > 0) {
+      const hard = n === 4 || tspin;
+      if (hard && this.b2b) {
+        pts = Math.floor(pts * 1.5);
+        labels.push({ key: 'disco.b2b', col: '#ffffff' });
+      }
+      this.b2b = hard;
+      this.combo++;
+      if (this.combo > 0) {
+        pts += 50 * this.combo * L;
+        labels.push({ key: 'disco.combo', vars: { n: this.combo }, col: '#9dffb8' });
+      }
+    } else {
+      this.combo = -1;
+    }
+    this.score += pts;
+    if (pts >= 100 * L || tspin) labels.push({ text: '+' + nf(pts), col: '#ffffff', small: true });
+    this.addPops(labels);
+
+    if (n) {
+      this.clearing = { rows: full, t: 0 };
+      this.eqBoost = Math.min(1.6, 0.5 + n * 0.3);
+      for (const r of full) {
+        for (let c = 0; c < D_COLS; c++) {
+          const col = D_COLORS[this.grid[r][c]][0];
+          for (let i = 0; i < 3; i++) {
+            this.parts.push({
+              x: D_BX + (c + 0.5) * D_C,
+              y: D_BY + (r - D_HID + 0.5) * D_C,
+              vx: (Math.random() - 0.5) * 260,
+              vy: -60 - Math.random() * 220,
+              life: 0,
+              max: 0.6 + Math.random() * 0.5,
+              col,
+              s: 1.5 + Math.random() * 2,
+            });
+          }
+        }
+      }
+    } else {
+      this.next();
+    }
+  }
+
+  addPops(labels) {
+    let y = D_BY + D_BH * 0.36;
+    for (const l of labels) {
+      this.pops.push(Object.assign({ t: 0, y }, l));
+      y += l.big ? 34 : 24;
+    }
+  }
+
+  finishClear() {
+    const rows = this.clearing.rows;
+    this.clearing = null;
+    this.grid = this.grid.filter((_, r) => !rows.includes(r));
+    while (this.grid.length < D_ROWS) this.grid.unshift(new Array(D_COLS).fill(-1));
+    this.lines += rows.length;
+    const lvl = Math.min(D_MAXLVL, this.startLevel + Math.floor(this.lines / 10));
+    if (lvl > this.level) {
+      this.level = lvl;
+      this.pops.push({ key: 'disco.levelUp', vars: { n: lvl }, col: '#ffd23a', big: true, t: 0, y: D_BY + D_BH * 0.62 });
+    }
+    if (this.grid.every((row) => row.every((v) => v < 0))) {
+      this.score += 2000 * this.level;
+      this.pops.push({ key: 'disco.perfect', col: '#7ef3ff', big: true, t: 0, y: D_BY + D_BH * 0.5 });
+    }
+    this.next();
+  }
+
+  next() {
+    this.canHold = true;
+    this.spawn();
+  }
+
+  /* ----- game flow ----- */
+
+  startGame() {
+    this.resetBoard(false);
+    this.score = 0;
+    this.lines = 0;
+    this.level = this.startLevel;
+    this.combo = -1;
+    this.b2b = false;
+    this.bag = [];
+    this.queue = [];
+    while (this.queue.length < 5) this.queue.push(this.fromBag());
+    this.holdKind = null;
+    this.parts = [];
+    this.pops = [];
+    this.trails = [];
+    this.flashes = [];
+    this.clearing = null;
+    this.dir = 0;
+    this.soft = false;
+    this.newBest = false;
+    this.state = 'play';
+    this.hideUi();
+    this.next();
+    this.wrap.focus({ preventScroll: true });
+  }
+
+  gameOver() {
+    this.state = 'dying';
+    this.deathT = 0;
+    this.cur = null;
+    this.dir = 0;
+    this.soft = false;
+    if (this.score > this.best) {
+      this.best = this.score;
+      this.newBest = true;
+      this.ctx.saveBest(this.score);
+    }
+  }
+
+  pause() {
+    if (this.state !== 'play') return;
+    this.state = 'paused';
+    const p = this.panel();
+    el('div', 'mg8-title', p, t('disco.pause'));
+    const row = el('div', 'mg8-buttons', p);
+    this.button(row, t('disco.resume'), () => this.resume(), true);
+    this.button(row, t('disco.menu'), () => this.showMenu());
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    this.state = 'play';
+    this.hideUi();
+    this.wrap.focus({ preventScroll: true });
+  }
+
+  /* ----- overlay screens ----- */
+
+  panel(cls) {
+    this.ui.replaceChildren();
+    this.ui.classList.add('is-shown');
+    return el('div', 'mg8-panel ' + (cls || ''), this.ui);
+  }
+
+  hideUi() {
+    this.ui.classList.remove('is-shown');
+    this.ui.replaceChildren();
+  }
+
+  button(parent, label, fn, cta) {
+    const b = el('button', 'mg8-btn' + (cta ? ' is-cta' : ''), parent, label);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fn();
+    });
+    return b;
+  }
+
+  showMenu() {
+    this.state = 'menu';
+    this.cur = null;
+    this.holdKind = null;
+    this.queue = [];
+    this.score = 0;
+    this.lines = 0;
+    this.level = this.startLevel;
+    this.clearing = null;
+    this.resetBoard(true);
+    const p = this.panel('is-menu');
+    el('div', 'mg8-title', p, t('disco.name'));
+    el('div', 'mg8-sub', p, t('disco.tagline'));
+    if (this.best) el('div', 'mg8-best', p, t('disco.best', { n: nf(this.best) }));
+    const lv = el('div', 'mg8-level', p);
+    el('span', null, lv, t('disco.startLevel'));
+    const minus = this.button(lv, '−', () => setLevel(-1));
+    const val = el('span', 'mg8-level-val', lv, String(this.startLevel));
+    const plus = this.button(lv, '+', () => setLevel(1));
+    minus.classList.add('is-round');
+    plus.classList.add('is-round');
+    const setLevel = (d) => {
+      this.startLevel = clamp(this.startLevel + d, 1, 15);
+      this.level = this.startLevel;
+      val.textContent = String(this.startLevel);
+      this.ctx.saveState({ startLevel: this.startLevel });
+    };
+    const row = el('div', 'mg8-buttons', p);
+    this.button(row, t('disco.play'), () => this.startGame(), true);
+    el('div', 'mg8-help', p, t('disco.keys'));
+    el('div', 'mg8-help', p, t('disco.touch'));
+  }
+
+  showOver() {
+    this.state = 'over';
+    this.overT = 0;
+    const p = this.panel('is-over');
+    el('div', 'mg8-title', p, t('disco.over'));
+    const big = el('div', 'mg8-score', p, nf(this.score));
+    if (this.newBest) el('span', 'mg8-badge', big, t('disco.newBest'));
+    const stats = el('div', 'mg8-stats', p);
+    el('span', null, stats, t('disco.linesN', { n: nf(this.lines) }));
+    el('span', null, stats, t('disco.levelN', { n: this.level }));
+    if (!this.newBest && this.best) el('span', null, stats, t('disco.best', { n: nf(this.best) }));
+    const row = el('div', 'mg8-buttons', p);
+    this.button(row, t('disco.again'), () => this.startGame(), true);
+    this.button(row, t('disco.menu'), () => this.showMenu());
+  }
+
+  /* ----- input ----- */
+
+  keyDown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.ctx.onExit();
+      return;
+    }
+    const c = e.code;
+    if (this.state === 'menu' || this.state === 'over') {
+      if ((c === 'Enter' || c === 'Space') && !e.repeat && (this.state === 'menu' || this.overT > 0.6)) {
+        e.preventDefault();
+        this.startGame();
+      }
+      return;
+    }
+    if (this.state === 'paused') {
+      if (c === 'KeyP' || c === 'Enter' || c === 'Space') {
+        e.preventDefault();
+        this.resume();
+      }
+      return;
+    }
+    if (this.state !== 'play') return;
+    const ok = () => e.preventDefault();
+    if (c === 'ArrowLeft' || c === 'KeyA') {
+      ok();
+      if (e.repeat) return;
+      this.keys.left = true;
+      this.press(-1);
+    } else if (c === 'ArrowRight' || c === 'KeyD') {
+      ok();
+      if (e.repeat) return;
+      this.keys.right = true;
+      this.press(1);
+    } else if (c === 'ArrowDown' || c === 'KeyS') {
+      ok();
+      this.soft = true;
+    } else if (c === 'ArrowUp' || c === 'KeyX' || c === 'KeyW') {
+      ok();
+      if (!e.repeat && !this.clearing) this.turn(1);
+    } else if (c === 'KeyZ' || c === 'ControlLeft' || c === 'ControlRight') {
+      ok();
+      if (!e.repeat && !this.clearing) this.turn(-1);
+    } else if (c === 'Space') {
+      ok();
+      if (!e.repeat && !this.clearing) this.hardDrop();
+    } else if (c === 'KeyC' || c === 'ShiftLeft' || c === 'ShiftRight') {
+      ok();
+      if (!e.repeat && !this.clearing) this.hold();
+    } else if (c === 'KeyP') {
+      ok();
+      this.pause();
+    }
+  }
+
+  keyUp(e) {
+    const c = e.code;
+    if (c === 'ArrowLeft' || c === 'KeyA') {
+      this.keys.left = false;
+      this.dir = this.keys.right ? 1 : 0;
+      this.dasT = 0;
+    } else if (c === 'ArrowRight' || c === 'KeyD') {
+      this.keys.right = false;
+      this.dir = this.keys.left ? -1 : 0;
+      this.dasT = 0;
+    } else if (c === 'ArrowDown' || c === 'KeyS') {
+      this.soft = false;
+    }
+  }
+
+  press(d) {
+    this.dir = d;
+    this.dasT = 0;
+    this.arrT = 0;
+    if (!this.clearing) this.shift(d);
+  }
+
+  toLogical(e) {
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: ((e.clientX - rect.left) * DW) / rect.width, y: ((e.clientY - rect.top) * DH) / rect.height };
+  }
+
+  pointerDown(e) {
+    e.preventDefault();
+    this.wrap.focus({ preventScroll: true });
+    if (this.state !== 'play') return;
+    try {
+      this.canvas.setPointerCapture(e.pointerId);
+    } catch (err) {
+      /* not every pointer can be captured */
+    }
+    const p = this.toLogical(e);
+    this.touch = { id: e.pointerId, sx: p.x, sy: p.y, x: p.x, y: p.y, t0: performance.now(), cx: 0, cy: 0, moved: false, hist: [[performance.now(), p.y]] };
+  }
+
+  pointerMove(e) {
+    const tc = this.touch;
+    if (!tc || tc.id !== e.pointerId || this.state !== 'play') return;
+    const p = this.toLogical(e);
+    tc.x = p.x;
+    tc.y = p.y;
+    const now = performance.now();
+    tc.hist.push([now, p.y]);
+    while (tc.hist.length > 2 && now - tc.hist[0][0] > 90) tc.hist.shift();
+    const cell = D_C * 1.1;
+    const wantX = Math.trunc((p.x - tc.sx) / cell);
+    while (tc.cx < wantX) {
+      tc.cx++;
+      if (!this.clearing) this.shift(1);
+    }
+    while (tc.cx > wantX) {
+      tc.cx--;
+      if (!this.clearing) this.shift(-1);
+    }
+    const wantY = Math.max(0, Math.trunc((p.y - tc.sy) / cell));
+    while (tc.cy < wantY) {
+      tc.cy++;
+      if (!this.clearing) this.softStep();
+    }
+    if (Math.abs(p.x - tc.sx) > 8 || Math.abs(p.y - tc.sy) > 8) tc.moved = true;
+  }
+
+  pointerUp(e) {
+    const tc = this.touch;
+    if (!tc || tc.id !== e.pointerId) return;
+    this.touch = null;
+    if (this.state !== 'play' || this.clearing) return;
+    const now = performance.now();
+    const [t0, y0] = tc.hist[0];
+    const speed = (tc.y - y0) / Math.max(1, now - t0); // logical px per ms
+    const dy = tc.y - tc.sy;
+    const dx = tc.x - tc.sx;
+    if (speed > 0.9 && dy > D_C * 1.5) return this.hardDrop();
+    if (dy < -D_C * 2.5 && Math.abs(dy) > Math.abs(dx) * 1.5) return this.hold();
+    if (!tc.moved && now - tc.t0 < 350) {
+      if (tc.x < D_BX - 8 && tc.y < 150) this.hold();
+      else this.turn(tc.x < D_BX + (D_COLS * D_C) / 2 - D_C * 3 && tc.x < D_BX ? -1 : 1);
+    }
+  }
+
+  /* ----- simulation ----- */
+
+  bpm() {
+    return Math.min(168, 112 + (this.level - 1) * 3);
+  }
+
+  update(dt) {
+    this.t += dt;
+    this.beat += (dt * this.bpm()) / 60;
+    this.eqBoost = Math.max(0, this.eqBoost - dt * 1.2);
+    for (let i = this.parts.length - 1; i >= 0; i--) {
+      const q = this.parts[i];
+      q.life += dt;
+      if (q.life >= q.max) {
+        this.parts.splice(i, 1);
+        continue;
+      }
+      q.vy += 420 * dt;
+      q.x += q.vx * dt;
+      q.y += q.vy * dt;
+    }
+    for (const list of [this.pops, this.trails, this.flashes]) {
+      for (let i = list.length - 1; i >= 0; i--) {
+        list[i].t += dt;
+        if (list[i].t > (list === this.pops ? 1.3 : list === this.trails ? 0.22 : 0.25)) list.splice(i, 1);
+      }
+    }
+
+    if (this.state === 'dying') {
+      this.deathT += dt;
+      if (this.deathT > (D_ROWS - D_HID) * 0.035 + 0.5) this.showOver();
+      return;
+    }
+    if (this.state === 'over') {
+      this.overT += dt;
+      return;
+    }
+    if (this.state !== 'play') return;
+
+    if (this.clearing) {
+      this.clearing.t += dt;
+      if (this.clearing.t >= D_CLEAR) this.finishClear();
+      return;
+    }
+    const p = this.cur;
+    if (!p) return;
+
+    if (this.dir) {
+      this.dasT += dt;
+      if (this.dasT >= D_DAS) {
+        this.arrT += dt;
+        while (this.arrT >= D_ARR) {
+          this.arrT -= D_ARR;
+          if (!this.shift(this.dir)) break;
+        }
+      }
+    }
+
+    const grav = dGravity(this.level);
+    const step = this.soft ? Math.min(grav, D_SOFT) : grav;
+    this.fallT += dt;
+    while (this.fallT >= step) {
+      this.fallT -= step;
+      if (!this.fits(p.k, p.r, p.x, p.y + 1)) {
+        this.fallT = 0;
+        break;
+      }
+      p.y++;
+      this.lastRot = false;
+      if (this.soft) this.score += 1;
+      if (p.y > this.lowest) {
+        this.lowest = p.y;
+        this.resets = 0;
+      }
+    }
+    if (this.grounded()) {
+      this.lockT += dt;
+      if (this.lockT >= D_LOCK) this.lock();
+    } else {
+      this.lockT = 0;
+    }
+  }
+
+  /* ----- drawing: cached layers ----- */
+
+  buildSprites() {
+    const s = this.scale;
+    const size = D_C + 2 * D_PAD;
+    this.sprites = D_COLORS.map(([hi, base, lo]) => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = Math.ceil(size * s);
+      const c = cv.getContext('2d');
+      c.scale(s, s);
+      const x = D_PAD + 1;
+      const w = D_C - 2;
+      c.shadowColor = base;
+      c.shadowBlur = 5 * s;
+      dRect(c, x, x, w, w, 3.5);
+      const gr = c.createLinearGradient(0, x, 0, x + w);
+      gr.addColorStop(0, hi);
+      gr.addColorStop(0.45, base);
+      gr.addColorStop(1, lo);
+      c.fillStyle = gr;
+      c.fill();
+      c.shadowBlur = 0;
+      dRect(c, x + 2, x + 1.5, w - 4, w * 0.4, 2.5);
+      c.fillStyle = 'rgba(255,255,255,0.32)';
+      c.fill();
+      dRect(c, x + 0.5, x + 0.5, w - 1, w - 1, 3.2);
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(255,255,255,0.35)';
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.95)';
+      c.beginPath();
+      c.arc(x + 4, x + 4, 1.3, 0, Math.PI * 2);
+      c.fill();
+      return cv;
+    });
+    const dot = document.createElement('canvas');
+    dot.width = dot.height = 32;
+    const d = dot.getContext('2d');
+    const rg = d.createRadialGradient(16, 16, 0, 16, 16, 16);
+    rg.addColorStop(0, 'rgba(255,255,255,1)');
+    rg.addColorStop(0.35, 'rgba(255,255,255,0.55)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    d.fillStyle = rg;
+    d.fillRect(0, 0, 32, 32);
+    this.dot = dot;
+  }
+
+  label(g, text, x, y, color, size, align) {
+    g.font = `800 ${size || 10}px ${D_FONT}`;
+    g.textAlign = align || 'left';
+    g.textBaseline = 'middle';
+    if ('letterSpacing' in g) g.letterSpacing = '2px';
+    g.fillStyle = color;
+    g.fillText(text.toUpperCase(), x, y);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+  }
+
+  buildBackground() {
+    const s = this.scale;
+    const cv = document.createElement('canvas');
+    cv.width = this.canvas.width;
+    cv.height = this.canvas.height;
+    const g = cv.getContext('2d');
+    g.scale(s, s);
+    const bg = g.createLinearGradient(0, 0, 0, DH);
+    bg.addColorStop(0, '#120726');
+    bg.addColorStop(0.55, '#0b0518');
+    bg.addColorStop(1, '#07030f');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, DW, DH);
+    // velvet curtain folds
+    for (let x = 0; x < DW; x += 22) {
+      const fold = g.createLinearGradient(x, 0, x + 22, 0);
+      fold.addColorStop(0, 'rgba(120,40,160,0.0)');
+      fold.addColorStop(0.5, 'rgba(120,40,160,0.07)');
+      fold.addColorStop(1, 'rgba(120,40,160,0.0)');
+      g.fillStyle = fold;
+      g.fillRect(x, 0, 22, DH);
+    }
+    const halo = g.createRadialGradient(D_BALL.x, D_BALL.y, 0, D_BALL.x, D_BALL.y, 300);
+    halo.addColorStop(0, 'rgba(200,120,255,0.22)');
+    halo.addColorStop(1, 'rgba(200,120,255,0)');
+    g.fillStyle = halo;
+    g.fillRect(0, 0, DW, DH);
+
+    // side panels with neon edges
+    const panels = [
+      [24, D_BY - 6, 182, D_BH + 12, '#ff4fd8'],
+      [DW - 206, D_BY - 6, 182, D_BH + 12, '#34e6ff'],
+    ];
+    for (const [x, y, w, h, col] of panels) {
+      dRect(g, x, y, w, h, 14);
+      g.fillStyle = 'rgba(22,8,44,0.78)';
+      g.fill();
+      g.save();
+      g.shadowColor = col;
+      g.shadowBlur = 12 * s;
+      g.lineWidth = 2;
+      g.strokeStyle = col;
+      g.stroke();
+      g.restore();
+      dRect(g, x + 4, y + 4, w - 8, h - 8, 11);
+      g.lineWidth = 1;
+      g.strokeStyle = 'rgba(255,255,255,0.06)';
+      g.stroke();
+    }
+    // left panel: hold box and stat labels
+    const lx = 24 + 91;
+    this.label(g, t('disco.hold'), lx, 60, '#ff9be9', 10, 'center');
+    dRect(g, 50, 70, 130, 62, 10);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.fill();
+    g.strokeStyle = 'rgba(255,79,216,0.25)';
+    g.stroke();
+    this.label(g, t('disco.score'), lx, 152, '#ff9be9', 10, 'center');
+    this.label(g, t('disco.level'), lx - 40, 212, '#ff9be9', 9, 'center');
+    this.label(g, t('disco.lines'), lx + 40, 212, '#ff9be9', 9, 'center');
+    // record player
+    const vx = 104;
+    const vy = 340;
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    dRect(g, 44, 284, 142, 112, 10);
+    g.fill();
+    g.beginPath();
+    g.arc(vx, vy, 38, 0, Math.PI * 2);
+    g.fillStyle = '#0d0b12';
+    g.fill();
+    g.lineWidth = 0.6;
+    for (let r = 14; r < 37; r += 2.4) {
+      g.beginPath();
+      g.arc(vx, vy, r, 0, Math.PI * 2);
+      g.strokeStyle = r % 4.8 < 2.4 ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)';
+      g.stroke();
+    }
+    const lab = g.createRadialGradient(vx - 3, vy - 3, 1, vx, vy, 12);
+    lab.addColorStop(0, '#ff9be9');
+    lab.addColorStop(1, '#d42aa6');
+    g.fillStyle = lab;
+    g.beginPath();
+    g.arc(vx, vy, 12, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#0d0b12';
+    g.beginPath();
+    g.arc(vx, vy, 1.8, 0, Math.PI * 2);
+    g.fill();
+    // tonearm
+    g.lineCap = 'round';
+    g.strokeStyle = '#b9bccc';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(166, 300);
+    g.lineTo(160, 350);
+    g.lineTo(134, 364);
+    g.stroke();
+    g.fillStyle = '#e8eaf4';
+    g.beginPath();
+    g.arc(166, 300, 6, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#6d7186';
+    g.save();
+    g.translate(132, 365);
+    g.rotate(0.5);
+    g.fillRect(-6, -3.5, 12, 7);
+    g.restore();
+
+    // right panel: next queue and equalizer frame
+    const rx = DW - 206 + 91;
+    this.label(g, t('disco.next'), rx, 60, '#8ff2ff', 10, 'center');
+    dRect(g, DW - 180, 70, 130, 62, 10);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.fill();
+    g.strokeStyle = 'rgba(52,230,255,0.25)';
+    g.stroke();
+    dRect(g, DW - 192, 296, 154, 100, 10);
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fill();
+    for (let i = 0; i < this.eq.length; i++) {
+      for (let j = 0; j < 12; j++) {
+        g.fillStyle = 'rgba(255,255,255,0.045)';
+        g.fillRect(DW - 184 + i * 13.4, 386 - j * 7.4, 10, 5);
+      }
+    }
+
+    // the well: dark glass with a faint grid
+    g.fillStyle = 'rgba(6,2,16,0.92)';
+    g.fillRect(D_BX, D_BY, D_COLS * D_C, D_BH);
+    g.strokeStyle = 'rgba(255,255,255,0.035)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let c = 1; c < D_COLS; c++) {
+      g.moveTo(D_BX + c * D_C + 0.5, D_BY);
+      g.lineTo(D_BX + c * D_C + 0.5, D_BY + D_BH);
+    }
+    for (let r = 1; r < D_ROWS - D_HID; r++) {
+      g.moveTo(D_BX, D_BY + r * D_C + 0.5);
+      g.lineTo(D_BX + D_COLS * D_C, D_BY + r * D_C + 0.5);
+    }
+    g.stroke();
+    this.bgCache = cv;
+  }
+
+  /* ----- drawing: every frame ----- */
+
+  pulse() {
+    const f = this.beat % 1;
+    return Math.pow(1 - f, 3);
+  }
+
+  draw() {
+    const g = this.g;
+    if (!this.bgCache) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(this.bgCache, 0, 0);
+    g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    const pulse = this.pulse();
+    this.drawBeams(g, pulse);
+    this.drawSpots(g);
+    this.drawBoard(g, pulse);
+    this.drawPanels(g, pulse);
+    this.drawBall(g);
+    this.drawFx(g);
+  }
+
+  beamGrad(g, col) {
+    if (!this.grads[col]) {
+      const gr = g.createLinearGradient(0, 0, 560, 0);
+      gr.addColorStop(0, col + '66');
+      gr.addColorStop(0.5, col + '22');
+      gr.addColorStop(1, col + '00');
+      this.grads[col] = gr;
+    }
+    return this.grads[col];
+  }
+
+  drawBeams(g, pulse) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.32 + pulse * 0.22;
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 2 + Math.sin(this.t * (0.35 + i * 0.07) + i * 1.9) * 1.05;
+      g.save();
+      g.translate(D_BALL.x, D_BALL.y);
+      g.rotate(a);
+      g.fillStyle = this.beamGrad(g, D_LIGHTS[(i + this.level - 1) % D_LIGHTS.length]);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(560, -34);
+      g.lineTo(560, 34);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  drawSpots(g) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (const s of this.spots) {
+      const x = ((s.x0 + this.t * s.v) % (DW + 60)) - 30;
+      const a = 0.18 + 0.16 * Math.sin(this.t * 2.2 + s.ph);
+      if (a <= 0) continue;
+      g.globalAlpha = a;
+      const r = s.r * 2.4;
+      g.drawImage(this.dot, x - r, s.y - r, r * 2, r * 2);
+    }
+    g.restore();
+  }
+
+  cell(g, col, c, r, alpha) {
+    const x = D_BX + c * D_C - D_PAD;
+    const y = D_BY + (r - D_HID) * D_C - D_PAD;
+    if (alpha != null) g.globalAlpha = alpha;
+    g.drawImage(this.sprites[col], x, y, D_C + 2 * D_PAD, D_C + 2 * D_PAD);
+    if (alpha != null) g.globalAlpha = 1;
+  }
+
+  drawBoard(g, pulse) {
+    const W = D_COLS * D_C;
+    // dance floor under the glass: diagonal waves of light that move with the beat
+    const b = Math.floor(this.beat);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) {
+      g.fillStyle = D_LIGHTS[(k + this.level) % D_LIGHTS.length];
+      for (let r = D_HID; r < D_ROWS; r++) {
+        for (let c = 0; c < D_COLS; c++) {
+          if (this.grid[r][c] >= 0) continue;
+          const idx = (((c - r + b) % 4) + 4) % 4;
+          if (idx !== k) continue;
+          g.globalAlpha = k === 0 ? 0.05 + pulse * 0.13 : 0.03;
+          g.fillRect(D_BX + c * D_C + 1, D_BY + (r - D_HID) * D_C + 1, D_C - 2, D_C - 2);
+        }
+      }
+    }
+    g.restore();
+
+    g.save();
+    g.beginPath();
+    g.rect(D_BX - 4, D_BY, W + 8, D_BH + 4);
+    g.clip();
+    // settled blocks; a finished game turns them grey from the bottom up
+    const greyRows = this.state === 'dying' || this.state === 'over' ? Math.floor((this.deathT || 99) / 0.035) : -1;
+    for (let r = D_HID; r < D_ROWS; r++) {
+      const grey = greyRows >= 0 && D_ROWS - 1 - r < greyRows;
+      for (let c = 0; c < D_COLS; c++) {
+        const v = this.grid[r][c];
+        if (v >= 0) this.cell(g, grey ? D_GREY : v, c, r);
+      }
+    }
+    if (this.clearing) {
+      const k = this.clearing.t / D_CLEAR;
+      for (const r of this.clearing.rows) {
+        const y = D_BY + (r - D_HID) * D_C;
+        g.fillStyle = `rgba(255,255,255,${(1 - k) * 0.9})`;
+        g.fillRect(D_BX, y, W, D_C);
+        g.save();
+        g.globalCompositeOperation = 'lighter';
+        const gl = g.createLinearGradient(0, y - 10, 0, y + D_C + 10);
+        gl.addColorStop(0, 'rgba(255,120,230,0)');
+        gl.addColorStop(0.5, `rgba(255,160,240,${0.7 * (1 - k)})`);
+        gl.addColorStop(1, 'rgba(255,120,230,0)');
+        g.fillStyle = gl;
+        const grow = k * W * 0.3;
+        g.fillRect(D_BX - grow, y - 10, W + grow * 2, D_C + 20);
+        g.restore();
+      }
+    }
+    // landing flash
+    for (const f of this.flashes) {
+      if (f.y < D_HID) continue;
+      g.fillStyle = `rgba(255,255,255,${0.55 * (1 - f.t / 0.25)})`;
+      g.fillRect(D_BX + f.x * D_C + 1, D_BY + (f.y - D_HID) * D_C + 1, D_C - 2, D_C - 2);
+    }
+    // hard-drop streaks
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (const tr of this.trails) {
+      const k = 1 - tr.t / 0.22;
+      const x = D_BX + tr.x * D_C + 3;
+      const y0 = D_BY + (Math.max(tr.y0, D_HID) - D_HID) * D_C;
+      const y1 = D_BY + (tr.y1 - D_HID) * D_C;
+      if (y1 <= y0) continue;
+      const gr = g.createLinearGradient(0, y0, 0, y1);
+      gr.addColorStop(0, D_COLORS[tr.col][1] + '00');
+      gr.addColorStop(1, D_COLORS[tr.col][1]);
+      g.globalAlpha = 0.5 * k;
+      g.fillStyle = gr;
+      g.fillRect(x, y0, D_C - 6, y1 - y0);
+    }
+    g.restore();
+
+    const p = this.cur;
+    if (p && this.state !== 'menu') {
+      const def = D_PIECES[p.k];
+      const gy = this.ghostY();
+      const base = D_COLORS[def.col][1];
+      g.lineWidth = 1.5;
+      g.strokeStyle = base;
+      for (const [cx, cy] of def.rot[p.r]) {
+        const r = gy + cy;
+        if (r < D_HID) continue;
+        const x = D_BX + (p.x + cx) * D_C;
+        const y = D_BY + (r - D_HID) * D_C;
+        g.globalAlpha = 0.14;
+        g.fillStyle = base;
+        g.fillRect(x + 2, y + 2, D_C - 4, D_C - 4);
+        g.globalAlpha = 0.65;
+        dRect(g, x + 2, y + 2, D_C - 4, D_C - 4, 3);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      const lockGlow = this.grounded() ? 0.75 + 0.25 * Math.cos(this.lockT * 30) : 1;
+      for (const [cx, cy] of def.rot[p.r]) {
+        if (p.y + cy >= D_HID) this.cell(g, def.col, p.x + cx, p.y + cy, lockGlow);
+      }
+    }
+    g.restore();
+
+    // neon frame that breathes with the music
+    const hue = D_LIGHTS[(Math.floor(this.beat / 4) + this.level) % D_LIGHTS.length];
+    g.save();
+    g.shadowColor = hue;
+    g.shadowBlur = (10 + pulse * 12) * this.scale;
+    g.strokeStyle = hue;
+    g.lineWidth = 2.5;
+    dRect(g, D_BX - 4, D_BY - 4, W + 8, D_BH + 8, 6);
+    g.stroke();
+    g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,0.7)';
+    g.lineWidth = 0.8;
+    g.stroke();
+    g.restore();
+    // the dark tint while paused
+    if (this.state === 'paused') {
+      g.fillStyle = 'rgba(5,2,12,0.55)';
+      g.fillRect(D_BX, D_BY, W, D_BH);
+    }
+  }
+
+  /** a piece centred in a box of the side panels */
+  miniPiece(g, k, cx, cy, size, alpha) {
+    const def = D_PIECES[k];
+    const cells = def.rot[0];
+    let x0 = 9;
+    let x1 = -9;
+    let y0 = 9;
+    let y1 = -9;
+    for (const [x, y] of cells) {
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+    const ox = cx - ((x1 - x0 + 1) * size) / 2;
+    const oy = cy - ((y1 - y0 + 1) * size) / 2;
+    const pad = (D_PAD * size) / D_C;
+    g.globalAlpha = alpha == null ? 1 : alpha;
+    for (const [x, y] of cells) {
+      g.drawImage(this.sprites[def.col], ox + (x - x0) * size - pad, oy + (y - y0) * size - pad, size + 2 * pad, size + 2 * pad);
+    }
+    g.globalAlpha = 1;
+  }
+
+  glowText(g, text, x, y, size, col, glow, maxW) {
+    g.font = `900 ${size}px ${D_FONT}`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.save();
+    g.shadowColor = glow;
+    g.shadowBlur = 10 * this.scale;
+    g.fillStyle = col;
+    g.fillText(text, x, y, maxW || 170);
+    g.restore();
+  }
+
+  drawPanels(g, pulse) {
+    const lx = 24 + 91;
+    if (this.holdKind) this.miniPiece(g, this.holdKind, lx, 101, 15, this.canHold ? 1 : 0.35);
+    this.glowText(g, nf(this.score), lx, 176, 24, '#ffffff', '#ff4fd8');
+    this.glowText(g, String(this.level), lx - 40, 234, 20, '#ffffff', '#ff4fd8');
+    this.glowText(g, nf(this.lines), lx + 40, 234, 20, '#ffffff', '#ff4fd8');
+    if (this.best) {
+      g.font = `700 10px ${D_FONT}`;
+      g.textAlign = 'center';
+      g.fillStyle = 'rgba(255,190,240,0.6)';
+      g.fillText(t('disco.best', { n: nf(this.best) }), lx, 262);
+    }
+    // spinning sheen on the record
+    const vx = 104;
+    const vy = 340;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.translate(vx, vy);
+    g.rotate(this.t * 3.5);
+    for (const a of [0, Math.PI]) {
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.arc(0, 0, 37, a - 0.28, a + 0.28);
+      g.closePath();
+      g.fillStyle = 'rgba(255,255,255,0.07)';
+      g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,0.5)';
+    g.fillRect(4, -1, 5, 2);
+    g.restore();
+
+    const rx = DW - 206 + 91;
+    if (this.queue.length) {
+      this.miniPiece(g, this.queue[0], rx, 101, 15);
+      for (let i = 1; i < Math.min(5, this.queue.length); i++) this.miniPiece(g, this.queue[i], rx, 128 + i * 36, 11, 0.85);
+    }
+    // equalizer: bars jump with the beat and peak on line clears
+    for (let i = 0; i < this.eq.length; i++) {
+      const target = clamp(0.18 + pulse * 0.45 * (0.6 + 0.4 * Math.sin(i * 1.7 + this.beat * 2.1)) + 0.25 * Math.abs(Math.sin(this.t * 2.6 + i * 0.8)) + this.eqBoost * 0.5, 0, 1);
+      this.eq[i] += (target - this.eq[i]) * (target > this.eq[i] ? 0.5 : 0.08);
+      const lit = Math.round(this.eq[i] * 12);
+      for (let j = 0; j < lit; j++) {
+        g.fillStyle = j < 6 ? '#37e8b0' : j < 9 ? '#ffd23a' : '#ff4f9a';
+        g.fillRect(DW - 184 + i * 13.4, 386 - j * 7.4, 10, 5);
+      }
+    }
+  }
+
+  drawBall(g) {
+    const { x, y, r } = D_BALL;
+    g.strokeStyle = 'rgba(220,220,240,0.6)';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, y - r);
+    g.stroke();
+    g.save();
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.clip();
+    const sh = g.createRadialGradient(x - 6, y - 6, 2, x, y, r);
+    sh.addColorStop(0, '#f1f1fb');
+    sh.addColorStop(0.55, '#8f90a8');
+    sh.addColorStop(1, '#2a2a3c');
+    g.fillStyle = sh;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+    // mirror tiles slide sideways as the ball turns
+    const off = (this.t * 9) % 4;
+    for (let yy = -r; yy < r; yy += 4) {
+      for (let xx = -r - 4 + off; xx < r; xx += 4) {
+        const h = Math.sin((xx - off) * 12.9898 + yy * 78.233 + Math.floor(this.t * 9 / 4) * 3.1) * 43758.5;
+        const v = h - Math.floor(h);
+        if (v < 0.55) continue;
+        g.fillStyle = `rgba(255,255,255,${(v - 0.55) * 1.6})`;
+        g.fillRect(x + xx + 0.5, y + yy + 0.5, 3, 3);
+      }
+    }
+    g.strokeStyle = 'rgba(20,20,30,0.35)';
+    g.lineWidth = 0.6;
+    for (let yy = -r; yy < r; yy += 4) {
+      g.beginPath();
+      g.moveTo(x - r, y + yy);
+      g.lineTo(x + r, y + yy);
+      g.stroke();
+    }
+    g.restore();
+    // twinkles
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const k = Math.max(0, Math.sin(this.t * 3 + i * 2.1));
+      if (k < 0.3) continue;
+      const a = i * 2.2 + 0.6;
+      const sx = x + Math.cos(a) * r * 0.75;
+      const sy = y + Math.sin(a) * r * 0.75;
+      const len = 7 * k;
+      g.strokeStyle = `rgba(255,255,255,${k})`;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(sx - len, sy);
+      g.lineTo(sx + len, sy);
+      g.moveTo(sx, sy - len);
+      g.lineTo(sx, sy + len);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  drawFx(g) {
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (const q of this.parts) {
+      const k = 1 - q.life / q.max;
+      g.globalAlpha = k;
+      g.fillStyle = q.col;
+      g.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s);
+    }
+    g.restore();
+    const cx = D_BX + (D_COLS * D_C) / 2;
+    for (const p of this.pops) {
+      const k = p.t / 1.3;
+      const grow = Math.min(1, p.t / 0.12);
+      const size = (p.big ? 26 : p.small ? 13 : 17) * (0.6 + 0.4 * grow);
+      g.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      const text = p.text || t(p.key, p.vars);
+      this.glowText(g, text, cx, p.y - p.t * 18, size, '#ffffff', p.col, D_COLS * D_C - 14);
+      g.globalAlpha = 1;
+    }
+  }
+}
+
+const DISCO_I18N = {
+  en: {
+    'disco.name': 'Disco Blocks',
+    'disco.desc': 'Falling blocks on a glowing dance floor: turn them, fill whole rows and keep the party going. Levels speed up the music.',
+    'disco.hint': '←/→ move · ↑ turn · ↓ faster · Space drop · C hold · P pause · Esc back to games',
+    'disco.tagline': 'Fill the rows, keep the floor clear',
+    'disco.play': 'Start the party',
+    'disco.again': 'Play again',
+    'disco.menu': 'Menu',
+    'disco.resume': 'Resume',
+    'disco.pause': 'Pause',
+    'disco.over': 'The music stopped',
+    'disco.score': 'Score',
+    'disco.level': 'Level',
+    'disco.lines': 'Lines',
+    'disco.hold': 'Hold',
+    'disco.next': 'Next',
+    'disco.best': 'Best: {n}',
+    'disco.newBest': 'New best!',
+    'disco.startLevel': 'Start level',
+    'disco.keys': 'Keys: ←/→ move, ↑ or X turn, Z turn back, ↓ faster, Space drop, C hold, P pause.',
+    'disco.touch': 'Touch: tap to turn, drag sideways to move, drag down to go faster, flick down to drop, flick up to hold.',
+    'disco.linesN': 'Lines: {n}',
+    'disco.levelN': 'Level: {n}',
+    'disco.l2': 'Double!',
+    'disco.l3': 'Triple!',
+    'disco.l4': 'DISCO!',
+    'disco.tspin': 'Spin move!',
+    'disco.b2b': 'Back to back',
+    'disco.combo': 'Combo ×{n}',
+    'disco.levelUp': 'Level {n}',
+    'disco.perfect': 'Clean floor!',
+  },
+  ru: {
+    'disco.name': 'Диско-блоки',
+    'disco.desc': 'Падающие блоки на светящемся танцполе: поворачивай их, собирай целые ряды и не дай музыке остановиться. С каждым уровнем темп быстрее.',
+    'disco.hint': '←/→ — сдвиг · ↑ — поворот · ↓ — быстрее · пробел — сбросить · C — запас · P — пауза · Esc — к списку игр',
+    'disco.tagline': 'Собирай ряды, держи танцпол свободным',
+    'disco.play': 'Начать вечеринку',
+    'disco.again': 'Ещё раз',
+    'disco.menu': 'Меню',
+    'disco.resume': 'Продолжить',
+    'disco.pause': 'Пауза',
+    'disco.over': 'Музыка стихла',
+    'disco.score': 'Очки',
+    'disco.level': 'Уровень',
+    'disco.lines': 'Ряды',
+    'disco.hold': 'Запас',
+    'disco.next': 'Дальше',
+    'disco.best': 'Рекорд: {n}',
+    'disco.newBest': 'Новый рекорд!',
+    'disco.startLevel': 'Начальный уровень',
+    'disco.keys': 'Клавиши: ←/→ — сдвиг, ↑ или X — поворот, Z — поворот назад, ↓ — быстрее, пробел — сбросить, C — в запас, P — пауза.',
+    'disco.touch': 'Экран: тап — поворот, тяни вбок — сдвиг, тяни вниз — быстрее, смахни вниз — сбросить, смахни вверх — в запас.',
+    'disco.linesN': 'Рядов: {n}',
+    'disco.levelN': 'Уровень: {n}',
+    'disco.l2': 'Дубль!',
+    'disco.l3': 'Тройной!',
+    'disco.l4': 'ДИСКО!',
+    'disco.tspin': 'Пируэт!',
+    'disco.b2b': 'Снова мощно',
+    'disco.combo': 'Комбо ×{n}',
+    'disco.levelUp': 'Уровень {n}',
+    'disco.perfect': 'Чистый танцпол!',
+  },
+  uk: {
+    'disco.name': 'Диско-блоки',
+    'disco.desc': 'Блоки падають на сяйливий танцпол: повертай їх, збирай цілі ряди й не дай музиці замовкнути. З кожним рівнем темп швидший.',
+    'disco.hint': '←/→ — зсув · ↑ — поворот · ↓ — швидше · пробіл — скинути · C — запас · P — пауза · Esc — до списку ігор',
+    'disco.tagline': 'Збирай ряди, тримай танцпол вільним',
+    'disco.play': 'Почати вечірку',
+    'disco.again': 'Ще раз',
+    'disco.menu': 'Меню',
+    'disco.resume': 'Продовжити',
+    'disco.pause': 'Пауза',
+    'disco.over': 'Музика стихла',
+    'disco.score': 'Очки',
+    'disco.level': 'Рівень',
+    'disco.lines': 'Ряди',
+    'disco.hold': 'Запас',
+    'disco.next': 'Далі',
+    'disco.best': 'Рекорд: {n}',
+    'disco.newBest': 'Новий рекорд!',
+    'disco.startLevel': 'Початковий рівень',
+    'disco.keys': 'Клавіші: ←/→ — зсув, ↑ або X — поворот, Z — поворот назад, ↓ — швидше, пробіл — скинути, C — у запас, P — пауза.',
+    'disco.touch': 'Екран: тап — поворот, тягни вбік — зсув, тягни вниз — швидше, змахни вниз — скинути, змахни вгору — у запас.',
+    'disco.linesN': 'Рядів: {n}',
+    'disco.levelN': 'Рівень: {n}',
+    'disco.l2': 'Дубль!',
+    'disco.l3': 'Потрійний!',
+    'disco.l4': 'ДИСКО!',
+    'disco.tspin': 'Пірует!',
+    'disco.b2b': 'Знову потужно',
+    'disco.combo': 'Комбо ×{n}',
+    'disco.levelUp': 'Рівень {n}',
+    'disco.perfect': 'Чистий танцпол!',
+  },
+  de: {
+    'disco.name': 'Disco-Blöcke',
+    'disco.desc': 'Fallende Blöcke auf einer leuchtenden Tanzfläche: drehen, ganze Reihen füllen und die Party am Laufen halten. Jedes Level macht die Musik schneller.',
+    'disco.hint': '←/→ schieben · ↑ drehen · ↓ schneller · Leertaste fallen lassen · C ablegen · P Pause · Esc zur Spieleliste',
+    'disco.tagline': 'Reihen füllen, Tanzfläche frei halten',
+    'disco.play': 'Party starten',
+    'disco.again': 'Nochmal',
+    'disco.menu': 'Menü',
+    'disco.resume': 'Weiter',
+    'disco.pause': 'Pause',
+    'disco.over': 'Die Musik ist aus',
+    'disco.score': 'Punkte',
+    'disco.level': 'Level',
+    'disco.lines': 'Reihen',
+    'disco.hold': 'Ablage',
+    'disco.next': 'Nächste',
+    'disco.best': 'Rekord: {n}',
+    'disco.newBest': 'Neuer Rekord!',
+    'disco.startLevel': 'Start-Level',
+    'disco.keys': 'Tasten: ←/→ schieben, ↑ oder X drehen, Z zurückdrehen, ↓ schneller, Leertaste fallen lassen, C ablegen, P Pause.',
+    'disco.touch': 'Touch: tippen zum Drehen, seitlich ziehen zum Schieben, nach unten ziehen für schneller, nach unten wischen zum Fallenlassen, nach oben wischen zum Ablegen.',
+    'disco.linesN': 'Reihen: {n}',
+    'disco.levelN': 'Level: {n}',
+    'disco.l2': 'Doppel!',
+    'disco.l3': 'Dreifach!',
+    'disco.l4': 'DISCO!',
+    'disco.tspin': 'Pirouette!',
+    'disco.b2b': 'Wieder stark',
+    'disco.combo': 'Kombo ×{n}',
+    'disco.levelUp': 'Level {n}',
+    'disco.perfect': 'Freie Tanzfläche!',
+  },
+  fr: {
+    'disco.name': 'Blocs disco',
+    'disco.desc': 'Des blocs tombent sur une piste de danse lumineuse : tourne-les, complète des rangées entières et fais durer la fête. Chaque niveau accélère la musique.',
+    'disco.hint': '←/→ déplacer · ↑ tourner · ↓ accélérer · Espace lâcher · C réserve · P pause · Échap retour aux jeux',
+    'disco.tagline': 'Complète les rangées, garde la piste libre',
+    'disco.play': 'Lancer la fête',
+    'disco.again': 'Rejouer',
+    'disco.menu': 'Menu',
+    'disco.resume': 'Reprendre',
+    'disco.pause': 'Pause',
+    'disco.over': 'La musique s’est tue',
+    'disco.score': 'Score',
+    'disco.level': 'Niveau',
+    'disco.lines': 'Rangées',
+    'disco.hold': 'Réserve',
+    'disco.next': 'Suivant',
+    'disco.best': 'Record : {n}',
+    'disco.newBest': 'Nouveau record !',
+    'disco.startLevel': 'Niveau de départ',
+    'disco.keys': 'Touches : ←/→ déplacer, ↑ ou X tourner, Z tourner en arrière, ↓ accélérer, Espace lâcher, C réserve, P pause.',
+    'disco.touch': 'Écran : touche pour tourner, glisse sur le côté pour déplacer, glisse vers le bas pour accélérer, balaie vers le bas pour lâcher, vers le haut pour la réserve.',
+    'disco.linesN': 'Rangées : {n}',
+    'disco.levelN': 'Niveau : {n}',
+    'disco.l2': 'Double !',
+    'disco.l3': 'Triple !',
+    'disco.l4': 'DISCO !',
+    'disco.tspin': 'Pirouette !',
+    'disco.b2b': 'Encore fort',
+    'disco.combo': 'Combo ×{n}',
+    'disco.levelUp': 'Niveau {n}',
+    'disco.perfect': 'Piste nette !',
+  },
+  es: {
+    'disco.name': 'Bloques disco',
+    'disco.desc': 'Bloques que caen sobre una pista de baile luminosa: gíralos, completa filas enteras y que no pare la fiesta. Cada nivel acelera la música.',
+    'disco.hint': '←/→ mover · ↑ girar · ↓ más rápido · Espacio soltar · C reserva · P pausa · Esc volver a los juegos',
+    'disco.tagline': 'Completa filas, mantén la pista libre',
+    'disco.play': 'Empezar la fiesta',
+    'disco.again': 'Otra vez',
+    'disco.menu': 'Menú',
+    'disco.resume': 'Seguir',
+    'disco.pause': 'Pausa',
+    'disco.over': 'Se apagó la música',
+    'disco.score': 'Puntos',
+    'disco.level': 'Nivel',
+    'disco.lines': 'Filas',
+    'disco.hold': 'Reserva',
+    'disco.next': 'Siguiente',
+    'disco.best': 'Récord: {n}',
+    'disco.newBest': '¡Nuevo récord!',
+    'disco.startLevel': 'Nivel inicial',
+    'disco.keys': 'Teclas: ←/→ mover, ↑ o X girar, Z girar atrás, ↓ más rápido, Espacio soltar, C reserva, P pausa.',
+    'disco.touch': 'Pantalla: toca para girar, arrastra de lado para mover, arrastra abajo para acelerar, desliza abajo para soltar, arriba para la reserva.',
+    'disco.linesN': 'Filas: {n}',
+    'disco.levelN': 'Nivel: {n}',
+    'disco.l2': '¡Doble!',
+    'disco.l3': '¡Triple!',
+    'disco.l4': '¡DISCO!',
+    'disco.tspin': '¡Pirueta!',
+    'disco.b2b': 'Otra vez fuerte',
+    'disco.combo': 'Combo ×{n}',
+    'disco.levelUp': 'Nivel {n}',
+    'disco.perfect': '¡Pista limpia!',
+  },
+};
+for (const l in DISCO_I18N) Object.assign(I18N[l], DISCO_I18N[l]);
+
 const POSTERS = {
+  disco: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d0a3a"/><stop offset="1" stop-color="#07030f"/></linearGradient>
+    <radialGradient id="dsHalo" cx="340" cy="40" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c77dff" stop-opacity=".45"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dsB1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dsB2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34e6ff" stop-opacity=".5"/><stop offset="1" stop-color="#34e6ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dsB3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd23a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd23a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="dsBall" cx="328" cy="44" r="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#9d9eb8"/><stop offset="1" stop-color="#2a2a3c"/></radialGradient>
+    <linearGradient id="dsGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    <filter id="dsGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <g id="dsCell"><rect width="30" height="30" rx="6"/><rect width="30" height="30" rx="6" fill="url(#dsGloss)"/><circle cx="7" cy="7" r="2" fill="#fff"/></g>
+  </defs>
+  <rect width="680" height="383" fill="url(#dsBg)"/>
+  <rect width="680" height="383" fill="url(#dsHalo)"/>
+  <g style="mix-blend-mode:screen">
+    <path d="M340 44 L700 300 L640 383 Z" fill="url(#dsB1)" transform="rotate(0 340 44)"/>
+    <path d="M340 44 L-20 260 L20 383 Z" fill="url(#dsB2)"/>
+    <path d="M340 44 L560 383 L470 383 Z" fill="url(#dsB3)"/>
+    <path d="M340 44 L120 383 L40 383 Z" fill="url(#dsB1)"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="70" cy="70" r="3" opacity=".7"/><circle cx="150" cy="130" r="2" opacity=".5"/><circle cx="600" cy="90" r="3" opacity=".7"/>
+    <circle cx="540" cy="160" r="2" opacity=".5"/><circle cx="95" cy="200" r="2.5" opacity=".6"/><circle cx="620" cy="230" r="2" opacity=".5"/>
+    <circle cx="210" cy="60" r="2" opacity=".6"/><circle cx="470" cy="50" r="2.5" opacity=".6"/>
+  </g>
+  <line x1="340" y1="0" x2="340" y2="8" stroke="#ccd" stroke-width="2"/>
+  <circle cx="340" cy="44" r="36" fill="url(#dsBall)"/>
+  <g fill="#fff" opacity=".85">
+    <rect x="318" y="22" width="7" height="7"/><rect x="334" y="30" width="7" height="7" opacity=".6"/><rect x="326" y="46" width="7" height="7" opacity=".7"/>
+    <rect x="346" y="18" width="7" height="7" opacity=".5"/><rect x="310" y="38" width="7" height="7" opacity=".4"/><rect x="352" y="54" width="7" height="7" opacity=".35"/>
+  </g>
+  <g stroke="#1c1c2a" stroke-opacity=".35" stroke-width="1.2"><path d="M306 28H374M304 36H376M304 44H376M304 52H376M306 60H374M312 68H368"/></g>
+  <path d="M376 30 l4 -12 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 Z" fill="#fff" filter="url(#dsGlow)"/>
+  <rect x="245" y="92" width="190" height="282" rx="10" fill="#0a0418" fill-opacity=".9" stroke="#ff4fd8" stroke-width="4" filter="url(#dsGlow)"/>
+  <g>
+    <g fill="#ff3d78"><use href="#dsCell" x="250" y="338"/><use href="#dsCell" x="282" y="338"/><use href="#dsCell" x="282" y="306"/></g>
+    <g fill="#22d8f5"><use href="#dsCell" x="314" y="338"/><use href="#dsCell" x="346" y="338"/><use href="#dsCell" x="378" y="338"/><use href="#dsCell" x="402" y="306"/></g>
+    <g fill="#ffd23a"><use href="#dsCell" x="250" y="306"/><use href="#dsCell" x="250" y="274"/><use href="#dsCell" x="282" y="274"/></g>
+    <g fill="#37e87a"><use href="#dsCell" x="314" y="306"/><use href="#dsCell" x="346" y="306"/><use href="#dsCell" x="346" y="274"/></g>
+    <g fill="#a955ff"><use href="#dsCell" x="378" y="306"/><use href="#dsCell" x="378" y="274"/><use href="#dsCell" x="402" y="274"/></g>
+    <g fill="#ff9330"><use href="#dsCell" x="314" y="274"/><use href="#dsCell" x="314" y="242"/></g>
+    <g fill="#4a7dff" filter="url(#dsGlow)"><use href="#dsCell" x="330" y="140"/><use href="#dsCell" x="362" y="140"/><use href="#dsCell" x="362" y="172"/><use href="#dsCell" x="394" y="172"/></g>
+    <g fill="none" stroke="#4a7dff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 3"><rect x="332" y="212" width="26" height="26" rx="5"/><rect x="364" y="212" width="26" height="26" rx="5"/><rect x="364" y="244" width="26" height="26" rx="5"/><rect x="396" y="244" width="26" height="26" rx="5"/></g>
+  </g>
+  <g transform="translate(130 290)">
+    <circle r="62" fill="#0d0b12" stroke="#ff4fd8" stroke-opacity=".5" stroke-width="2"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".08"><circle r="52"/><circle r="44"/><circle r="36"/><circle r="28"/></g>
+    <path d="M0 0 L50 -30 A58 58 0 0 1 58 -8 Z" fill="#fff" fill-opacity=".1"/>
+    <circle r="18" fill="#ff4fd8"/><circle r="3" fill="#0d0b12"/>
+  </g>
+  <path d="M205 225 L196 290 L160 306" fill="none" stroke="#c9ccdc" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="205" cy="225" r="8" fill="#e8eaf4"/>
+  <g transform="translate(482 370)">
+    <g fill="#37e8b0"><rect x="0" y="-30" width="16" height="10"/><rect x="0" y="-16" width="16" height="10"/><rect x="22" y="-30" width="16" height="10"/><rect x="22" y="-16" width="16" height="10"/><rect x="44" y="-30" width="16" height="10"/><rect x="44" y="-16" width="16" height="10"/><rect x="66" y="-30" width="16" height="10"/><rect x="66" y="-16" width="16" height="10"/><rect x="88" y="-30" width="16" height="10"/><rect x="88" y="-16" width="16" height="10"/><rect x="110" y="-30" width="16" height="10"/><rect x="110" y="-16" width="16" height="10"/><rect x="132" y="-30" width="16" height="10"/><rect x="132" y="-16" width="16" height="10"/><rect x="154" y="-30" width="16" height="10"/><rect x="154" y="-16" width="16" height="10"/></g>
+    <g fill="#ffd23a"><rect x="0" y="-44" width="16" height="10"/><rect x="22" y="-58" width="16" height="10"/><rect x="22" y="-44" width="16" height="10"/><rect x="66" y="-44" width="16" height="10"/><rect x="66" y="-58" width="16" height="10"/><rect x="110" y="-44" width="16" height="10"/><rect x="132" y="-58" width="16" height="10"/><rect x="132" y="-44" width="16" height="10"/><rect x="154" y="-44" width="16" height="10"/></g>
+    <g fill="#ff4f9a"><rect x="22" y="-72" width="16" height="10"/><rect x="66" y="-86" width="16" height="10"/><rect x="66" y="-72" width="16" height="10"/><rect x="132" y="-72" width="16" height="10"/></g>
+  </g>
+</svg>`,
   jetpack: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="pj-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f5a"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient>
@@ -7619,6 +9236,7 @@ const GAMES = [
     formatBest: (n) => t('jetpack.best', { n: nf(n) }),
     create: (host, ctx) => new JetGame(host, ctx),
   },
+  { id: 'disco', create: (host, ctx) => new DiscoGame(host, ctx) },
 ];
 
 function formatBest(game, n) {
