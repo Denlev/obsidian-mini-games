@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body><pre id="o"></pre><div id="g"></div><script>
+async function img(svg){const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await i.decode();return i;}
+async function px(svg,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(await img(svg),0,0,W,H);return x.getImageData(0,0,W,H).data;}
+(async()=>{const a=await (await fetch('flags-orig.json')).json(), b=await (await fetch('flags-small.json')).json();const res=[];
+for(const k in a){const W=480,H=360;const p=await px(a[k],W,H),q=await px(b[k],W,H);let bad=0,sum=0;for(let i=0;i<p.length;i+=4){const d=Math.max(Math.abs(p[i]-q[i]),Math.abs(p[i+1]-q[i+1]),Math.abs(p[i+2]-q[i+2]));sum+=d;if(d>60)bad++;}res.push([k,+(bad/(W*H)*100).toFixed(3),+(sum/(W*H)).toFixed(2)]);}
+res.sort((x,y)=>y[1]-x[1]);window.res=res;document.getElementById('o').textContent=JSON.stringify(res.slice(0,15));})();
+</script>

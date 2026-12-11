@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+body{margin:0;font-family:-apple-system,sans-serif;
+--background-primary:#fff;--background-secondary:#f6f6f6;--background-modifier-border:#e0e0e0;--background-modifier-hover:#eee;
+--text-normal:#222;--text-muted:#6b6b6b;--text-faint:#999;--text-on-accent:#fff;
+--interactive-accent:hsl(258,88%,66%);
+--color-red:#e93147;--color-orange:#ec7500;--color-yellow:#e0ac00;--color-green:#08b94e;--color-cyan:#00bfbc;--color-blue:#086ddd;--color-purple:#7852ee;--color-pink:#d53984;--color-blue-rgb:8,109,221;
+--size-4-1:4px;--size-4-2:8px;--size-4-3:12px;--size-4-4:16px;--radius-m:8px;--radius-l:12px;
+--font-ui-smaller:12px;--font-ui-small:13px;--font-ui-medium:15px;--font-semibold:600;color:var(--text-normal);background:var(--background-primary)}
+body.dark{--background-primary:#1e1e1e;--background-secondary:#262626;--background-modifier-border:#363636;--text-normal:#dadada;--text-muted:#b3b3b3;--text-faint:#666}
+.view-content{height:100vh;box-sizing:border-box;padding:16px;overflow:auto}
+button.mod-cta{background:var(--interactive-accent);color:#fff;border-color:transparent}
+button{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid #ccc;background:#fff}
+</style>
+<link rel="stylesheet" href="../styles.css">
+<script>
+if (location.hash === '#dark') document.documentElement.classList.add('x'), document.addEventListener('DOMContentLoaded', () => document.body.classList.add('dark'));
+window.__obsidianStub = {
+  ItemView: class { constructor(leaf){ this.leaf=leaf; this.contentEl=document.createElement('div'); this.contentEl.className='view-content'; document.body.append(this.contentEl);} },
+  Plugin: class {},
+  setIcon: (e,n) => { e.textContent = n[0].toUpperCase(); },
+};
+window.module={exports:{}};
+window.require=()=>window.__obsidianStub;
+</script>
+<script>fetch("../main.js").then(r=>r.text()).then(code=>{ new Function("module","require",code)(module,require); start(); });</script>
+</head><body>
+<script>
+function start(){
+const best={};
+const st={};
+const plugin={setLang:()=>{},getBest:id=>best[id]||0,setBest:(id,n)=>{best[id]=n},getState:id=>st[id]||null,setState:(id,s)=>{if(s)st[id]=s;else delete st[id]}};
+window.view=new module.exports.MiniGamesView({},plugin); view.onOpen();
+}
+</script>
+</body></html>

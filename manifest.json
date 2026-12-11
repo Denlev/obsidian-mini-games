@@ -1,0 +1,9 @@
+{
+  "id": "mini-games",
+  "name": "Mini Games",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "A small collection of mini games to play in a tab.",
+  "author": "denlev",
+  "isDesktopOnly": false
+}
