@@ -691,6 +691,731 @@ function roundRect(g, x, y, w, h, r) {
   else g.rect(x, y, w, h);
 }
 
+/* ---------- music ---------- */
+
+/*
+ * Background music: short original loops played by a small WebAudio step sequencer.
+ * Every sound is synthesized (oscillators, noise, filters, one shared reverb and delay), so there are
+ * no audio files and no library. A track is a tempo, one chord per bar and a list of parts; a part is a
+ * pattern of 16 steps per bar (one string per bar, cycled), optionally muted in some bars by a mask.
+ */
+
+const MUSIC_I18N = {
+  en: { 'music.title': 'Music', 'music.on': 'On', 'music.off': 'Off' },
+  ru: { 'music.title': 'Музыка', 'music.on': 'Вкл', 'music.off': 'Выкл' },
+  uk: { 'music.title': 'Музика', 'music.on': 'Увімк', 'music.off': 'Вимк' },
+  de: { 'music.title': 'Musik', 'music.on': 'An', 'music.off': 'Aus' },
+  fr: { 'music.title': 'Musique', 'music.on': 'Oui', 'music.off': 'Non' },
+  es: { 'music.title': 'Música', 'music.on': 'Sí', 'music.off': 'No' },
+};
+for (const l in MUSIC_I18N) Object.assign(I18N[l], MUSIC_I18N[l]);
+
+const MU_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const MU_CHORDS = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus4: [0, 5, 7], sus2: [0, 2, 7], m9: [0, 3, 7, 10, 14] };
+
+/** 'C#5' → MIDI number */
+function muNote(s) {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(s);
+  return m ? 12 * (+m[3] + 1) + MU_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null;
+}
+
+function muChord(s) {
+  const m = /^([A-G])([#b]?)(.*)$/.exec(s);
+  return { pc: (MU_PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12, iv: MU_CHORDS[m[3]] || MU_CHORDS[''] };
+}
+
+const muHz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+/*
+ * Instruments. o: oscillators [wave, frequency ratio, detune in cents, level]; f: filter
+ * [type, cutoff, resonance, envelope amount, envelope time]; a/d/s/r: amp envelope (d and r are
+ * time constants); g: loudness; vib: [rate Hz, depth cents]; sh: soft distortion.
+ */
+const MU_INS = {
+  chip: { o: [['square', 1, 0, 1]], f: ['lowpass', 3200, 0.7], a: 0.004, d: 0.12, s: 0.55, r: 0.03, g: 0.22 },
+  blip: { o: [['square', 1, 0, 1]], f: ['lowpass', 2000, 0.7], a: 0.002, d: 0.06, s: 0, r: 0.03, g: 0.2 },
+  tri: { o: [['triangle', 1, 0, 1]], a: 0.004, d: 0.2, s: 0.8, r: 0.03, g: 0.55 },
+  bass: { o: [['sawtooth', 1, 0, 1], ['square', 0.5, 0, 0.4]], f: ['lowpass', 380, 5, 2.4, 0.07], a: 0.004, d: 0.22, s: 0.6, r: 0.04, g: 0.42 },
+  sub: { o: [['sine', 1, 0, 1], ['triangle', 1, 0, 0.35]], a: 0.008, d: 0.3, s: 0.8, r: 0.06, g: 0.45 },
+  pluck: { o: [['sine', 1, 0, 1], ['sine', 4, 0, 0.22]], a: 0.002, d: 0.28, s: 0, r: 0.1, g: 0.45 },
+  kalimba: { o: [['sine', 1, 0, 1], ['triangle', 2, 0, 0.18], ['sine', 5.95, 0, 0.06]], a: 0.002, d: 0.42, s: 0, r: 0.1, g: 0.42 },
+  bell: { o: [['sine', 1, 0, 1], ['sine', 2.76, 0, 0.28], ['sine', 5.4, 0, 0.1]], a: 0.002, d: 0.7, s: 0, r: 0.2, g: 0.34 },
+  ep: { o: [['sine', 1, 0, 1], ['sine', 2, 0, 0.18], ['triangle', 1, 6, 0.3]], a: 0.004, d: 0.6, s: 0.25, r: 0.2, g: 0.3 },
+  pad: { o: [['sawtooth', 1, -8, 1], ['sawtooth', 1, 8, 1]], f: ['lowpass', 850, 0.6], a: 0.45, d: 1, s: 0.85, r: 0.5, g: 0.09 },
+  strings: { o: [['sawtooth', 1, -9, 1], ['sawtooth', 1, 9, 1]], f: ['lowpass', 2100, 0.5], a: 0.06, d: 0.5, s: 0.8, r: 0.18, g: 0.11, vib: [5.2, 6] },
+  brass: { o: [['sawtooth', 1, 0, 1], ['sawtooth', 1, 11, 0.8]], f: ['lowpass', 900, 1.5, 1.8, 0.12], a: 0.025, d: 0.3, s: 0.7, r: 0.08, g: 0.13 },
+  lead: { o: [['sawtooth', 1, 0, 1], ['square', 1, 7, 0.45]], f: ['lowpass', 2300, 2, 0.8, 0.2], a: 0.008, d: 0.3, s: 0.7, r: 0.08, g: 0.11, vib: [5.5, 7] },
+  flute: { o: [['sine', 1, 0, 1], ['triangle', 2, 0, 0.07]], a: 0.05, d: 0.3, s: 0.85, r: 0.1, g: 0.32, vib: [4.8, 10] },
+  organ: { o: [['sine', 1, 0, 1], ['sine', 2, 0, 0.45], ['sine', 3, 0, 0.2]], a: 0.01, d: 0.2, s: 0.9, r: 0.06, g: 0.2 },
+  gtr: { o: [['sawtooth', 1, 0, 1], ['sawtooth', 1, 9, 1]], sh: true, f: ['lowpass', 1900, 1], a: 0.003, d: 0.14, s: 0.45, r: 0.04, g: 0.08 },
+  chop: { o: [['square', 1, 0, 1]], f: ['bandpass', 1300, 2.2], a: 0.002, d: 0.05, s: 0, r: 0.02, g: 0.4 },
+  stab: { o: [['sawtooth', 1, -6, 1], ['sawtooth', 1, 6, 1]], f: ['lowpass', 1400, 1.5, 1.6, 0.09], a: 0.004, d: 0.22, s: 0.3, r: 0.08, g: 0.1 },
+};
+
+let muCurve = null;
+function muShape() {
+  if (!muCurve) {
+    muCurve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) {
+      const x = (i / 1023) * 2 - 1;
+      muCurve[i] = Math.tanh(3 * x);
+    }
+  }
+  return muCurve;
+}
+
+function muVoice(c, out, ins, t, midi, dur, vel) {
+  const p = MU_INS[ins];
+  const f0 = muHz(midi);
+  const end = t + (p.s > 0 ? Math.max(dur, p.a) + p.r * 6 : p.a + p.d * 6);
+  const amp = c.createGain();
+  const v = p.g * vel;
+  amp.gain.setValueAtTime(0, t);
+  amp.gain.linearRampToValueAtTime(v, t + p.a);
+  amp.gain.setTargetAtTime(v * p.s, t + p.a, p.d);
+  if (p.s > 0) amp.gain.setTargetAtTime(0, t + Math.max(dur, p.a), p.r);
+  let head = amp;
+  if (p.f) {
+    const fl = c.createBiquadFilter();
+    fl.type = p.f[0];
+    fl.Q.value = p.f[2];
+    if (p.f[3]) {
+      fl.frequency.setValueAtTime(p.f[1] * (1 + p.f[3]), t);
+      fl.frequency.setTargetAtTime(p.f[1], t, p.f[4]);
+    } else fl.frequency.value = p.f[1];
+    fl.connect(amp);
+    head = fl;
+  }
+  if (p.sh) {
+    const ws = c.createWaveShaper();
+    ws.curve = muShape();
+    ws.connect(head);
+    head = ws;
+  }
+  let lfo = null;
+  if (p.vib) {
+    lfo = c.createOscillator();
+    const depth = c.createGain();
+    lfo.frequency.value = p.vib[0];
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.linearRampToValueAtTime(p.vib[1], t + 0.25);
+    lfo.connect(depth);
+    lfo.start(t);
+    lfo.stop(end);
+    lfo.depthNode = depth;
+  }
+  for (const [w, mul, det, lvl] of p.o) {
+    const o = c.createOscillator();
+    o.type = w;
+    o.frequency.value = f0 * mul;
+    o.detune.value = det;
+    if (lfo) lfo.depthNode.connect(o.detune);
+    let node = o;
+    if (lvl !== 1) {
+      const g = c.createGain();
+      g.gain.value = lvl;
+      o.connect(g);
+      node = g;
+    }
+    node.connect(head);
+    o.start(t);
+    o.stop(end);
+  }
+  amp.connect(out);
+}
+
+function muNoise(c) {
+  if (!c.muNoise) {
+    const b = c.createBuffer(1, c.sampleRate, c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    c.muNoise = b;
+  }
+  const s = c.createBufferSource();
+  s.buffer = c.muNoise;
+  return s;
+}
+
+/** Noise through a filter with a fast attack and exponential decay. */
+function muHit(c, out, t, type, freq, q, v, decay, attack) {
+  const s = muNoise(c);
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + (attack || 0.001));
+  g.gain.setTargetAtTime(0, t + (attack || 0.001), decay);
+  s.connect(f);
+  f.connect(g);
+  g.connect(out);
+  s.start(t, Math.random() * 0.5);
+  s.stop(t + decay * 6 + 0.02);
+}
+
+/** A sine or other wave whose pitch falls from f1 to f2: kicks, toms, hand drums. */
+function muTone(c, out, t, wave, f1, f2, fall, v, decay) {
+  const o = c.createOscillator();
+  o.type = wave;
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + fall);
+  const g = c.createGain();
+  g.gain.setValueAtTime(v, t);
+  g.gain.setTargetAtTime(0, t + 0.005, decay);
+  o.connect(g);
+  g.connect(out);
+  o.start(t);
+  o.stop(t + decay * 6 + 0.02);
+}
+
+const MU_DRUMS = {
+  kick: (c, o, t, v) => muTone(c, o, t, 'sine', 150, 44, 0.11, 0.9 * v, 0.11),
+  softkick: (c, o, t, v) => muTone(c, o, t, 'sine', 110, 46, 0.09, 0.6 * v, 0.09),
+  chipkick: (c, o, t, v) => muTone(c, o, t, 'square', 180, 40, 0.06, 0.16 * v, 0.04),
+  snare: (c, o, t, v) => {
+    muHit(c, o, t, 'highpass', 1400, 0.7, 0.34 * v, 0.05);
+    muTone(c, o, t, 'triangle', 220, 170, 0.05, 0.3 * v, 0.04);
+  },
+  chipsnare: (c, o, t, v) => muHit(c, o, t, 'highpass', 1800, 0.7, 0.2 * v, 0.035),
+  clap: (c, o, t, v) => {
+    for (const k of [0, 0.011, 0.022]) muHit(c, o, t + k, 'bandpass', 1500, 1.1, 0.42 * v, k < 0.02 ? 0.006 : 0.05);
+  },
+  hat: (c, o, t, v) => muHit(c, o, t, 'highpass', 7500, 0.8, 0.16 * v, 0.014),
+  ohat: (c, o, t, v) => muHit(c, o, t, 'highpass', 7000, 0.8, 0.12 * v, 0.07),
+  shaker: (c, o, t, v) => muHit(c, o, t, 'bandpass', 6200, 0.9, 0.18 * v, 0.022, 0.012),
+  rim: (c, o, t, v) => muTone(c, o, t, 'triangle', 1700, 1500, 0.01, 0.22 * v, 0.012),
+  tick: (c, o, t, v) => muTone(c, o, t, 'sine', 2400, 2300, 0.01, 0.12 * v, 0.008),
+  bongo: (c, o, t, v) => muTone(c, o, t, 'sine', 460, 400, 0.05, 0.4 * v, 0.06),
+  conga: (c, o, t, v) => muTone(c, o, t, 'sine', 260, 225, 0.06, 0.45 * v, 0.09),
+  tom: (c, o, t, v) => muTone(c, o, t, 'sine', 180, 110, 0.15, 0.5 * v, 0.12),
+  timp: (c, o, t, v) => muTone(c, o, t, 'sine', 82, 70, 0.3, 0.55 * v, 0.28),
+  crash: (c, o, t, v) => muHit(c, o, t, 'highpass', 5200, 0.5, 0.1 * v, 0.45),
+};
+
+/*
+ * Track parts. k: drum | bass | arp | chord | mel; i: instrument or drum; p: pattern string (one char
+ * per 16th step) or an array of them, one per bar, cycled; n (mel): bars of space-separated notes,
+ * each lasting g steps, '-' holds, '.' rests; o: octave; v: level; m: bar mask ('1' plays), cycled;
+ * rv / dl: reverb and delay sends.
+ * Drum chars: x loud, o soft. Bass chars: R root, O octave up, F fifth, T third, L fifth below.
+ * Arp chars: chord tone index 0-7 (wraps upward). Chord chars: x strikes the chord.
+ */
+const MUSIC_TRACKS = {
+  // Птичка: pixel chiptune
+  plane: {
+    bpm: 132,
+    ch: ['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm', 'G'],
+    parts: [
+      { k: 'drum', i: 'chipkick', p: 'x.....x...x.....' },
+      { k: 'drum', i: 'chipsnare', p: ['....x.......x...', '....x.......x.x.'] },
+      { k: 'drum', i: 'hat', p: 'x.o.x.o.x.o.x.o.', v: 0.7 },
+      { k: 'bass', i: 'tri', o: 2, p: 'R.O.R.O.R.O.R.OF' },
+      { k: 'arp', i: 'blip', o: 4, p: '0.1.2.1.0.1.2.1.', v: 0.7, m: '00001111' },
+      {
+        k: 'mel', i: 'chip', g: 2, v: 0.9, dl: 0.18, m: '1111111100000000',
+        n: ['E5 G5 C6 - B5 G5 E5 -', 'C5 E5 A5 - G5 E5 C5 -', 'A4 C5 F5 - E5 C5 A4 C5', 'D5 - B4 - G4 - . .',
+          'E5 G5 C6 - D6 C6 B5 G5', 'A5 - G5 E5 C5 - E5 -', 'F5 E5 D5 - A4 D5 F5 -', 'G5 - F5 D5 B4 - . .'],
+      },
+    ],
+  },
+  // Удвоение: calm puzzle
+  merge: {
+    bpm: 84,
+    sw: 0.12,
+    ch: ['Fmaj7', 'Am7', 'Dm7', 'Bbmaj7'],
+    parts: [
+      { k: 'chord', i: 'pad', o: 4, p: 'x---------------', v: 0.75, rv: 0.5 },
+      { k: 'bass', i: 'sub', o: 2, p: ['R-------F-----R-', 'R-------O-------'], v: 0.8 },
+      { k: 'arp', i: 'pluck', o: 4, p: '0.2.1.3.2.1.3.2.', v: 0.45, rv: 0.35, dl: 0.25 },
+      { k: 'drum', i: 'shaker', p: '..o...o...o...ox', v: 0.6 },
+      { k: 'drum', i: 'rim', p: '....x.......x...', v: 0.45, m: '0111' },
+      {
+        k: 'mel', i: 'bell', g: 4, v: 0.75, rv: 0.45, dl: 0.3, m: '0000111111110000',
+        n: ['C6 - A5 -', 'G5 - E5 -', 'F5 - A5 C6', 'D6 - - -', 'C6 - E6 -', 'C6 - A5 G5', 'F5 - D5 -', 'F5 - - -'],
+      },
+    ],
+  },
+  // Мотокросс: driving rock
+  moto: {
+    bpm: 140,
+    ch: ['Em', 'C', 'D', 'Em', 'Em', 'C', 'G', 'D'],
+    parts: [
+      { k: 'drum', i: 'kick', p: ['x.....x.x.......', 'x.....x.x...x...'] },
+      { k: 'drum', i: 'snare', p: ['....x.......x...', '....x.......x...', '....x.......x...', '....x.......x.xx'] },
+      { k: 'drum', i: 'hat', p: 'x.x.x.x.x.x.x.x.', v: 0.8 },
+      { k: 'drum', i: 'crash', p: 'x...............', m: '10000000' },
+      { k: 'bass', i: 'bass', o: 2, p: 'R.R.R.R.R.R.R.RO' },
+      { k: 'chord', i: 'gtr', o: 3, p: 'x.x.x.x.x.x.x.x.', pow: true, len: 1 },
+      {
+        k: 'mel', i: 'lead', g: 2, v: 0.85, dl: 0.15, m: '0000000011111111',
+        n: ['B4 - E5 - G5 - F#5 E5', 'G5 - - - E5 - D5 -', 'F#5 - A5 - F#5 D5 E5 F#5', 'E5 - - - . . B4 -',
+          'E5 - G5 - B5 - A5 G5', 'G5 - E5 - C5 - E5 -', 'D5 - G5 - B5 - D6 -', 'C6 - B5 - A5 - F#5 -'],
+      },
+    ],
+  },
+  // Сладкий ряд: sweet and bouncy
+  sweets: {
+    bpm: 116,
+    sw: 0.1,
+    ch: ['G', 'Bm', 'C', 'D', 'G', 'Em', 'Am7', 'D7'],
+    parts: [
+      { k: 'drum', i: 'softkick', p: 'x...x...x...x...' },
+      { k: 'drum', i: 'clap', p: '....x.......x...', v: 0.6 },
+      { k: 'drum', i: 'hat', p: '..x...x...x...xo', v: 0.8 },
+      { k: 'bass', i: 'sub', o: 2, p: 'R..O..R.R..O..F.', len: 1 },
+      { k: 'arp', i: 'pluck', o: 4, p: '0.1.2.4.2.1.0.1.', v: 0.6, rv: 0.2, m: '11110000' },
+      {
+        k: 'mel', i: 'bell', g: 2, v: 0.8, rv: 0.3, dl: 0.2, m: '0000000011111111',
+        n: ['D5 G5 B5 - A5 G5 D5 -', 'F#5 - D5 F#5 B5 - A5 -', 'G5 E5 C5 E5 G5 - C6 -', 'A5 - F#5 - D5 - . .',
+          'B5 C6 D6 - B5 G5 D5 -', 'E5 G5 B5 - G5 - E5 -', 'C6 B5 A5 G5 E5 - G5 -', 'F#5 - A5 - C6 - . .'],
+      },
+    ],
+  },
+  // Большая викторина: quiet TV-show tension
+  quiz: {
+    bpm: 96,
+    ch: ['Cm', 'Cm', 'Abmaj7', 'G', 'Cm', 'Fm', 'Ab', 'Gsus4'],
+    parts: [
+      { k: 'drum', i: 'timp', p: 'x.......x.......', v: 0.8 },
+      { k: 'drum', i: 'tick', p: 'x...x...x...x...', v: 0.8 },
+      { k: 'drum', i: 'hat', p: '..o...o...o...o.', v: 0.4, m: '00111111' },
+      { k: 'bass', i: 'bass', o: 2, p: 'R.R.R.R.R.R.R.R.', v: 0.55, len: 1 },
+      { k: 'chord', i: 'strings', o: 4, p: 'x---------------', v: 0.65, rv: 0.4 },
+      { k: 'arp', i: 'blip', o: 5, p: '0.1.2.1.0.1.2.1.', v: 0.35, dl: 0.25, m: '00001111' },
+      {
+        k: 'mel', i: 'bell', g: 4, v: 0.6, rv: 0.5, m: '0000000011111111',
+        n: ['G5 - - -', 'Ab5 - G5 -', 'Eb5 - - -', 'D5 - - -', 'G5 - C6 -', 'Ab5 - F5 -', 'Eb5 - C5 -', 'D5 - - -'],
+      },
+    ],
+  },
+  // Флаги мира: light world travel
+  flags: {
+    bpm: 104,
+    sw: 0.14,
+    ch: ['D', 'G', 'Bm', 'A', 'D', 'G', 'Em', 'A'],
+    parts: [
+      { k: 'drum', i: 'shaker', p: 'xoxoxoxoxoxoxoxo', v: 0.55 },
+      { k: 'drum', i: 'conga', p: 'x.....x...x.....', v: 0.65 },
+      { k: 'drum', i: 'bongo', p: '...x..x.o.....x.', v: 0.7 },
+      { k: 'bass', i: 'sub', o: 2, p: 'R.....F.R...O...', len: 2 },
+      { k: 'arp', i: 'kalimba', o: 4, p: '0.2.1.2.0.2.3.2.', v: 0.55, rv: 0.25 },
+      {
+        k: 'mel', i: 'flute', g: 2, v: 0.6, rv: 0.4, dl: 0.2, m: '0000000011111111',
+        n: ['F#5 - A5 - D6 - A5 -', 'B5 - - A5 G5 - D5 -', 'F#5 - B5 - A5 F#5 E5 -', 'E5 - - - C#5 - . .',
+          'D5 E5 F#5 - A5 - F#5 -', 'G5 - B5 - D6 - B5 -', 'E5 F#5 G5 - B5 - G5 -', 'A5 - - - . . . .'],
+      },
+    ],
+  },
+  // Ракетный ранец: action, military funk
+  jetpack: {
+    bpm: 108,
+    sw: 0.08,
+    ch: ['Em7', 'Em7', 'A7', 'A7', 'Em7', 'Em7', 'C7', 'B7'],
+    parts: [
+      { k: 'drum', i: 'kick', p: 'x.....x.x.....x.', v: 0.9 },
+      { k: 'drum', i: 'snare', p: ['....x..o.o..x...', '....x..o.o..x...', '....x..o.o..x...', '....x..o.o..xoxx'] },
+      { k: 'drum', i: 'hat', p: 'xoxoxoxoxoxoxoxo', v: 0.7 },
+      { k: 'bass', i: 'bass', o: 2, p: 'R..R.O.R..R.F.O.', len: 1 },
+      { k: 'chord', i: 'chop', o: 4, p: '..x...x...x.x.x.', len: 1, v: 0.9 },
+      { k: 'chord', i: 'brass', o: 4, p: 'x-....x-........', v: 0.8, rv: 0.2, m: '11110000' },
+      {
+        k: 'mel', i: 'brass', g: 2, v: 0.9, rv: 0.2, m: '0000111111110000',
+        n: ['E5 . . G5 . A5 B5 -', 'D5 - B4 - . . . .', 'C#5 . . E5 . G5 A5 -', 'G5 - E5 - . . . .',
+          'E5 . G5 . B5 . D6 -', 'B5 - - - . . . .', 'C6 . Bb5 . G5 . E5 -', 'D#5 - F#5 - A5 - B5 -'],
+      },
+    ],
+  },
+  // Диско-блоки: 70s/80s disco
+  disco: {
+    bpm: 120,
+    ch: ['Am7', 'Am7', 'Dm7', 'Dm7', 'Fmaj7', 'G', 'Am7', 'E7'],
+    parts: [
+      { k: 'drum', i: 'kick', p: 'x...x...x...x...', v: 0.9 },
+      { k: 'drum', i: 'clap', p: '....x.......x...', v: 0.7 },
+      { k: 'drum', i: 'ohat', p: '..x...x...x...x.' },
+      { k: 'drum', i: 'hat', p: 'o.o.o.o.o.o.o.o.', v: 0.6 },
+      { k: 'bass', i: 'bass', o: 2, p: 'R.O.R.O.R.O.R.O.', len: 1 },
+      { k: 'chord', i: 'chop', o: 4, p: '.x.x.xx..x.x.xx.', len: 1, v: 0.7 },
+      { k: 'chord', i: 'strings', o: 4, p: 'x-------x-------', v: 0.55, rv: 0.3, m: '11110000' },
+      {
+        k: 'mel', i: 'strings', g: 2, v: 0.85, rv: 0.35, dl: 0.15, m: '0000111111110000',
+        n: ['E5 - A5 - C6 - B5 A5', 'G5 - E5 - . . . .', 'F5 - A5 - D6 - C6 A5', 'C6 - A5 - . . . .',
+          'A5 - C6 - E6 - D6 C6', 'B5 - D6 - B5 - G5 -', 'A5 - C6 - E6 - - -', 'D6 - B5 - G#5 - E5 -'],
+      },
+    ],
+  },
+  // Пинбол: retro arcade
+  pinball: {
+    bpm: 138,
+    ch: ['Em', 'C', 'D', 'B7'],
+    parts: [
+      { k: 'drum', i: 'kick', p: 'x...x...x...x...', v: 0.8 },
+      { k: 'drum', i: 'chipsnare', p: '....x.......x...' },
+      { k: 'drum', i: 'hat', p: '.x.x.x.x.x.x.x.x', v: 0.7 },
+      { k: 'bass', i: 'bass', o: 2, p: 'R.R.O.R.R.R.O.R.', len: 1 },
+      { k: 'arp', i: 'blip', o: 4, p: '0120012001200120', v: 0.6, m: '11110000' },
+      {
+        k: 'mel', i: 'chip', g: 2, v: 0.85, dl: 0.15, m: '0000111111110000',
+        n: ['B4 E5 G5 B5 A5 G5 F#5 G5', 'E5 - C5 - E5 G5 C6 -', 'A5 F#5 D5 F#5 A5 - D6 -', 'D#6 - B5 - F#5 - D#5 -',
+          'E6 - B5 - G5 - E5 -', 'G5 A5 G5 E5 C5 - E5 -', 'F#5 G5 A5 - D6 - C6 -', 'B5 - A5 - F#5 - D#5 -'],
+      },
+    ],
+  },
+};
+
+/** Неоновый рывок: electro-disco, one track per level, faster each time. */
+function muDash(bpm, ch, bass, arp, lead) {
+  return {
+    bpm,
+    ch,
+    parts: [
+      { k: 'drum', i: 'kick', p: 'x...x...x...x...', v: 0.9 },
+      { k: 'drum', i: 'clap', p: '....x.......x...', v: 0.65 },
+      { k: 'drum', i: 'ohat', p: '..x...x...x...x.', v: 0.9 },
+      { k: 'drum', i: 'hat', p: 'xoxoxoxoxoxoxoxo', v: 0.5, m: '01111111' },
+      { k: 'drum', i: 'crash', p: 'x...............', m: '10000000' },
+      { k: 'bass', i: 'bass', o: 2, p: bass, len: 1 },
+      { k: 'chord', i: 'stab', o: 4, p: '..x..x....x..x..', len: 1, v: 0.8, dl: 0.25, m: '11110000' },
+      { k: 'arp', i: 'blip', o: 5, p: arp, v: 0.5, dl: 0.2, m: '00001111' },
+      { k: 'chord', i: 'pad', o: 4, p: 'x---------------', v: 0.6, rv: 0.3 },
+      { k: 'mel', i: 'lead', g: 2, v: 0.8, dl: 0.2, rv: 0.15, m: '0000111111110000', n: lead },
+    ],
+  };
+}
+
+Object.assign(MUSIC_TRACKS, {
+  dash1: muDash(128, ['Am', 'F', 'C', 'G'], 'R.O.R.O.R.O.R.O.', '0123210301232103',
+    ['A5 - C6 - E6 - D6 C6', 'C6 - A5 - F5 - A5 -', 'G5 - C6 - E6 - G6 -', 'D6 - B5 - G5 - - -']),
+  dash2: muDash(132, ['Dm', 'Bb', 'F', 'C'], 'RR.RR.RRRR.RR.RO', '0120120120120121',
+    ['D6 - A5 - F5 - A5 D6', 'F6 - D6 - Bb5 - - -', 'C6 - A5 - F5 - C6 -', 'E6 - C6 - G5 - - -']),
+  dash3: muDash(136, ['Em', 'Am', 'C', 'B'], '.R.R.R.R.R.R.R.O', '0213021302130213',
+    ['B5 - E6 - G6 - F#6 E6', 'E6 - C6 - A5 - - -', 'G5 - C6 - E6 - D6 C6', 'D#6 - F#6 - B5 - - -']),
+  dash4: muDash(140, ['F#m', 'D', 'A', 'E'], 'R.ORR.ORR.ORR.OR', '0123432101234321',
+    ['C#6 - F#6 - A6 - G#6 F#6', 'F#6 - D6 - A5 - - -', 'E6 - C#6 - A5 - C#6 E6', 'B5 - G#5 - E5 - - -']),
+  dash5: muDash(144, ['Gm', 'Cm', 'Eb', 'D'], 'R.RO.RR.R.RO.RF.', '2101210121012101',
+    ['D6 - G6 - Bb6 - A6 G6', 'G6 - Eb6 - C6 - - -', 'Bb5 - Eb6 - G6 - F6 Eb6', 'F#6 - D6 - A5 - - -']),
+  dash6: muDash(150, ['Cm', 'Ab', 'Eb', 'Bb', 'Cm', 'Ab', 'Fm', 'G'], 'RRORRORRRRORRORF', '0124012401240124',
+    ['G5 C6 Eb6 G6 F6 Eb6 D6 C6', 'Eb6 - C6 - Ab5 - - -', 'Bb5 Eb6 G6 Bb6 Ab6 G6 F6 Eb6', 'D6 - Bb5 - F5 - - -',
+      'C6 - Eb6 - G6 - C7 -', 'Ab6 - Eb6 - C6 - - -', 'F6 - Ab6 - C7 - Ab6 F6', 'G6 - D6 - B5 - - -']),
+});
+
+/** Turns pattern text into per-step events: [{ tok, len }] indexed by step, 16 steps per bar. */
+function muCompile(part) {
+  const bars = part.k === 'mel' ? part.n : Array.isArray(part.p) ? part.p : [part.p];
+  const g = part.k === 'mel' ? part.g || 1 : 1;
+  return bars.map((bar) => {
+    const toks = part.k === 'mel' ? bar.trim().split(/\s+/) : bar.replace(/\s/g, '').split('');
+    const steps = new Array(16).fill(null);
+    let last = null;
+    toks.forEach((tok, i) => {
+      if (i * g >= 16) return;
+      if (tok === '-') {
+        if (last) last.len += g;
+      } else if (tok === '.') {
+        last = null;
+      } else {
+        last = { tok, len: part.len || g };
+        steps[i * g] = last;
+        if (part.len) last = null;
+      }
+    });
+    return steps;
+  });
+}
+
+/** Schedules one 16th step of a track into the session's part buses. */
+function muStep(c, s, pos, t) {
+  const tr = s.track;
+  const bar = Math.floor(pos / 16);
+  const st = pos % 16;
+  const sd = 60 / tr.bpm / 4;
+  if (st % 2 === 1 && tr.sw) t += tr.sw * sd;
+  const chord = s.chords[bar % s.chords.length];
+  tr.parts.forEach((part, pi) => {
+    if (part.m && part.m[bar % part.m.length] !== '1') return;
+    const bars = s.compiled[pi];
+    const ev = bars[bar % bars.length][st];
+    if (!ev) return;
+    const out = s.buses[pi];
+    const dur = ev.len * sd * 0.94;
+    const o = part.o != null ? part.o : 4;
+    const base = 12 * (o + 1) + chord.pc;
+    const hum = 1 + (Math.random() - 0.5) * 0.08;
+    if (part.k === 'drum') {
+      MU_DRUMS[part.i](c, out, t, (ev.tok === 'o' ? 0.5 : 1) * hum);
+    } else if (part.k === 'mel') {
+      const n = muNote(ev.tok);
+      if (n != null) muVoice(c, out, part.i, t, n, dur, hum);
+    } else if (part.k === 'bass') {
+      const off = { R: 0, O: 12, F: 7, L: -5, T: chord.iv[1] }[ev.tok];
+      if (off != null) muVoice(c, out, part.i, t, base + off, dur, hum);
+    } else if (part.k === 'arp') {
+      const k = +ev.tok;
+      const n = chord.iv.length;
+      muVoice(c, out, part.i, t, base + chord.iv[k % n] + 12 * Math.floor(k / n), dur, hum);
+    } else if (part.k === 'chord') {
+      const notes = part.pow ? [0, 7, 12] : chord.iv;
+      for (const iv of notes) muVoice(c, out, part.i, t, base + iv, dur, hum);
+    }
+  });
+}
+
+/** One playing track: its own part buses and fade gains, routed into the shared mix. */
+function muSession(c, mix, id) {
+  const track = MUSIC_TRACKS[id];
+  const fade = c.createGain();
+  fade.gain.value = 0;
+  fade.connect(mix.master);
+  const wet = c.createGain();
+  wet.gain.value = 0;
+  wet.connect(mix.reverb);
+  const echo = c.createGain();
+  echo.gain.value = 0;
+  echo.connect(mix.delay);
+  mix.delay.delayTime.setValueAtTime((60 / track.bpm) * 0.75, c.currentTime);
+  const buses = track.parts.map((part) => {
+    const b = c.createGain();
+    b.gain.value = part.v != null ? part.v : 1;
+    b.connect(fade);
+    if (part.rv) {
+      const r = c.createGain();
+      r.gain.value = part.rv;
+      b.connect(r);
+      r.connect(wet);
+    }
+    if (part.dl) {
+      const d = c.createGain();
+      d.gain.value = part.dl;
+      b.connect(d);
+      d.connect(echo);
+    }
+    return b;
+  });
+  if (!track.compiled) track.compiled = track.parts.map(muCompile);
+  if (!track.chords) track.chords = track.ch.map(muChord);
+  return { id, track, buses, compiled: track.compiled, chords: track.chords, fades: [fade, wet, echo], pos: 0, next: c.currentTime + 0.06 };
+}
+
+/** Shared mix: master level, gentle compressor, one reverb and one tempo delay. */
+function muMix(c, level) {
+  const master = c.createGain();
+  master.gain.value = level;
+  const comp = c.createDynamicsCompressor();
+  comp.threshold.value = -18;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.01;
+  comp.release.value = 0.25;
+  master.connect(comp);
+  comp.connect(c.destination);
+  const reverb = c.createConvolver();
+  const len = Math.floor(c.sampleRate * 1.8);
+  const ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  }
+  reverb.buffer = ir;
+  const rvOut = c.createGain();
+  rvOut.gain.value = 0.32;
+  reverb.connect(rvOut);
+  rvOut.connect(master);
+  const delay = c.createDelay(2);
+  const fb = c.createGain();
+  fb.gain.value = 0.28;
+  const dlp = c.createBiquadFilter();
+  dlp.type = 'lowpass';
+  dlp.frequency.value = 2400;
+  delay.connect(dlp);
+  dlp.connect(fb);
+  fb.connect(delay);
+  const dlOut = c.createGain();
+  dlOut.gain.value = 0.35;
+  dlp.connect(dlOut);
+  dlOut.connect(master);
+  return { master, reverb, delay };
+}
+
+const MU_LEVEL = 0.16; // master volume: kept low so the loops sit under the game
+const MU_AHEAD = 0.2; // seconds scheduled ahead of the audio clock
+
+/** The shared music player that every game uses. */
+const mgMusic = {
+  ctx: null,
+  mix: null,
+  cur: null,
+  want: null,
+  timer: 0,
+  idleTimer: 0,
+  buttons: new Set(),
+  store: null,
+  on: true, // used until the plugin binds its saved setting
+
+  /** The plugin hands in its saved setting: get() → bool, set(bool). */
+  bind(get, set) {
+    this.store = { get, set };
+  },
+
+  isEnabled() {
+    return this.store ? this.store.get() : this.on;
+  },
+
+  setEnabled(on) {
+    if (this.store) this.store.set(!!on);
+    else this.on = !!on;
+    if (on && this.want) this.start(this.want);
+    if (!on) this.fadeOut(0.15);
+    for (const b of this.buttons) {
+      if (b.isConnected) this.paint(b);
+      else this.buttons.delete(b);
+    }
+  },
+
+  bpm(id) {
+    return MUSIC_TRACKS[id] ? MUSIC_TRACKS[id].bpm : 0;
+  },
+
+  play(id) {
+    if (!MUSIC_TRACKS[id]) return;
+    this.want = id;
+    if (this.isEnabled()) this.start(id);
+  },
+
+  stop() {
+    this.want = null;
+    this.fadeOut(0.12);
+  },
+
+  start(id) {
+    if (this.cur && this.cur.id === id) return;
+    if (!this.ensure()) return;
+    const c = this.ctx;
+    clearTimeout(this.idleTimer);
+    if (!document.hidden && c.state === 'suspended') c.resume().catch(() => {});
+    this.fadeOut(0.3);
+    const s = muSession(c, this.mix, id);
+    const now = c.currentTime;
+    for (const f of s.fades) {
+      f.gain.setValueAtTime(0, now);
+      f.gain.linearRampToValueAtTime(1, now + 0.8);
+    }
+    this.cur = s;
+    if (!this.timer) this.timer = setInterval(() => this.tick(), 40);
+    this.tick();
+  },
+
+  /** Lets the current track ring out briefly, then frees it; suspends the audio clock when idle. */
+  fadeOut(tc) {
+    const s = this.cur;
+    if (!s) return;
+    this.cur = null;
+    const c = this.ctx;
+    const now = c.currentTime;
+    for (const f of s.fades) {
+      f.gain.cancelScheduledValues(now);
+      f.gain.setValueAtTime(f.gain.value, now);
+      f.gain.setTargetAtTime(0, now, tc);
+    }
+    setTimeout(() => s.fades.forEach((f) => f.disconnect()), tc * 8000 + 400);
+    clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => {
+      if (!this.cur && this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+    }, 4000);
+  },
+
+  tick() {
+    const s = this.cur;
+    if (!s) {
+      clearInterval(this.timer);
+      this.timer = 0;
+      return;
+    }
+    const c = this.ctx;
+    const now = c.currentTime;
+    if (s.next < now - 0.1) s.next = now + 0.02; // the clock ran on without us (busy main thread)
+    const sd = 60 / s.track.bpm / 4;
+    while (s.next < now + MU_AHEAD) {
+      muStep(c, s, s.pos, s.next);
+      s.pos++;
+      s.next += sd;
+    }
+  },
+
+  ensure() {
+    if (this.ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      this.ctx = new AC();
+    } catch (e) {
+      return false;
+    }
+    this.mix = muMix(this.ctx, MU_LEVEL);
+    this.onVis = () => {
+      if (!this.ctx) return;
+      if (document.hidden) this.ctx.suspend().catch(() => {});
+      else if (this.cur) this.ctx.resume().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', this.onVis);
+    return true;
+  },
+
+  /** Plugin unload: silence everything and release the audio device. */
+  dispose() {
+    this.want = null;
+    this.cur = null;
+    clearInterval(this.timer);
+    clearTimeout(this.idleTimer);
+    this.timer = 0;
+    if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.ctx = null;
+    this.mix = null;
+    this.buttons.clear();
+  },
+
+  /** A small ♪ on/off switch; it takes its colour from the menu it sits in. */
+  toggleButton(parent) {
+    const b = el('button', 'mg-music', parent);
+    b.type = 'button';
+    el('span', 'mg-music-icon', b, '♪');
+    el('span', 'mg-music-state', b);
+    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    b.addEventListener('mousedown', (e) => e.preventDefault()); // keep keyboard focus on the game
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+    });
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.setEnabled(!this.isEnabled());
+    });
+    this.buttons.add(b);
+    this.paint(b);
+    return b;
+  },
+
+  paint(b) {
+    const on = this.isEnabled();
+    b.classList.toggle('is-off', !on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', t('music.title'));
+    b.title = t('music.title') + ': ' + t(on ? 'music.on' : 'music.off');
+    b.lastChild.textContent = t(on ? 'music.on' : 'music.off');
+  },
+};
+
+/** Renders a track offline (for tests and level checks); resolves to an AudioBuffer. */
+function musicRender(id, seconds) {
+  const c = new OfflineAudioContext(2, Math.ceil(44100 * seconds), 44100);
+  const mix = muMix(c, MU_LEVEL);
+  const s = muSession(c, mix, id);
+  s.fades.forEach((f) => (f.gain.value = 1));
+  const sd = 60 / s.track.bpm / 4;
+  for (s.next = 0.02; s.next < seconds; s.next += sd) muStep(c, s, s.pos++, s.next);
+  return c.startRendering();
+}
+
 /* ---------- game: Птичка (pixel bird) ---------- */
 
 // The world is drawn as pixel art on a 144×256 buffer and scaled up without smoothing.
@@ -843,10 +1568,13 @@ class BirdGame {
       this.raf = requestAnimationFrame(this.loop);
     };
     this.raf = requestAnimationFrame(this.loop);
+    mgMusic.toggleButton(this.wrap).classList.add('mg-music-corner');
+    mgMusic.play('plane');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
+    mgMusic.stop();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onPointer);
@@ -1298,6 +2026,7 @@ class MergeGame {
     const box = el('div', 'mg2-score', this.top);
     el('div', 'mg2-score-label', box, t('merge.score'));
     this.scoreEl = el('div', 'mg2-score-value', box, '0');
+    mgMusic.toggleButton(this.top);
     const restart = el('button', 'mg2-restart mod-cta', this.top, t('common.newGame'));
     restart.addEventListener('click', () => {
       this.newGame();
@@ -1359,10 +2088,12 @@ class MergeGame {
 
     if (!this.restore(ctx.loadState())) this.newGame();
     this.resize();
+    mgMusic.play('merge');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
+    mgMusic.stop();
     this.finish();
     this.ro.disconnect();
     this.wrap.removeEventListener('keydown', this.onKey);
@@ -1996,10 +2727,12 @@ class MotoGame {
     this.wrap.addEventListener('blur', this.onBlur);
 
     this.showLevels();
+    mgMusic.play('moto');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
+    mgMusic.stop();
     this.stopRide();
     this.wrap.remove();
   }
@@ -2016,6 +2749,7 @@ class MotoGame {
     this.wrap.classList.remove('is-riding');
     this.wrap.replaceChildren();
     const box = el('div', 'mg3-levels', this.wrap);
+    mgMusic.toggleButton(el('div', 'mg-music-row', box));
     let idx = 0;
     for (const tier of MOTO_TIERS) {
       el('div', 'mg3-tier', box, t('tier.' + tier.key));
@@ -3064,10 +3798,12 @@ class SweetsGame {
     };
     this.wrap.addEventListener('keydown', this.onKey);
     this.showLevels();
+    mgMusic.play('sweets');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
+    mgMusic.stop();
     this.stopPlay();
     this.wrap.remove();
   }
@@ -3087,6 +3823,7 @@ class SweetsGame {
     this.wrap.classList.remove('is-playing');
     this.wrap.replaceChildren();
     const box = el('div', 'mg4-levels', this.wrap);
+    mgMusic.toggleButton(el('div', 'mg-music-row', box));
     let idx = 0;
     for (const tier of SWEET_TIERS) {
       el('div', 'mg3-tier', box, t('tier.' + tier.key));
@@ -3944,6 +4681,7 @@ class QuizGame {
     this.wrap.addEventListener('keydown', this.onKey);
     this.timers = [];
     el('div', 'mg5-loading mg6-loading', this.wrap, t('quiz.loading'));
+    mgMusic.play('quiz');
     loadQuiz().then(
       (rows) => {
         if (this.dead) return;
@@ -3960,6 +4698,7 @@ class QuizGame {
   }
 
   destroy() {
+    mgMusic.stop();
     this.dead = true;
     this.timers.forEach(clearTimeout);
     this.wrap.remove();
@@ -4055,6 +4794,7 @@ class QuizGame {
     const walk = el('button', 'mg5-walk', life, t('quiz.walk', { n: nf(this.won()) }));
     walk.disabled = this.step === 0;
     walk.addEventListener('click', () => this.finish('walk'));
+    mgMusic.toggleButton(life);
 
     el('div', 'mg5-step', stage, t('quiz.question', { n: this.step + 1 }) + ' · ' + nf(QUIZ_PRIZES[this.step]));
     const qBox = el('div', 'mg5-question', stage);
@@ -4578,6 +5318,7 @@ class FlagsGame {
     this.onKey = (e) => this.key(e);
     this.wrap.addEventListener('keydown', this.onKey);
     el('div', 'mg6-loading', this.wrap, t('flags.loading'));
+    mgMusic.play('flags');
     loadFlags().then(
       () => !this.dead && this.menu(),
       () => {
@@ -4590,6 +5331,7 @@ class FlagsGame {
   }
 
   destroy() {
+    mgMusic.stop();
     this.dead = true;
     this.clearTimers();
     this.wrap.remove();
@@ -4658,6 +5400,7 @@ class FlagsGame {
     };
     chip('flame', t('flags.streak', { n: this.streak() }));
     chip('trophy', t('flags.record', { n: nf(this.best) }));
+    mgMusic.toggleButton(chips);
 
     const card = (cls, icon, title, desc, extra, fn) => {
       const b = el('button', 'mg6-mode ' + cls, box);
@@ -5205,6 +5948,7 @@ class JetGame {
     this.ro.observe(this.wrap);
     this.resize();
     this.showMenu();
+    mgMusic.play('jetpack');
 
     this.last = performance.now();
     this.loop = (now) => {
@@ -5223,6 +5967,7 @@ class JetGame {
   }
 
   destroy() {
+    mgMusic.stop();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onDown);
@@ -5954,6 +6699,7 @@ class JetGame {
     const row = el('div', 'mg7-buttons', p);
     this.button(row, t('jetpack.play'), () => this.startRun(), true);
     this.button(row, t('jetpack.shop'), () => this.showShop());
+    mgMusic.toggleButton(row);
     el('div', 'mg7-muted mg7-center', p, t('jetpack.controls'));
   }
 
@@ -7545,6 +8291,7 @@ class DiscoGame {
     this.ro.observe(this.wrap);
     this.resize();
     this.showMenu();
+    mgMusic.play('disco');
 
     this.last = performance.now();
     this.loop = (now) => {
@@ -7563,6 +8310,7 @@ class DiscoGame {
   }
 
   destroy() {
+    mgMusic.stop();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.wrap.removeEventListener('keydown', this.onKey);
@@ -7943,6 +8691,7 @@ class DiscoGame {
     };
     const row = el('div', 'mg8-buttons', p);
     this.button(row, t('disco.play'), () => this.startGame(), true);
+    mgMusic.toggleButton(row);
     el('div', 'mg8-help', p, t('disco.keys'));
     el('div', 'mg8-help', p, t('disco.touch'));
   }
@@ -9365,6 +10114,14 @@ class MiniGamesPlugin extends Plugin {
   async onload() {
     this.data = Object.assign({ best: {}, state: {} }, await this.loadData());
     LANG = this.data.lang || detectLang();
+    // music is on unless the player switched it off (older data.json has no "music" field)
+    mgMusic.bind(
+      () => this.data.music !== false,
+      (on) => {
+        this.data.music = on;
+        this.requestSave();
+      }
+    );
     this.registerView(VIEW_TYPE, (leaf) => new MiniGamesView(leaf, this));
     this.addRibbonIcon('gamepad-2', t('app.title'), () => this.openView());
     this.addCommand({
@@ -9408,6 +10165,7 @@ class MiniGamesPlugin extends Plugin {
   }
 
   onunload() {
+    mgMusic.dispose();
     if (this.saveTimer) {
       clearTimeout(this.saveTimer);
       this.saveData(this.data);
@@ -9427,7 +10185,7 @@ class MiniGamesPlugin extends Plugin {
 
 module.exports = MiniGamesPlugin;
 module.exports.MiniGamesView = MiniGamesView;
-module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName };
+module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName, mgMusic, MUSIC_TRACKS, musicRender };
 
 /* ---------- flag data ---------- */
 

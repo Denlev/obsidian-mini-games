@@ -2456,3 +2456,65 @@
   font-size: 0.82em;
   line-height: 1.4;
 }
+
+/* ---------- music switch (all games) ---------- */
+
+.mg-music {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(127, 127, 127, 0.4);
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+  box-shadow: none;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mg-music:hover {
+  background: rgba(127, 127, 127, 0.26);
+}
+
+.mg-music-icon {
+  position: relative;
+  font-size: 14px;
+}
+
+.mg-music.is-off {
+  opacity: 0.6;
+}
+
+.mg-music.is-off .mg-music-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -2px;
+  right: -2px;
+  height: 1.5px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+.mg-music-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mg-stage:has(> .mg-music-corner) {
+  position: relative;
+}
+
+.mg-music-corner {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  color: var(--text-muted);
+}
