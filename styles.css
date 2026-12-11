@@ -2678,3 +2678,165 @@
   font-size: 0.8em;
   line-height: 1.4;
 }
+
+/* ---------- Неоновый луна-парк ---------- */
+
+.mg9-box {
+  position: relative;
+  flex-shrink: 0;
+  container-type: size;
+}
+.mg9-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-l);
+  box-shadow: 0 0 0 1px var(--background-modifier-border), 0 8px 26px rgba(40, 0, 80, 0.35);
+  touch-action: none;
+  cursor: pointer;
+}
+.mg9-ui {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 3cqh 3cqw;
+  border-radius: var(--radius-l);
+  background: rgba(10, 4, 28, 0.55);
+}
+.mg9-ui.is-shown {
+  display: flex;
+  animation: mg9-in 0.25s ease-out;
+}
+.mg9-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqh;
+  width: min(88cqw, 420px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 3cqh 3.4cqw;
+  border: 2px solid #ff4fa3;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(42, 12, 84, 0.96), rgba(12, 10, 40, 0.97));
+  box-shadow: 0 0 22px rgba(255, 79, 163, 0.45), 0 0 0 1px rgba(51, 225, 255, 0.35) inset;
+  color: #f1ecff;
+  font-size: clamp(11px, 2.2cqh, 15px);
+}
+.mg9-title {
+  color: #ffd1ec;
+  font-size: 1.8em;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-align: center;
+  text-shadow: 0 0 10px #ff4fa3, 0 0 22px rgba(255, 79, 163, 0.6);
+}
+.mg9-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #bff6ff;
+  font-size: 2.2em;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px #33e1ff;
+}
+.mg9-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ff4fa3;
+  color: #fff;
+  font-size: 0.4em;
+  letter-spacing: 0.5px;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+.mg9-stats {
+  color: #ffd23f;
+  font-weight: 800;
+  text-align: center;
+}
+.mg9-sub {
+  color: #33e1ff;
+  font-size: 0.85em;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.mg9-muted {
+  color: #b9b0d8;
+  font-size: 0.9em;
+}
+.mg9-center {
+  text-align: center;
+}
+.mg9-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mg9-top-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mg9-top-row.is-new {
+  background: rgba(255, 79, 163, 0.25);
+  box-shadow: 0 0 0 1px #ff4fa3 inset;
+}
+.mg9-top-n {
+  width: 1.2em;
+  color: #ff8fcf;
+  font-weight: 900;
+}
+.mg9-top-s {
+  flex: 1;
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.mg9-top-r {
+  color: #b9b0d8;
+  font-size: 0.85em;
+}
+.mg9-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #b9b0d8;
+  font-size: 0.85em;
+}
+.mg9-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.mg9-panel .mg9-btn {
+  height: auto;
+  padding: 0.55em 1.4em;
+  border: 2px solid #8f6bd8;
+  border-radius: 999px;
+  background: #3a1a66;
+  box-shadow: none;
+  color: #f1ecff;
+  font-size: 1.05em;
+  font-weight: 800;
+  cursor: pointer;
+}
+.mg9-panel .mg9-btn:hover {
+  background: #4a2380;
+}
+.mg9-panel .mg9-btn.is-cta {
+  border-color: #ffd1ec;
+  background: linear-gradient(180deg, #ff6fb7, #e0257f);
+  box-shadow: 0 0 14px rgba(255, 79, 163, 0.7);
+  color: #fff;
+}
+@keyframes mg9-in { from { opacity: 0; } }
