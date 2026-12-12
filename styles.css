@@ -2902,3 +2902,197 @@
   z-index: 2;
   color: var(--text-muted);
 }
+
+/* ---------- Храм совы ---------- */
+
+.mg11-box {
+  position: relative;
+  flex-shrink: 0;
+  container-type: size;
+}
+.mg11-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-l);
+  box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.45), 0 12px 40px rgba(40, 20, 0, 0.35);
+  touch-action: none;
+  cursor: crosshair;
+}
+.mg11-ui {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 3cqh 3cqw;
+  border-radius: var(--radius-l);
+  background: radial-gradient(ellipse at 50% 35%, rgba(40, 24, 8, 0.25), rgba(10, 5, 0, 0.6));
+}
+.mg11-ui.is-shown {
+  display: flex;
+  animation: mg11-in 0.3s ease-out;
+}
+@keyframes mg11-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.mg11-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqh;
+  width: min(86cqw, 460px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 3cqh 3.2cqw;
+  border: 2px solid #c9a24a;
+  border-radius: 14px;
+  background:
+    linear-gradient(rgba(255, 220, 150, 0.06), rgba(0, 0, 0, 0.12)),
+    linear-gradient(160deg, #3d2c1b, #1f150c);
+  box-shadow: 0 0 0 4px rgba(30, 18, 6, 0.85), 0 0 0 5px rgba(201, 162, 74, 0.5), 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: #f3e3bd;
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: clamp(11px, 3.4cqh, 15px);
+  text-align: center;
+}
+.mg11-title {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #fff3c4, #e0aa3a 60%, #a8731c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+.mg11-sub {
+  color: #cdb88e;
+}
+.mg11-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqh;
+  width: 100%;
+}
+.mg11-panel .mg11-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 0.35em 0.8em;
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: none;
+  color: #f3e3bd;
+  font-family: inherit;
+  font-size: 0.95em;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.12s;
+}
+.mg11-panel .mg11-level:hover:not(:disabled) {
+  transform: translateX(2px);
+  background: rgba(201, 162, 74, 0.18);
+}
+.mg11-panel .mg11-level.is-locked {
+  opacity: 0.45;
+  cursor: default;
+}
+.mg11-level-num {
+  display: grid;
+  flex-shrink: 0;
+  width: 1.8em;
+  height: 1.8em;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0b8, #c9a24a 55%, #7a5515);
+  color: #2a1a06;
+  font-weight: 700;
+}
+.mg11-level-name {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mg11-level-best {
+  color: #cdb88e;
+  font-size: 0.85em;
+}
+.mg11-level-stars {
+  color: #ffd66b;
+  letter-spacing: 1px;
+  text-shadow: 0 0 6px rgba(255, 190, 60, 0.5);
+}
+.mg11-level-lock {
+  color: #a8936a;
+  font-size: 0.85em;
+}
+.mg11-opts,
+.mg11-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.mg11-panel .mg11-btn {
+  height: auto;
+  padding: 0.5em 1.2em;
+  border: 1px solid #c9a24a;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: none;
+  color: #f3e3bd;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mg11-panel .mg11-btn:hover {
+  background: rgba(201, 162, 74, 0.2);
+}
+.mg11-panel .mg11-btn.is-cta {
+  background: linear-gradient(180deg, #f2cf6e, #c9962e);
+  color: #2a1a06;
+  box-shadow: 0 0 14px rgba(255, 200, 80, 0.35);
+}
+.mg11-help {
+  color: #b9a47c;
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+.mg11-bigstars {
+  display: flex;
+  gap: 0.3em;
+  font-size: 2.6em;
+  line-height: 1;
+}
+.mg11-bigstars span {
+  color: rgba(255, 255, 255, 0.15);
+}
+.mg11-bigstars span.is-on {
+  color: #ffd66b;
+  text-shadow: 0 0 12px rgba(255, 190, 60, 0.7);
+  animation: mg11-star 0.45s ease-out both;
+}
+@keyframes mg11-star {
+  from { opacity: 0; transform: scale(2.2) rotate(-30deg); }
+  to { opacity: 1; transform: none; }
+}
+.mg11-score {
+  font-size: 1.25em;
+  font-weight: 700;
+  color: #ffd66b;
+}
+.mg11-badge {
+  padding: 0.25em 0.9em;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #c9962e, #f2cf6e);
+  color: #2a1a06;
+  font-weight: 700;
+}

@@ -13532,7 +13532,1855 @@ const PIN_I18N = {
 };
 for (const l in PIN_I18N) Object.assign(I18N[l], PIN_I18N[l]);
 
+/* ---------- Храм совы: marble shooter in an ancient temple ---------- */
+
+const TP_W = 640;
+const TP_TOP = 30; // header band above the play field
+const TP_FH = 400; // play field height
+const TP_H = TP_TOP + TP_FH;
+const TP_D = 22; // ball diameter
+const TP_STEP = 1 / 120;
+const TP_FONT = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
+
+const TP_COLORS = [
+  { c: '#d2412f', hi: '#ffa184', lo: '#4e0f07', glyph: 'sun' },
+  { c: '#2a62c9', hi: '#9cc0ff', lo: '#0a1c48', glyph: 'wave' },
+  { c: '#2f9e57', hi: '#a4ecbb', lo: '#0b361c', glyph: 'leaf' },
+  { c: '#e0aa1f', hi: '#fff2a6', lo: '#583a02', glyph: 'pyramid' },
+  { c: '#8e44c4', hi: '#e0baff', lo: '#2b0c46', glyph: 'moon' },
+  { c: '#e4dcc4', hi: '#ffffff', lo: '#5f563f', glyph: 'star' },
+];
+const TP_POWERS = ['slow', 'back', 'blast', 'sight'];
+
+const TP_THEMES = [
+  // sandstone
+  { floor: ['#c99f62', '#bb9156', '#d3ab6f', '#c4975a'], joint: '#86623a', rim: '#e4c992', groove: '#4e361d', groove2: '#654628', light: 'rgba(255,214,140,0.25)', band: ['#3a2a1a', '#221810'] },
+  // marble
+  { floor: ['#ddd9d0', '#d0cbc1', '#e8e4db', '#d6d2c8'], joint: '#9a9488', rim: '#f6f3ec', groove: '#434b5b', groove2: '#566072', light: 'rgba(205,228,255,0.22)', band: ['#2a3142', '#171b26'] },
+  // basalt
+  { floor: ['#3b3533', '#342e2c', '#433c39', '#2f2a28'], joint: '#171312', rim: '#76664c', groove: '#0f0b09', groove2: '#1c1613', light: 'rgba(255,150,60,0.18)', band: ['#2a1d12', '#120c07'] },
+];
+
+/* ----- paths ----- */
+
+function tpRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let x = a;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Elliptic spiral from the outer radius to the inner one; dir 1 turns clockwise on screen. */
+function tpSpiral(cx, cy, rx0, ry0, rx1, ry1, turns, a0, dir) {
+  const pts = [];
+  const n = Math.ceil(turns * 500);
+  for (let i = 0; i <= n; i++) {
+    const k = i / n;
+    const a = a0 + dir * k * turns * Math.PI * 2;
+    pts.push([cx + (rx0 + (rx1 - rx0) * k) * Math.cos(a), cy + (ry0 + (ry1 - ry0) * k) * Math.sin(a)]);
+  }
+  return pts;
+}
+
+/** Straight runs joined by rounded corners of radius r. */
+function tpPoly(pts, r) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const [cx, cy] = pts[i + 1];
+    const l1 = Math.hypot(bx - ax, by - ay);
+    const l2 = Math.hypot(cx - bx, cy - by);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    const p1 = [bx - ((bx - ax) / l1) * rr, by - ((by - ay) / l1) * rr];
+    const p2 = [bx + ((cx - bx) / l2) * rr, by + ((cy - by) / l2) * rr];
+    for (let k = 0; k <= 16; k++) {
+      const u = k / 16;
+      const v = 1 - u;
+      out.push([v * v * p1[0] + 2 * v * u * bx + u * u * p2[0], v * v * p1[1] + 2 * v * u * by + u * u * p2[1]]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** Catmull-Rom curve through the points. */
+function tpSmooth(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] || pts[i + 1];
+    for (let k = 0; k < 20; k++) {
+      const u = k / 20;
+      const u2 = u * u;
+      const u3 = u2 * u;
+      const f = (j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * u3);
+      out.push([f(0), f(1)]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** Resamples a polyline to one point per pixel of length. */
+function tpSample(raw) {
+  const cum = [0];
+  for (let i = 1; i < raw.length; i++) cum.push(cum[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+  const len = Math.floor(cum[cum.length - 1]);
+  const xs = new Float32Array(len + 1);
+  const ys = new Float32Array(len + 1);
+  const as = new Float32Array(len + 1);
+  let j = 1;
+  for (let s = 0; s <= len; s++) {
+    while (j < raw.length - 1 && cum[j] < s) j++;
+    const d = cum[j] - cum[j - 1] || 1;
+    const k = clamp((s - cum[j - 1]) / d, 0, 1);
+    xs[s] = raw[j - 1][0] + (raw[j][0] - raw[j - 1][0]) * k;
+    ys[s] = raw[j - 1][1] + (raw[j][1] - raw[j - 1][1]) * k;
+  }
+  for (let s = 0; s <= len; s++) {
+    const a = Math.max(0, s - 3);
+    const b = Math.min(len, s + 3);
+    as[s] = Math.atan2(ys[b] - ys[a], xs[b] - xs[a]);
+  }
+  return { xs, ys, as, len };
+}
+
+function tpAt(P, s) {
+  if (s <= 0) {
+    const a = P.as[0];
+    return { x: P.xs[0] + Math.cos(a) * s, y: P.ys[0] + Math.sin(a) * s, a };
+  }
+  if (s >= P.len) return { x: P.xs[P.len], y: P.ys[P.len], a: P.as[P.len] };
+  const i = Math.floor(s);
+  const k = s - i;
+  return { x: P.xs[i] + (P.xs[i + 1] - P.xs[i]) * k, y: P.ys[i] + (P.ys[i + 1] - P.ys[i]) * k, a: P.as[i] };
+}
+
+function tpGap(a, b) {
+  return ((a.w + b.w) * TP_D) / 2;
+}
+
+function tpWave(x0, x1, y, amp, per, ph) {
+  const pts = [];
+  const dir = x1 > x0 ? 1 : -1;
+  for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * 4) pts.push([x, y + amp * Math.sin((x - x0) / per + ph)]);
+  return pts;
+}
+
+function tpMirror(pts) {
+  return pts.map(([x, y]) => [TP_W - x, y]);
+}
+
+/*
+ * Levels: th theme, n colours, total balls, v roll speed (px/s), pw chance of a power ball,
+ * owl position, tracks: raw paths, each from its gate to its pit.
+ */
+const TEMPLE_LEVELS = [
+  { id: 'court', th: 0, n: 4, total: 55, v: 26, pw: 0, owl: [320, 200], tracks: () => [tpSpiral(320, 200, 282, 172, 196, 108, 0.82, Math.PI, 1)] },
+  { id: 'colonnade', th: 0, n: 4, total: 75, v: 28, pw: 0.03, owl: [320, 318], tracks: () => [tpPoly([[30, 48], [606, 48], [606, 128], [34, 128], [34, 208], [450, 208]], 40)] },
+  { id: 'scroll', th: 1, n: 4, total: 85, v: 30, pw: 0.03, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 290, 178, 112, 70, 1.4, -Math.PI / 2, 1)] },
+  {
+    id: 'rivers', th: 1, n: 5, total: 66, v: 22, pw: 0.03, owl: [320, 190],
+    tracks: () => {
+      const a = tpSmooth([[24, 40], [150, 36], [250, 80], [232, 150], [120, 190], [80, 262], [140, 332], [255, 348]]);
+      return [a, tpMirror(a)];
+    },
+  },
+  { id: 'maze', th: 0, n: 5, total: 110, v: 32, pw: 0.03, owl: [320, 235], tracks: () => [tpPoly([[28, 30], [612, 30], [612, 370], [28, 370], [28, 100], [542, 100], [542, 300], [108, 300], [108, 170], [430, 170]], 34)] },
+  { id: 'serpent', th: 1, n: 5, total: 100, v: 32, pw: 0.035, owl: [520, 200], tracks: () => [tpPoly([[50, 30], [50, 372], [130, 372], [130, 30], [210, 30], [210, 372], [290, 372], [290, 30], [370, 30], [370, 300]], 40)] },
+  { id: 'eye', th: 2, n: 5, total: 115, v: 33, pw: 0.035, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 300, 184, 112, 80, 1.75, 0, -1)] },
+  {
+    id: 'waves', th: 2, n: 5, total: 96, v: 30, pw: 0.035, owl: [320, 200],
+    tracks: () => [tpSmooth(tpWave(26, 560, 70, 30, 55, 0).concat([[592, 120]]).filter((p, i) => i % 6 === 0 || p[0] > 555)), tpSmooth(tpWave(614, 80, 330, 30, 55, 0).concat([[48, 280]]).filter((p, i) => i % 6 === 0 || p[0] < 85))],
+  },
+  { id: 'stairs', th: 1, n: 6, total: 90, v: 31, pw: 0.04, owl: [320, 318], tracks: () => [tpPoly([[30, 30], [170, 332], [320, 100], [470, 332], [600, 70]], 40)] },
+  { id: 'heart', th: 2, n: 6, total: 140, v: 34, pw: 0.04, owl: [320, 206], tracks: () => [tpSpiral(320, 206, 300, 186, 116, 82, 2.0, -Math.PI / 2, 1)] },
+];
+
+/* ----- music: an old temple, D minor with a Phrygian turn ----- */
+
+if (typeof MUSIC_TRACKS !== 'undefined') {
+  MUSIC_TRACKS.temple = {
+    bpm: 100,
+    sw: 0.08,
+    ch: ['Dm', 'Eb', 'Dm', 'C', 'Bb', 'A', 'Gm', 'A7'],
+    parts: [
+      { k: 'drum', i: 'tom', p: 'x..x..x.x...x...', v: 0.8 },
+      { k: 'drum', i: 'bongo', p: '..o...o..o.o..o.', v: 0.7 },
+      { k: 'drum', i: 'shaker', p: 'x.o.x.o.x.o.x.o.', v: 0.45, m: '01111111' },
+      { k: 'drum', i: 'timp', p: 'x...............', v: 0.7, m: '1000' },
+      { k: 'bass', i: 'sub', o: 2, p: 'R...R.F.R...O...', v: 0.8 },
+      { k: 'arp', i: 'kalimba', o: 4, p: '0.2.1.2.0.2.1.2.', v: 0.55, rv: 0.3, dl: 0.2 },
+      { k: 'chord', i: 'pad', o: 4, p: 'x---------------', v: 0.55, rv: 0.45 },
+      {
+        k: 'mel', i: 'flute', g: 2, v: 0.75, rv: 0.4, dl: 0.2, m: '0000111111110000',
+        n: ['D5 - F5 A5 G5 F5 Eb5 -', 'Eb5 - G5 - Bb5 - G5 -', 'F5 - A5 - D6 - A5 F5', 'E5 - G5 - C6 - - -',
+          'D5 - F5 - Bb5 - A5 G5', 'A5 - C#6 - E6 - C#6 A5', 'G5 - Bb5 - D6 - Bb5 G5', 'C#6 - - - A5 - - -'],
+      },
+    ],
+  };
+}
+
+function tpMusic() {
+  return typeof mgMusic !== 'undefined' ? mgMusic : null;
+}
+
+/* ----- sprites ----- */
+
+function tpCanvas(size, sc) {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(size * sc));
+  c.height = c.width;
+  const g = c.getContext('2d');
+  g.scale(c.width / size, c.width / size);
+  g.translate(size / 2, size / 2);
+  return [c, g];
+}
+
+const TP_SPR = TP_D + 10; // ball sprite size with room for the shadow
+
+function tpBallSprite(col, sc) {
+  const [c, g] = tpCanvas(TP_SPR, sc);
+  const r = TP_D / 2;
+  g.fillStyle = 'rgba(0,0,0,0.38)';
+  g.beginPath();
+  g.ellipse(1.6, 2.6, r, r * 0.92, 0, 0, Math.PI * 2);
+  g.fill();
+  const gr = g.createRadialGradient(-r * 0.38, -r * 0.45, 1, 0, 0, r);
+  gr.addColorStop(0, col.hi);
+  gr.addColorStop(0.38, col.c);
+  gr.addColorStop(1, col.lo);
+  g.fillStyle = gr;
+  g.beginPath();
+  g.arc(0, 0, r, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.4)';
+  g.lineWidth = 0.8;
+  g.stroke();
+  // bowling-ball gloss
+  g.fillStyle = 'rgba(255,255,255,0.88)';
+  g.beginPath();
+  g.ellipse(-r * 0.36, -r * 0.46, r * 0.3, r * 0.17, -0.6, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.16)';
+  g.beginPath();
+  g.arc(r * 0.34, r * 0.42, r * 0.24, 0, Math.PI * 2);
+  g.fill();
+  return c;
+}
+
+function tpGlyphPath(g, kind) {
+  g.beginPath();
+  if (kind === 'sun') {
+    g.arc(0, 0, 2.4, 0, Math.PI * 2);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      g.moveTo(Math.cos(a) * 3.6, Math.sin(a) * 3.6);
+      g.lineTo(Math.cos(a) * 5.1, Math.sin(a) * 5.1);
+    }
+  } else if (kind === 'wave') {
+    for (const y of [-2, 2]) {
+      for (let x = -5; x <= 5; x += 0.5) {
+        const yy = y + Math.sin(x * 1.25) * 1.2;
+        if (x === -5) g.moveTo(x, yy);
+        else g.lineTo(x, yy);
+      }
+    }
+  } else if (kind === 'leaf') {
+    g.moveTo(0, -5);
+    g.quadraticCurveTo(4.6, 0, 0, 5);
+    g.quadraticCurveTo(-4.6, 0, 0, -5);
+    g.moveTo(0, -3.5);
+    g.lineTo(0, 3.5);
+  } else if (kind === 'pyramid') {
+    g.moveTo(0, -4.6);
+    g.lineTo(4.8, 3.6);
+    g.lineTo(-4.8, 3.6);
+    g.closePath();
+    g.moveTo(-2.4, -0.4);
+    g.lineTo(2.4, -0.4);
+  } else if (kind === 'moon') {
+    g.arc(0, 0, 4.6, Math.PI / 2, Math.PI * 1.5);
+    g.arc(2, 0, 5.016, -1.98, 1.98, true);
+    g.closePath();
+  } else if (kind === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const rr = i % 2 ? 2.1 : 5;
+      if (i) g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath();
+  }
+}
+
+function tpGlyphSprite(col, sc) {
+  const [c, g] = tpCanvas(TP_SPR, sc);
+  const solid = col.glyph === 'moon' || col.glyph === 'star';
+  g.lineWidth = 1.3;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  // carved: a light lip below-right, a dark cut on top
+  g.translate(0.6, 0.7);
+  tpGlyphPath(g, col.glyph);
+  g.strokeStyle = g.fillStyle = 'rgba(255,255,255,0.28)';
+  if (solid) g.fill();
+  else g.stroke();
+  g.translate(-0.6, -0.7);
+  tpGlyphPath(g, col.glyph);
+  g.strokeStyle = g.fillStyle = nRgbaTp(col.lo, 0.62);
+  if (solid) g.fill();
+  else g.stroke();
+  return c;
+}
+
+function nRgbaTp(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function tpPowerPath(g, kind) {
+  g.beginPath();
+  if (kind === 'slow') {
+    g.moveTo(-4, -5);
+    g.lineTo(4, -5);
+    g.lineTo(-4, 5);
+    g.lineTo(4, 5);
+    g.closePath();
+  } else if (kind === 'back') {
+    g.moveTo(-0.5, 0);
+    g.lineTo(4.5, -4.5);
+    g.lineTo(4.5, 4.5);
+    g.closePath();
+    g.moveTo(-5.5, 0);
+    g.lineTo(-0.5, -4.5);
+    g.lineTo(-0.5, 4.5);
+    g.closePath();
+  } else if (kind === 'blast') {
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      const rr = i % 2 ? 2.4 : 5.6;
+      if (i) g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else g.moveTo(rr, 0);
+    }
+    g.closePath();
+  } else if (kind === 'sight') {
+    g.moveTo(-5.6, 0);
+    g.quadraticCurveTo(0, -5.6, 5.6, 0);
+    g.quadraticCurveTo(0, 5.6, -5.6, 0);
+    g.closePath();
+  }
+}
+
+function tpPowerSprite(kind, sc, size) {
+  const [c, g] = tpCanvas(size || TP_SPR, sc);
+  if (size) g.scale(size / 14, size / 14);
+  tpPowerPath(g, kind);
+  g.fillStyle = '#fff3c4';
+  g.strokeStyle = 'rgba(60,30,0,0.85)';
+  g.lineWidth = 1.2;
+  g.lineJoin = 'round';
+  g.stroke();
+  g.fill();
+  if (kind === 'sight') {
+    g.fillStyle = '#5a2c00';
+    g.beginPath();
+    g.arc(0, 0, 2.1, 0, Math.PI * 2);
+    g.fill();
+  }
+  return c;
+}
+
+/** Stone owl seen from above, facing up. */
+function tpOwlSprite(sc) {
+  const [c, g] = tpCanvas(84, sc);
+  g.fillStyle = 'rgba(0,0,0,0.35)';
+  g.beginPath();
+  g.ellipse(3, 8, 27, 31, 0, 0, Math.PI * 2);
+  g.fill();
+  const stone = (x, y, r) => {
+    const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, 2, x, y, r * 1.2);
+    gr.addColorStop(0, '#c9c3aa');
+    gr.addColorStop(0.55, '#8a8370');
+    gr.addColorStop(1, '#4a4538');
+    return gr;
+  };
+  // tail
+  g.fillStyle = '#6a6352';
+  g.beginPath();
+  g.moveTo(-9, 26);
+  g.lineTo(9, 26);
+  g.lineTo(0, 39);
+  g.closePath();
+  g.fill();
+  // wings
+  for (const sx of [-1, 1]) {
+    g.save();
+    g.translate(sx * 20, 8);
+    g.rotate(sx * 0.14);
+    g.fillStyle = '#716a57';
+    g.beginPath();
+    g.ellipse(0, 0, 9, 22, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.3)';
+    g.lineWidth = 1;
+    for (let y = -12; y <= 14; y += 6) {
+      g.beginPath();
+      g.arc(0, y, 6, 0.2 * Math.PI, 0.8 * Math.PI);
+      g.stroke();
+    }
+    g.restore();
+  }
+  // body
+  g.fillStyle = stone(0, 6, 23);
+  g.beginPath();
+  g.ellipse(0, 6, 22, 26, 0, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.22)';
+  g.lineWidth = 0.9;
+  for (let y = 2; y <= 26; y += 6) {
+    for (let x = -14 + ((y / 6) % 2) * 3.5; x <= 14; x += 7) {
+      g.beginPath();
+      g.arc(x, y, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
+      g.stroke();
+    }
+  }
+  // gold collar
+  g.strokeStyle = '#d9a940';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(0, -10, 16, 0.18 * Math.PI, 0.82 * Math.PI);
+  g.stroke();
+  // ear tufts
+  g.fillStyle = '#7a7360';
+  for (const sx of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(sx * 15, -19);
+    g.lineTo(sx * 6, -26);
+    g.lineTo(sx * 18, -35);
+    g.closePath();
+    g.fill();
+  }
+  // head
+  g.fillStyle = stone(0, -14, 16);
+  g.beginPath();
+  g.arc(0, -14, 16, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.25)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(-12, -24);
+  g.quadraticCurveTo(0, -16, 12, -24);
+  g.stroke();
+  // eyes
+  for (const sx of [-1, 1]) {
+    const x = sx * 7;
+    const y = -17;
+    g.fillStyle = '#d9a940';
+    g.beginPath();
+    g.arc(x, y, 6, 0, Math.PI * 2);
+    g.fill();
+    const gr = g.createRadialGradient(x, y, 0.5, x, y, 4.8);
+    gr.addColorStop(0, '#fff3ad');
+    gr.addColorStop(0.5, '#f5a623');
+    gr.addColorStop(1, '#9a4300');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, 4.8, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#1a0e05';
+    g.beginPath();
+    g.arc(x, y - 0.5, 2.3, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath();
+    g.arc(x - 1.4, y - 2, 1, 0, Math.PI * 2);
+    g.fill();
+  }
+  // beak
+  g.fillStyle = '#e2b24a';
+  g.strokeStyle = '#6a4508';
+  g.lineWidth = 0.8;
+  g.beginPath();
+  g.moveTo(-3.2, -23);
+  g.lineTo(3.2, -23);
+  g.lineTo(0, -32);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  return c;
+}
+
+/* ----- the game ----- */
+
+class TempleGame {
+  constructor(host, ctx) {
+    this.ctx = ctx;
+    this.save = this.loadSave();
+    this.wrap = el('div', 'mg-stage mg11-stage', host);
+    this.wrap.tabIndex = 0;
+    this.box = el('div', 'mg11-box', this.wrap);
+    this.canvas = el('canvas', 'mg11-canvas', this.box);
+    this.g = this.canvas.getContext('2d');
+    this.ui = el('div', 'mg11-ui', this.box);
+    this.scale = 1;
+    this.acc = 0;
+    this.t = 0;
+    this.aim = -Math.PI / 2;
+    this.turn = 0;
+    this.recoil = 0;
+    this.parts = [];
+    this.rings = [];
+    this.texts = [];
+    this.shots = [];
+    this.motes = [];
+    for (let i = 0; i < 26; i++) this.motes.push({ x: Math.random() * TP_W, y: Math.random() * TP_FH, v: 4 + Math.random() * 8, r: 0.8 + Math.random() * 1.4, ph: Math.random() * 7 });
+    let first = 0;
+    while (first < TEMPLE_LEVELS.length - 1 && this.save.lv[first].stars) first++;
+    this.setLevel(first);
+    this.state = 'menu';
+
+    this.onMove = (e) => {
+      if (this.state === 'play') this.aimAt(e);
+    };
+    this.onDown = (e) => {
+      e.preventDefault();
+      this.wrap.focus({ preventScroll: true });
+      if (this.state !== 'play') return;
+      const p = this.toWorld(e);
+      if (e.button === 2 || Math.hypot(p.x - this.owl.x, p.y - this.owl.y) < 24) {
+        this.swap();
+        return;
+      }
+      this.aimAt(e);
+      this.shoot();
+    };
+    this.onMenu = (e) => e.preventDefault();
+    this.onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.ctx.onExit();
+        return;
+      }
+      const c = e.code;
+      if (c === 'KeyP' && !e.repeat) {
+        e.preventDefault();
+        if (this.state === 'play') this.pause();
+        else if (this.state === 'paused') this.resume();
+        return;
+      }
+      if (this.state === 'paused' && (c === 'Space' || c === 'Enter') && !e.repeat) {
+        e.preventDefault();
+        this.resume();
+        return;
+      }
+      if (this.state !== 'play') return;
+      if (c === 'ArrowLeft' || c === 'KeyA') this.turn = -1;
+      else if (c === 'ArrowRight' || c === 'KeyD') this.turn = 1;
+      else if (c === 'Space' || c === 'ArrowUp' || c === 'KeyW' || c === 'Enter') this.shoot();
+      else if ((c === 'ArrowDown' || c === 'KeyS' || c === 'ShiftLeft' || c === 'ShiftRight') && !e.repeat) this.swap();
+      else return;
+      e.preventDefault();
+    };
+    this.onKeyUp = (e) => {
+      const c = e.code;
+      if ((c === 'ArrowLeft' || c === 'KeyA') && this.turn < 0) this.turn = 0;
+      if ((c === 'ArrowRight' || c === 'KeyD') && this.turn > 0) this.turn = 0;
+    };
+    this.onBlur = () => {
+      this.turn = 0;
+      if (this.state === 'play') this.pause();
+    };
+    this.canvas.addEventListener('pointermove', this.onMove);
+    this.canvas.addEventListener('pointerdown', this.onDown);
+    this.canvas.addEventListener('contextmenu', this.onMenu);
+    this.wrap.addEventListener('keydown', this.onKey);
+    this.wrap.addEventListener('keyup', this.onKeyUp);
+    this.wrap.addEventListener('blur', this.onBlur);
+
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(this.wrap);
+    this.resize();
+    this.showMenu();
+
+    this.last = performance.now();
+    this.loop = (now) => {
+      const dt = Math.min((now - this.last) / 1000, 0.1);
+      this.last = now;
+      this.acc += dt;
+      while (this.acc >= TP_STEP) {
+        this.update(TP_STEP);
+        this.acc -= TP_STEP;
+      }
+      this.draw();
+      this.raf = requestAnimationFrame(this.loop);
+    };
+    this.raf = requestAnimationFrame(this.loop);
+    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.panelTimer);
+    this.ro.disconnect();
+    const m = tpMusic();
+    if (m) m.stop();
+    this.canvas.removeEventListener('pointermove', this.onMove);
+    this.canvas.removeEventListener('pointerdown', this.onDown);
+    this.canvas.removeEventListener('contextmenu', this.onMenu);
+    this.wrap.removeEventListener('keydown', this.onKey);
+    this.wrap.removeEventListener('keyup', this.onKeyUp);
+    this.wrap.removeEventListener('blur', this.onBlur);
+    this.wrap.remove();
+  }
+
+  resize() {
+    const cw = this.wrap.clientWidth;
+    const ch = this.wrap.clientHeight;
+    if (!cw || !ch) return;
+    const s = Math.min(cw / TP_W, ch / TP_H);
+    const dpr = window.devicePixelRatio || 1;
+    this.box.style.width = Math.floor(TP_W * s) + 'px';
+    this.box.style.height = Math.floor(TP_H * s) + 'px';
+    this.canvas.width = Math.round(TP_W * s * dpr);
+    this.canvas.height = Math.round(TP_H * s * dpr);
+    this.scale = this.canvas.width / TP_W;
+    this.buildSprites();
+    this.buildArt();
+    this.draw();
+  }
+
+  toWorld(e) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * TP_W, y: ((e.clientY - r.top) / r.height) * TP_H - TP_TOP };
+  }
+
+  aimAt(e) {
+    const p = this.toWorld(e);
+    if (Math.hypot(p.x - this.owl.x, p.y - this.owl.y) > 6) this.aim = Math.atan2(p.y - this.owl.y, p.x - this.owl.x);
+  }
+
+  /* ----- progress ----- */
+
+  loadSave() {
+    const s = this.ctx.loadState() || {};
+    const lv = TEMPLE_LEVELS.map((l, i) => {
+      const o = (Array.isArray(s.lv) && s.lv[i]) || {};
+      return { best: o.best || 0, stars: o.stars || 0 };
+    });
+    return { lv };
+  }
+
+  persist() {
+    this.ctx.saveState({ lv: this.save.lv });
+  }
+
+  starCount() {
+    return this.save.lv.reduce((a, l) => a + l.stars, 0);
+  }
+
+  unlocked(i) {
+    return i === 0 || this.save.lv[i - 1].stars > 0;
+  }
+
+  /* ----- level flow ----- */
+
+  setLevel(i) {
+    this.lvIdx = i;
+    this.lv = TEMPLE_LEVELS[i];
+    this.theme = TP_THEMES[this.lv.th];
+    const raws = this.lv.tracks();
+    const per = Math.round(this.lv.total / raws.length);
+    this.tracks = raws.map((raw) => ({ P: tpSample(raw), balls: [], spawned: 0, total: per, rush: true, lastC: -1, runLen: 0, front: 0 }));
+    this.owl = { x: this.lv.owl[0], y: this.lv.owl[1] };
+    if (this.scale && this.canvas.width && this.ballSpr) this.buildArt();
+  }
+
+  startLevel(i) {
+    clearTimeout(this.panelTimer);
+    this.setLevel(i);
+    this.score = 0;
+    this.shots = [];
+    this.parts = [];
+    this.rings = [];
+    this.texts = [];
+    this.slowT = 0;
+    this.backT = 0;
+    this.sightT = 0;
+    this.chain = 0;
+    this.streak = 0;
+    this.maxProg = 0;
+    this.cool = 0;
+    this.failing = false;
+    this.cur = this.pickColor();
+    this.next = this.pickColor();
+    this.aim = -Math.PI / 2;
+    this.hideUi();
+    this.state = 'play';
+    const m = tpMusic();
+    if (m) m.play('temple');
+    this.wrap.focus({ preventScroll: true });
+  }
+
+  present() {
+    const set = new Set();
+    if (this.tracks) for (const tr of this.tracks) for (const b of tr.balls) set.add(b.c);
+    return [...set];
+  }
+
+  pickColor() {
+    const p = this.present();
+    if (p.length) return p[Math.floor(Math.random() * p.length)];
+    return Math.floor(Math.random() * this.lv.n);
+  }
+
+  fixAmmo() {
+    const p = this.present();
+    if (!p.length) return;
+    if (!p.includes(this.cur)) this.cur = p[Math.floor(Math.random() * p.length)];
+    if (!p.includes(this.next)) this.next = p[Math.floor(Math.random() * p.length)];
+  }
+
+  newBall(tr, s) {
+    const n = this.lv.n;
+    let c = tr.lastC >= 0 && Math.random() < 0.42 ? tr.lastC : Math.floor(Math.random() * n);
+    if (c === tr.lastC && tr.runLen >= 2) c = (c + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    tr.runLen = c === tr.lastC ? tr.runLen + 1 : 1;
+    tr.lastC = c;
+    let pw = null;
+    if (this.lv.pw && tr.spawned > 8 && Math.random() < this.lv.pw && !tr.balls.some((b) => b.pw)) pw = TP_POWERS[Math.floor(Math.random() * TP_POWERS.length)];
+    return { c, s, w: 1, ins: false, rv: 0, sep: false, pw, fx: 0, fy: 0 };
+  }
+
+  shoot() {
+    if (this.state !== 'play' || this.cool > 0) return;
+    const ca = Math.cos(this.aim);
+    const sa = Math.sin(this.aim);
+    this.shots.push({ x: this.owl.x + ca * 40, y: this.owl.y + sa * 40, vx: ca * 760, vy: sa * 760, c: this.cur });
+    this.cur = this.next;
+    this.next = this.pickColor();
+    this.cool = 0.17;
+    this.recoil = 1;
+  }
+
+  swap() {
+    if (this.state !== 'play') return;
+    const c = this.cur;
+    this.cur = this.next;
+    this.next = c;
+    this.swapT = 0.18;
+  }
+
+  win() {
+    this.state = 'win';
+    this.shots = [];
+    const bonus = Math.max(0, Math.round((1 - this.maxProg) * 100)) * 10;
+    this.score += bonus;
+    const stars = this.maxProg < 0.55 ? 3 : this.maxProg < 0.8 ? 2 : 1;
+    const rec = this.save.lv[this.lvIdx];
+    const newBest = this.score > rec.best;
+    if (newBest) rec.best = this.score;
+    rec.stars = Math.max(rec.stars, stars);
+    this.persist();
+    this.ctx.saveBest(this.starCount());
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 80 + Math.random() * 260;
+      this.parts.push({ x: this.owl.x, y: this.owl.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: 0, max: 0.9 + Math.random() * 0.8, col: TP_COLORS[i % this.lv.n].hi, s: 2 + Math.random() * 3, g: 220 });
+    }
+    this.panelTimer = setTimeout(() => {
+      if (this.state === 'win') this.showWin(stars, bonus, newBest);
+    }, 900);
+  }
+
+  startFail() {
+    this.state = 'fail';
+    this.failing = true;
+    this.failT = 0;
+    this.shots = [];
+    this.slowT = 0;
+    this.backT = 0;
+    this.sightT = 0;
+  }
+
+  pause() {
+    if (this.state !== 'play') return;
+    this.state = 'paused';
+    this.turn = 0;
+    const p = this.panel();
+    el('div', 'mg11-title', p, t('temple.pause'));
+    el('div', 'mg11-sub', p, this.lvIdx + 1 + '. ' + t('temple.lv.' + this.lv.id) + ' · ' + t('temple.score', { n: nf(this.score) }));
+    const row = el('div', 'mg11-buttons', p);
+    this.button(row, t('temple.resume'), () => this.resume(), true);
+    this.button(row, t('temple.restart'), () => this.startLevel(this.lvIdx));
+    this.button(row, t('temple.menu'), () => this.showMenu());
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    this.state = 'play';
+    this.hideUi();
+    this.wrap.focus({ preventScroll: true });
+  }
+
+  /* ----- overlay screens ----- */
+
+  panel(cls) {
+    this.ui.replaceChildren();
+    this.ui.classList.add('is-shown');
+    return el('div', 'mg11-panel ' + (cls || ''), this.ui);
+  }
+
+  hideUi() {
+    this.ui.classList.remove('is-shown');
+    this.ui.replaceChildren();
+  }
+
+  button(parent, label, fn, cta) {
+    const b = el('button', 'mg11-btn' + (cta ? ' is-cta' : ''), parent, label);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fn();
+    });
+    return b;
+  }
+
+  showMenu() {
+    clearTimeout(this.panelTimer);
+    this.state = 'menu';
+    this.shots = [];
+    for (const tr of this.tracks) tr.balls = [];
+    const p = this.panel('is-menu');
+    el('div', 'mg11-title', p, t('temple.name'));
+    el('div', 'mg11-sub', p, t('temple.stars', { n: this.starCount(), m: TEMPLE_LEVELS.length * 3 }));
+    const list = el('div', 'mg11-levels', p);
+    TEMPLE_LEVELS.forEach((lv, i) => {
+      const rec = this.save.lv[i];
+      const open = this.unlocked(i);
+      const row = el('button', 'mg11-level' + (rec.stars ? ' is-done' : '') + (open ? '' : ' is-locked'), list);
+      el('span', 'mg11-level-num', row, String(i + 1));
+      el('span', 'mg11-level-name', row, t('temple.lv.' + lv.id));
+      if (open) {
+        el('span', 'mg11-level-best', row, rec.best ? nf(rec.best) : '');
+        el('span', 'mg11-level-stars', row, '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars));
+      } else el('span', 'mg11-level-lock', row, t('temple.locked'));
+      if (open) {
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.startLevel(i);
+        });
+      } else row.disabled = true;
+    });
+    const opts = el('div', 'mg11-opts', p);
+    const m = tpMusic();
+    if (m && m.toggleButton) m.toggleButton(opts);
+    el('div', 'mg11-help', p, t('temple.controls'));
+    if (m) m.play('temple');
+  }
+
+  showWin(stars, bonus, newBest) {
+    const p = this.panel('is-win');
+    el('div', 'mg11-title', p, t('temple.win'));
+    el('div', 'mg11-sub', p, this.lvIdx + 1 + '. ' + t('temple.lv.' + this.lv.id));
+    const st = el('div', 'mg11-bigstars', p);
+    for (let i = 0; i < 3; i++) {
+      const s = el('span', i < stars ? 'is-on' : '', st, '★');
+      s.style.animationDelay = i * 0.18 + 's';
+    }
+    el('div', 'mg11-score', p, t('temple.score', { n: nf(this.score) }));
+    if (bonus) el('div', 'mg11-sub', p, t('temple.bonus', { n: nf(bonus) }));
+    if (newBest) el('div', 'mg11-badge', p, t('temple.newBest'));
+    const row = el('div', 'mg11-buttons', p);
+    if (this.lvIdx < TEMPLE_LEVELS.length - 1) this.button(row, t('temple.next'), () => this.startLevel(this.lvIdx + 1), true);
+    this.button(row, t('temple.again'), () => this.startLevel(this.lvIdx), this.lvIdx === TEMPLE_LEVELS.length - 1);
+    this.button(row, t('temple.menu'), () => this.showMenu());
+  }
+
+  showFail() {
+    this.state = 'over';
+    const p = this.panel('is-fail');
+    el('div', 'mg11-title', p, t('temple.fail'));
+    el('div', 'mg11-sub', p, t('temple.failSub'));
+    el('div', 'mg11-score', p, t('temple.score', { n: nf(this.score) }));
+    const row = el('div', 'mg11-buttons', p);
+    this.button(row, t('temple.again'), () => this.startLevel(this.lvIdx), true);
+    this.button(row, t('temple.menu'), () => this.showMenu());
+  }
+
+  /* ----- simulation ----- */
+
+  update(dt) {
+    this.t += dt;
+    this.updateFx(dt);
+    if (this.state === 'menu') this.aim = -Math.PI / 2 + Math.sin(this.t * 0.6) * 0.9;
+    if (this.state !== 'play' && this.state !== 'fail') return;
+    if (this.turn) this.aim += this.turn * 2.8 * dt;
+    this.cool -= dt;
+    this.recoil = Math.max(0, this.recoil - dt * 6);
+    this.swapT = Math.max(0, (this.swapT || 0) - dt);
+    if (this.state === 'fail') {
+      this.failT += dt;
+      let left = 0;
+      for (const tr of this.tracks) {
+        for (const b of tr.balls) b.s += (260 + this.failT * 500) * dt;
+        tr.balls = tr.balls.filter((b) => b.s < tr.P.len + TP_D * 0.5);
+        left += tr.balls.length;
+      }
+      if (this.failT > 0.4 && (!left || this.failT > 3)) this.showFail();
+      return;
+    }
+    this.slowT = Math.max(0, this.slowT - dt);
+    this.backT = Math.max(0, this.backT - dt);
+    this.sightT = Math.max(0, this.sightT - dt);
+    for (const tr of this.tracks) {
+      this.stepTrack(tr, dt);
+      if (this.state !== 'play') return;
+    }
+    this.stepShots(dt);
+    if (this.tracks.every((tr) => tr.spawned >= tr.total && !tr.balls.length)) this.win();
+  }
+
+  stepTrack(tr, dt) {
+    const B = tr.balls;
+    const P = tr.P;
+    const lv = this.lv;
+    while (tr.spawned < tr.total && (!B.length || B[0].s > -TP_D * 0.5)) {
+      B.unshift(this.newBall(tr, B.length ? B[0].s - TP_D : -TP_D * 0.5));
+      tr.spawned++;
+    }
+    const n = B.length;
+    if (!n) return;
+    B[0].sep = false;
+    for (let i = 1; i < n; i++) B[i].sep = B[i].s - B[i - 1].s > tpGap(B[i - 1], B[i]) + 1;
+
+    // the rear segment is pushed from the gate
+    let e0 = 0;
+    while (e0 + 1 < n && !B[e0 + 1].sep) e0++;
+    let v = lv.v;
+    const pf = B[e0].s / P.len;
+    if (pf > 0.7) v *= Math.max(0.45, 1 - (pf - 0.7) * 1.8);
+    if (this.slowT > 0) v *= 0.35;
+    if (tr.rush) {
+      v = 230;
+      if (B[n - 1].s > P.len * 0.3 || tr.spawned >= tr.total) tr.rush = false;
+    }
+    if (this.backT > 0) v = B[0].s > -TP_D ? -80 : 0;
+    for (let i = 0; i <= e0; i++) B[i].s += v * dt;
+
+    // a loose segment rolls back when the colours at the gap match
+    let i = e0 + 1;
+    while (i < n) {
+      let e = i;
+      while (e + 1 < n && !B[e + 1].sep) e++;
+      const head = B[i];
+      if (B[i - 1].c === head.c) head.rv = Math.min(head.rv + 1100 * dt, 480);
+      else head.rv = 0;
+      if (head.rv) for (let k = i; k <= e; k++) B[k].s -= head.rv * dt;
+      i = e + 1;
+    }
+
+    for (const b of B) if (b.w < 1) b.w = Math.min(1, b.w + dt / 0.13);
+    for (let k = 1; k < n; k++) {
+      const m = B[k - 1].s + tpGap(B[k - 1], B[k]);
+      if (B[k].s < m) B[k].s = m;
+    }
+
+    // segments that meet again
+    for (let k = 1; k < B.length; k++) {
+      const b = B[k];
+      if (b.sep && b.s - B[k - 1].s <= tpGap(B[k - 1], b) + 0.5) {
+        const back = b.rv > 0;
+        b.rv = 0;
+        b.sep = false;
+        if (B[k - 1].c === b.c && this.matchAt(tr, k, back ? 'chain' : 'push')) k = 0;
+      }
+    }
+    // shots that finished settling in
+    for (let k = 0; k < B.length; k++) {
+      const b = B[k];
+      if (b.ins && b.w >= 1) {
+        b.ins = false;
+        if (this.matchAt(tr, k, 'shot')) k = -1;
+        else {
+          this.chain = 0;
+          this.streak = 0;
+        }
+      }
+    }
+
+    if (B.length) {
+      tr.front = B[B.length - 1].s / P.len;
+      this.maxProg = Math.max(this.maxProg, tr.front);
+      if (B[B.length - 1].s >= P.len) this.startFail();
+    } else tr.front = 0;
+  }
+
+  matchAt(tr, idx, kind) {
+    const B = tr.balls;
+    const c = B[idx].c;
+    const touch = (p, q) => q.s - p.s <= tpGap(p, q) + 2;
+    let a = idx;
+    let z = idx;
+    while (a > 0 && B[a - 1].c === c && touch(B[a - 1], B[a])) a--;
+    while (z < B.length - 1 && B[z + 1].c === c && touch(B[z], B[z + 1])) z++;
+    if (z - a + 1 < 3) return false;
+    for (let k = a; k <= z; k++) if (B[k].ins) return false;
+    if (kind === 'shot') {
+      this.chain = 1;
+      this.streak++;
+    } else if (kind === 'chain') this.chain = Math.max(1, this.chain) + 1;
+    else this.chain = Math.max(1, this.chain);
+    const run = B.splice(a, z - a + 1);
+    const mult = this.chain;
+    let pts = run.length * 10 * mult;
+    if (kind === 'shot' && this.streak >= 3) pts += this.streak * 10;
+    this.score += pts;
+    const mid = tpAt(tr.P, run[Math.floor(run.length / 2)].s);
+    for (const b of run) {
+      const p = tpAt(tr.P, b.s);
+      this.pop(p.x, p.y, b.c);
+    }
+    this.rings.push({ x: mid.x, y: mid.y, t: 0, col: TP_COLORS[c].hi, big: run.length > 3 || mult > 1 });
+    this.addText(mid.x, mid.y - 16, '+' + nf(pts), TP_COLORS[c].hi, 15);
+    if (mult >= 2) this.addText(mid.x, mid.y - 36, t('temple.chain', { n: mult }), '#ffd66b', 17);
+    else if (kind === 'shot' && this.streak >= 3) this.addText(mid.x, mid.y - 34, t('temple.streak', { n: this.streak }), '#ffe9a8', 13);
+    for (const b of run) if (b.pw) this.power(b.pw, tpAt(tr.P, b.s));
+    this.fixAmmo();
+    return true;
+  }
+
+  power(kind, p) {
+    this.addText(p.x, p.y - 54, t('temple.p.' + kind), '#fff3c4', 16);
+    if (kind === 'slow') this.slowT = 7;
+    else if (kind === 'back') this.backT = 2.4;
+    else if (kind === 'sight') this.sightT = 12;
+    else if (kind === 'blast') {
+      this.rings.push({ x: p.x, y: p.y, t: 0, col: '#ffb347', big: true, r: 70 });
+      for (const tr of this.tracks) {
+        const B = tr.balls;
+        for (let k = B.length - 1; k >= 0; k--) {
+          const q = tpAt(tr.P, B[k].s);
+          if (B[k].s > 0 && Math.hypot(q.x - p.x, q.y - p.y) < 68) {
+            this.pop(q.x, q.y, B[k].c);
+            B.splice(k, 1);
+            this.score += 10;
+          }
+        }
+      }
+    }
+  }
+
+  stepShots(dt) {
+    for (const sh of this.shots) {
+      sh.x += sh.vx * dt;
+      sh.y += sh.vy * dt;
+      if (sh.x < -20 || sh.x > TP_W + 20 || sh.y < -20 || sh.y > TP_FH + 20) {
+        sh.dead = true;
+        this.streak = 0;
+        continue;
+      }
+      let best = null;
+      let bd = (TP_D * 0.92) ** 2;
+      for (const tr of this.tracks) {
+        const B = tr.balls;
+        for (let k = 0; k < B.length; k++) {
+          const b = B[k];
+          if (b.s < 4 || b.w < 0.6 || b.s > tr.P.len - 4) continue;
+          const p = tpAt(tr.P, b.s);
+          const d = (p.x - sh.x) ** 2 + (p.y - sh.y) ** 2;
+          if (d < bd) {
+            bd = d;
+            best = { tr, k, p };
+          }
+        }
+      }
+      if (best) {
+        this.insert(best.tr, best.k, sh, best.p);
+        sh.dead = true;
+      }
+    }
+    this.shots = this.shots.filter((s) => !s.dead);
+  }
+
+  insert(tr, k, sh, p) {
+    const b = tr.balls[k];
+    const dot = (sh.x - p.x) * Math.cos(p.a) + (sh.y - p.y) * Math.sin(p.a);
+    const nb = { c: sh.c, s: b.s, w: 0, ins: true, rv: 0, sep: false, pw: null, fx: sh.x, fy: sh.y };
+    if (dot >= 0) tr.balls.splice(k + 1, 0, nb);
+    else {
+      nb.s = b.s - TP_D / 2;
+      tr.balls.splice(k, 0, nb);
+    }
+  }
+
+  /* ----- effects ----- */
+
+  pop(x, y, c) {
+    const col = TP_COLORS[c];
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 40 + Math.random() * 150;
+      this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, max: 0.4 + Math.random() * 0.4, col: i % 3 ? col.c : col.hi, s: 1.5 + Math.random() * 2.5, g: 260, rot: Math.random() * 6 });
+    }
+  }
+
+  addText(x, y, str, col, size) {
+    x = clamp(x, 50, TP_W - 50);
+    y = Math.max(16, y);
+    // stack over texts that are still fresh at the same spot
+    for (let k = 0; k < 6 && this.texts.some((o) => o.t < 0.6 && Math.abs(o.x - x) < 60 && Math.abs(o.y - o.t * 22 - y) < 16); k++) y -= 17;
+    this.texts.push({ x, y, str, col, size: size || 14, t: 0 });
+  }
+
+  updateFx(dt) {
+    for (const p of this.parts) {
+      p.life += dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    this.parts = this.parts.filter((p) => p.life < p.max);
+    for (const r of this.rings) r.t += dt;
+    this.rings = this.rings.filter((r) => r.t < 0.45);
+    for (const s of this.texts) s.t += dt;
+    this.texts = this.texts.filter((s) => s.t < 1.2);
+    for (const m of this.motes) {
+      m.y -= m.v * dt;
+      if (m.y < -4) {
+        m.y = TP_FH + 4;
+        m.x = Math.random() * TP_W;
+      }
+    }
+  }
+
+  /* ----- art ----- */
+
+  buildSprites() {
+    const sc = this.scale;
+    this.ballSpr = TP_COLORS.map((c) => tpBallSprite(c, sc));
+    this.glyphSpr = TP_COLORS.map((c) => tpGlyphSprite(c, sc));
+    this.powSpr = {};
+    this.powIcon = {};
+    for (const k of TP_POWERS) {
+      this.powSpr[k] = tpPowerSprite(k, sc);
+      this.powIcon[k] = tpPowerSprite(k, sc, 16);
+    }
+    this.owlSpr = tpOwlSprite(sc);
+  }
+
+  buildArt() {
+    if (!this.ballSpr) return;
+    const sc = this.scale;
+    const th = this.theme;
+    const mk = () => {
+      const c = document.createElement('canvas');
+      c.width = Math.round(TP_W * sc);
+      c.height = Math.round(TP_H * sc);
+      const g = c.getContext('2d');
+      g.scale(sc, sc);
+      return [c, g];
+    };
+    const [bg, g] = mk();
+    const rnd = tpRng(this.lvIdx * 977 + 13);
+
+    // header band
+    const hb = g.createLinearGradient(0, 0, 0, TP_TOP);
+    hb.addColorStop(0, th.band[0]);
+    hb.addColorStop(1, th.band[1]);
+    g.fillStyle = hb;
+    g.fillRect(0, 0, TP_W, TP_TOP);
+
+    g.save();
+    g.translate(0, TP_TOP);
+    g.beginPath();
+    g.rect(0, 0, TP_W, TP_FH);
+    g.clip();
+    // flagstones
+    g.fillStyle = th.joint;
+    g.fillRect(0, 0, TP_W, TP_FH);
+    for (let y = 0, row = 0; y < TP_FH; y += 40, row++) {
+      let x = -rnd() * 60;
+      while (x < TP_W) {
+        const w = 56 + rnd() * 56;
+        g.fillStyle = th.floor[Math.floor(rnd() * th.floor.length)];
+        g.fillRect(x + 1, y + 1, w - 2, 38);
+        g.fillStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '0,0,0'},${(rnd() * 0.06).toFixed(3)})`;
+        g.fillRect(x + 1, y + 1, w - 2, 38);
+        g.fillStyle = 'rgba(255,255,255,0.12)';
+        g.fillRect(x + 1, y + 1, w - 2, 1.5);
+        g.fillRect(x + 1, y + 1, 1.5, 38);
+        g.fillStyle = 'rgba(0,0,0,0.14)';
+        g.fillRect(x + 1, y + 37.5, w - 2, 1.5);
+        g.fillRect(x + w - 2.5, y + 1, 1.5, 38);
+        if (rnd() < 0.3) {
+          g.strokeStyle = 'rgba(0,0,0,0.22)';
+          g.lineWidth = 0.8;
+          g.beginPath();
+          let cx = x + 6 + rnd() * (w - 12);
+          let cy = y + 3;
+          g.moveTo(cx, cy);
+          for (let k = 0; k < 4; k++) {
+            cx += (rnd() - 0.5) * 12;
+            cy += 4 + rnd() * 7;
+            g.lineTo(cx, cy);
+          }
+          g.stroke();
+        }
+        x += w;
+      }
+    }
+    // stains and light
+    for (let k = 0; k < 10; k++) {
+      const x = rnd() * TP_W;
+      const y = rnd() * TP_FH;
+      const r = 20 + rnd() * 50;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(0,0,0,0.1)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const lt = g.createRadialGradient(TP_W / 2, -40, 20, TP_W / 2, -40, 460);
+    lt.addColorStop(0, th.light);
+    lt.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lt;
+    g.fillRect(0, 0, TP_W, TP_FH);
+
+    // owl dais
+    const o = this.owl;
+    g.fillStyle = 'rgba(0,0,0,0.3)';
+    g.beginPath();
+    g.arc(o.x + 2, o.y + 3, 44, 0, Math.PI * 2);
+    g.fill();
+    const dg = g.createRadialGradient(o.x - 14, o.y - 16, 4, o.x, o.y, 44);
+    dg.addColorStop(0, th.rim);
+    dg.addColorStop(1, th.floor[0]);
+    g.fillStyle = dg;
+    g.beginPath();
+    g.arc(o.x, o.y, 42, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#c9a24a';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.25)';
+    for (let k = 0; k < 20; k++) {
+      const a = (k / 20) * Math.PI * 2;
+      g.save();
+      g.translate(o.x + Math.cos(a) * 35, o.y + Math.sin(a) * 35);
+      g.rotate(a);
+      g.fillRect(-2, -2, 4, 4);
+      g.restore();
+    }
+
+    // carved channels
+    for (const tr of this.tracks) {
+      const P = tr.P;
+      const path = new Path2D();
+      path.moveTo(P.xs[0], P.ys[0]);
+      for (let s = 3; s <= P.len; s += 3) path.lineTo(P.xs[s], P.ys[s]);
+      path.lineTo(P.xs[P.len], P.ys[P.len]);
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.save();
+      g.translate(2, 3);
+      g.strokeStyle = 'rgba(0,0,0,0.3)';
+      g.lineWidth = TP_D + 13;
+      g.stroke(path);
+      g.restore();
+      g.strokeStyle = th.joint;
+      g.lineWidth = TP_D + 13;
+      g.stroke(path);
+      g.strokeStyle = th.rim;
+      g.lineWidth = TP_D + 10;
+      g.stroke(path);
+      g.strokeStyle = th.groove;
+      g.lineWidth = TP_D + 3;
+      g.stroke(path);
+      g.strokeStyle = th.groove2;
+      g.lineWidth = TP_D - 7;
+      g.stroke(path);
+      // the pit
+      const ex = P.xs[P.len];
+      const ey = P.ys[P.len];
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.beginPath();
+      g.arc(ex + 2, ey + 3, 25, 0, Math.PI * 2);
+      g.fill();
+      const pr = g.createRadialGradient(ex - 8, ey - 8, 2, ex, ey, 25);
+      pr.addColorStop(0, th.rim);
+      pr.addColorStop(1, th.joint);
+      g.fillStyle = pr;
+      g.beginPath();
+      g.arc(ex, ey, 24, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#c9a24a';
+      g.lineWidth = 1.5;
+      g.stroke();
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        g.strokeStyle = 'rgba(0,0,0,0.3)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(ex + Math.cos(a) * 17, ey + Math.sin(a) * 17);
+        g.lineTo(ex + Math.cos(a) * 24, ey + Math.sin(a) * 24);
+        g.stroke();
+      }
+      g.fillStyle = '#0b0604';
+      g.beginPath();
+      g.arc(ex, ey, 16.5, 0, Math.PI * 2);
+      g.fill();
+    }
+    // vignette
+    const vg = g.createRadialGradient(TP_W / 2, TP_FH / 2, 160, TP_W / 2, TP_FH / 2, 420);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.38)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, TP_W, TP_FH);
+    g.restore();
+    // gold trim under the band
+    g.fillStyle = '#c9a24a';
+    g.fillRect(0, TP_TOP - 3, TP_W, 1.5);
+    g.fillStyle = 'rgba(201,162,74,0.5)';
+    g.fillRect(0, TP_TOP - 0.8, TP_W, 0.8);
+    for (let x = 8; x < TP_W; x += 16) g.fillRect(x, TP_TOP - 6.5, 2, 2);
+    this.bg = bg;
+
+    // gates go over the balls
+    const [fg, f] = mk();
+    f.translate(0, TP_TOP);
+    for (const tr of this.tracks) {
+      const P = tr.P;
+      f.save();
+      f.translate(P.xs[0], P.ys[0]);
+      f.rotate(P.as[0]);
+      f.fillStyle = 'rgba(0,0,0,0.35)';
+      f.fillRect(-20, -19, 24, 42);
+      const sg = f.createLinearGradient(0, -20, 0, 20);
+      sg.addColorStop(0, th.rim);
+      sg.addColorStop(1, th.floor[1]);
+      f.fillStyle = sg;
+      f.fillRect(-22, -21, 23, 42);
+      f.strokeStyle = th.joint;
+      f.lineWidth = 1.5;
+      f.strokeRect(-22, -21, 23, 42);
+      f.fillStyle = '#c9a24a';
+      f.fillRect(-1, -21, 2, 42);
+      f.fillStyle = 'rgba(0,0,0,0.3)';
+      f.beginPath();
+      f.arc(-10.5, 0, 5, 0, Math.PI * 2);
+      f.fill();
+      f.fillStyle = '#c9a24a';
+      f.beginPath();
+      f.arc(-10.5, 0, 2.2, 0, Math.PI * 2);
+      f.fill();
+      f.restore();
+    }
+    this.fg = fg;
+  }
+
+  draw() {
+    const g = this.g;
+    if (!this.bg) return;
+    g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    g.drawImage(this.bg, 0, 0, TP_W, TP_H);
+    g.save();
+    g.translate(0, TP_TOP);
+    g.beginPath();
+    g.rect(0, 0, TP_W, TP_FH);
+    g.clip();
+    this.drawPits(g);
+    this.drawBalls(g);
+    g.drawImage(this.fg, 0, -TP_TOP, TP_W, TP_H);
+    this.drawAim(g);
+    this.drawOwl(g);
+    for (const sh of this.shots) this.drawBall(g, sh.x, sh.y, sh.c, this.t * 8, 1, null);
+    this.drawFx(g);
+    g.restore();
+    this.drawHud(g);
+  }
+
+  drawPits(g) {
+    for (const tr of this.tracks) {
+      const P = tr.P;
+      const x = P.xs[P.len];
+      const y = P.ys[P.len];
+      const danger = clamp((tr.front - 0.72) / 0.25, 0, 1);
+      const pulse = 0.5 + 0.5 * Math.sin(this.t * (4 + danger * 8));
+      const gr = g.createRadialGradient(x, y, 1, x, y, 16);
+      gr.addColorStop(0, danger > 0 ? `rgba(255,${Math.round(150 - 110 * danger)},40,${0.7 + 0.3 * pulse})` : `rgba(255,170,60,${0.45 + 0.2 * pulse})`);
+      gr.addColorStop(0.6, `rgba(150,30,0,${0.35 + danger * 0.3})`);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(x, y, 16, 0, Math.PI * 2);
+      g.fill();
+      if (danger > 0) {
+        g.strokeStyle = `rgba(255,60,30,${danger * (0.4 + 0.5 * pulse)})`;
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.arc(x, y, 27 + pulse * 3, 0, Math.PI * 2);
+        g.stroke();
+      }
+    }
+  }
+
+  drawBalls(g) {
+    for (const tr of this.tracks) {
+      const P = tr.P;
+      for (const b of tr.balls) {
+        if (b.s < -TP_D * 0.2) continue;
+        const p = tpAt(P, b.s);
+        let x = p.x;
+        let y = p.y;
+        if (b.ins) {
+          const k = 1 - (1 - b.w) ** 2;
+          x = b.fx + (x - b.fx) * k;
+          y = b.fy + (y - b.fy) * k;
+        }
+        const k = b.s > P.len - TP_D * 0.5 ? clamp((P.len + TP_D * 0.5 - b.s) / TP_D, 0.1, 1) : 1;
+        this.drawBall(g, x, y, b.c, b.s / 26, k * (b.ins ? 0.85 + 0.15 * b.w : 1), b.pw);
+      }
+    }
+  }
+
+  drawBall(g, x, y, c, rot, k, pw) {
+    const S = TP_SPR * k;
+    g.drawImage(this.ballSpr[c], x - S / 2, y - S / 2, S, S);
+    if (pw) {
+      g.drawImage(this.powSpr[pw], x - S / 2, y - S / 2, S, S);
+      g.strokeStyle = `rgba(255,224,130,${0.55 + 0.45 * Math.sin(this.t * 7)})`;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(x, y, (TP_D / 2 + 1.5) * k, 0, Math.PI * 2);
+      g.stroke();
+      return;
+    }
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.drawImage(this.glyphSpr[c], -S / 2, -S / 2, S, S);
+    g.restore();
+  }
+
+  drawAim(g) {
+    if (this.state !== 'play' && this.state !== 'paused') return;
+    const ca = Math.cos(this.aim);
+    const sa = Math.sin(this.aim);
+    const x0 = this.owl.x + ca * 50;
+    const y0 = this.owl.y + sa * 50;
+    const col = TP_COLORS[this.cur];
+    if (this.sightT > 0) {
+      // the owl's sight: a beam up to the first ball
+      const pts = [];
+      for (const tr of this.tracks) for (const b of tr.balls) if (b.s > 4) pts.push(tpAt(tr.P, b.s));
+      let d = 0;
+      for (; d < 760; d += 4) {
+        const x = x0 + ca * d;
+        const y = y0 + sa * d;
+        if (x < 0 || x > TP_W || y < 0 || y > TP_FH) break;
+        if (pts.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < (TP_D * 0.9) ** 2)) break;
+      }
+      g.save();
+      g.globalAlpha = Math.min(1, this.sightT) * 0.85;
+      g.strokeStyle = col.hi;
+      g.shadowColor = col.c;
+      g.shadowBlur = 8 * this.scale;
+      g.lineWidth = 2;
+      g.setLineDash([6, 5]);
+      g.lineDashOffset = -this.t * 30;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x0 + ca * d, y0 + sa * d);
+      g.stroke();
+      g.restore();
+      return;
+    }
+    for (let i = 1; i <= 6; i++) {
+      const d = 8 + i * 12;
+      g.fillStyle = nRgbaTp(col.hi, 0.5 - i * 0.07);
+      g.beginPath();
+      g.arc(x0 + ca * d, y0 + sa * d, 2.2 - i * 0.2, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+
+  drawOwl(g) {
+    const o = this.owl;
+    const a = this.aim;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const x = o.x - ca * this.recoil * 4;
+    const y = o.y - sa * this.recoil * 4;
+    // next ball rides on the tail
+    const sw = this.swapT ? this.swapT / 0.18 : 0;
+    g.save();
+    g.translate(x, y);
+    g.rotate(a + Math.PI / 2);
+    g.drawImage(this.owlSpr, -42, -42, 84, 84);
+    // eye glow
+    const glow = 0.25 + 0.15 * Math.sin(this.t * 2.2);
+    g.fillStyle = `rgba(255,200,80,${glow})`;
+    for (const sx of [-7, 7]) {
+      g.beginPath();
+      g.arc(sx, -17, 8, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+    if (this.state === 'menu' || !this.tracks) return;
+    if (this.state === 'play' || this.state === 'paused') {
+      this.drawBall(g, x - ca * 30, y - sa * 30, this.next, 0, 0.5 + sw * 0.3, null);
+      this.drawBall(g, x + ca * 40, y + sa * 40, this.cur, 0, 0.9 - sw * 0.3, null);
+    }
+  }
+
+  drawFx(g) {
+    for (const p of this.parts) {
+      const k = 1 - p.life / p.max;
+      g.globalAlpha = Math.min(1, k * 1.5);
+      g.fillStyle = p.col;
+      g.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    }
+    g.globalAlpha = 1;
+    for (const r of this.rings) {
+      const k = r.t / 0.45;
+      g.strokeStyle = nRgbaTp(r.col.length === 7 ? r.col : '#ffffff', 1 - k);
+      g.lineWidth = r.big ? 3 : 2;
+      g.beginPath();
+      g.arc(r.x, r.y, 8 + k * (r.r || (r.big ? 46 : 30)), 0, Math.PI * 2);
+      g.stroke();
+    }
+    for (const m of this.motes) {
+      g.fillStyle = `rgba(255,226,150,${0.18 + 0.12 * Math.sin(this.t * 1.5 + m.ph)})`;
+      g.beginPath();
+      g.arc(m.x + Math.sin(this.t * 0.7 + m.ph) * 6, m.y, m.r, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const s of this.texts) {
+      const k = s.t / 1.2;
+      g.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+      this.text(g, s.str, s.x, s.y - k * 26, s.size, s.col);
+    }
+    g.globalAlpha = 1;
+  }
+
+  text(g, str, x, y, size, col, align) {
+    g.font = `700 ${size}px ${TP_FONT}`;
+    g.textAlign = align || 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 3;
+    g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(30,15,5,0.85)';
+    g.strokeText(str, x, y);
+    g.fillStyle = col;
+    g.fillText(str, x, y);
+  }
+
+  drawHud(g) {
+    const y = TP_TOP / 2 - 1;
+    this.text(g, this.lvIdx + 1 + '. ' + t('temple.lv.' + this.lv.id), 12, y, 13, '#f6e6bd', 'left');
+    if (this.state === 'menu') return;
+    this.text(g, nf(this.score), TP_W - 12, y, 15, '#ffd66b', 'right');
+    // how much of the chain is still to come
+    let sp = 0;
+    let tot = 0;
+    for (const tr of this.tracks) {
+      sp += tr.spawned;
+      tot += tr.total;
+    }
+    const bw = 160;
+    const bx = (TP_W - bw) / 2;
+    g.fillStyle = 'rgba(0,0,0,0.5)';
+    g.fillRect(bx, y - 4, bw, 8);
+    const gr = g.createLinearGradient(bx, 0, bx + bw, 0);
+    gr.addColorStop(0, '#c9a24a');
+    gr.addColorStop(1, '#ffe08a');
+    g.fillStyle = gr;
+    g.fillRect(bx, y - 4, (bw * sp) / Math.max(1, tot), 8);
+    g.strokeStyle = '#c9a24a';
+    g.lineWidth = 1;
+    g.strokeRect(bx - 0.5, y - 4.5, bw + 1, 9);
+    // active powers
+    let px = TP_W - 92;
+    for (const [k, v] of [['slow', this.slowT], ['back', this.backT], ['sight', this.sightT]]) {
+      if (!(v > 0)) continue;
+      g.drawImage(this.powIcon[k], px - 8, y - 8, 16, 16);
+      this.text(g, String(Math.ceil(v)), px + 13, y, 11, '#fff3c4');
+      px -= 38;
+    }
+  }
+}
+
+
+const TEMPLE_I18N = {
+  en: {
+    'temple.name': 'Owl Temple',
+    'temple.desc': 'A stone owl guards an ancient temple. Shoot glossy stone balls into the rolling chain, match three of a colour and stop it before it reaches the abyss. 10 levels.',
+    'temple.hint': 'Mouse — aim, click — shoot · right-click or tap the owl — swap · keys ← → aim, ↑ shoot, ↓ swap · P pause · Esc back to games',
+    'temple.stars': 'Stars: {n} of {m}',
+    'temple.controls': 'Aim with the mouse and click to shoot. Right-click or tap the owl to swap balls. Three of a colour break; gaps with matching colours pull back for chains. Glowing balls hold powers.',
+    'temple.pause': 'Pause',
+    'temple.resume': 'Resume',
+    'temple.restart': 'Restart',
+    'temple.menu': 'Levels',
+    'temple.win': 'Temple saved!',
+    'temple.fail': 'Lost to the abyss',
+    'temple.failSub': 'The chain reached the pit.',
+    'temple.again': 'Again',
+    'temple.next': 'Next level',
+    'temple.score': 'Score: {n}',
+    'temple.bonus': 'Clear-path bonus: +{n}',
+    'temple.newBest': 'New best!',
+    'temple.chain': 'Chain ×{n}',
+    'temple.streak': 'Streak {n}',
+    'temple.p.slow': 'Slow sands',
+    'temple.p.back': 'Step back',
+    'temple.p.blast': 'Fire jar',
+    'temple.p.sight': "Owl's sight",
+    'temple.locked': 'locked',
+    'temple.lv.court': 'Outer Court',
+    'temple.lv.colonnade': 'Colonnade',
+    'temple.lv.scroll': 'Scroll',
+    'temple.lv.rivers': 'Twin Rivers',
+    'temple.lv.maze': 'Labyrinth',
+    'temple.lv.serpent': 'Serpent Path',
+    'temple.lv.eye': "Owl's Eye",
+    'temple.lv.waves': 'Sea Gates',
+    'temple.lv.stairs': 'Stairway of the Gods',
+    'temple.lv.heart': 'Heart of the Temple',
+  },
+  ru: {
+    'temple.name': 'Храм совы',
+    'temple.desc': 'Каменная сова охраняет древний храм. Стреляй глянцевыми каменными шарами в катящуюся цепочку, собирай по три одного цвета и не дай ей докатиться до бездны. 10 уровней.',
+    'temple.hint': 'Мышь — прицел, клик — выстрел · правый клик или касание совы — смена шара · клавиши ← → прицел, ↑ выстрел, ↓ смена · P пауза · Esc к играм',
+    'temple.stars': 'Звёзды: {n} из {m}',
+    'temple.controls': 'Целься мышью и кликай для выстрела. Правый клик или касание совы меняют шары. Три одного цвета разбиваются; если по краям разрыва один цвет, цепь откатывается назад и даёт цепную реакцию. Светящиеся шары дают силы.',
+    'temple.pause': 'Пауза',
+    'temple.resume': 'Продолжить',
+    'temple.restart': 'Заново',
+    'temple.menu': 'Уровни',
+    'temple.win': 'Храм спасён!',
+    'temple.fail': 'Бездна победила',
+    'temple.failSub': 'Цепочка докатилась до колодца.',
+    'temple.again': 'Ещё раз',
+    'temple.next': 'Следующий уровень',
+    'temple.score': 'Очки: {n}',
+    'temple.bonus': 'Бонус за чистый путь: +{n}',
+    'temple.newBest': 'Новый рекорд!',
+    'temple.chain': 'Цепь ×{n}',
+    'temple.streak': 'Серия {n}',
+    'temple.p.slow': 'Медленный песок',
+    'temple.p.back': 'Шаг назад',
+    'temple.p.blast': 'Огненный кувшин',
+    'temple.p.sight': 'Зоркость совы',
+    'temple.locked': 'закрыт',
+    'temple.lv.court': 'Внешний двор',
+    'temple.lv.colonnade': 'Колоннада',
+    'temple.lv.scroll': 'Свиток',
+    'temple.lv.rivers': 'Две реки',
+    'temple.lv.maze': 'Лабиринт',
+    'temple.lv.serpent': 'Змеиная тропа',
+    'temple.lv.eye': 'Око совы',
+    'temple.lv.waves': 'Морские врата',
+    'temple.lv.stairs': 'Лестница богов',
+    'temple.lv.heart': 'Сердце храма',
+  },
+  uk: {
+    'temple.name': 'Храм сови',
+    'temple.desc': "Кам'яна сова охороняє стародавній храм. Стріляй глянсовими кам'яними кулями в ланцюжок, що котиться, збирай по три одного кольору й не дай йому докотитися до безодні. 10 рівнів.",
+    'temple.hint': 'Миша — приціл, клік — постріл · правий клік або дотик до сови — зміна кулі · клавіші ← → приціл, ↑ постріл, ↓ зміна · P пауза · Esc до ігор',
+    'temple.stars': 'Зірки: {n} з {m}',
+    'temple.controls': 'Цілься мишею і клікай, щоб стріляти. Правий клік або дотик до сови міняють кулі. Три одного кольору розбиваються; якщо по краях розриву один колір, ланцюжок відкочується назад і дає ланцюгову реакцію. Кулі, що світяться, дають сили.',
+    'temple.pause': 'Пауза',
+    'temple.resume': 'Продовжити',
+    'temple.restart': 'Заново',
+    'temple.menu': 'Рівні',
+    'temple.win': 'Храм врятовано!',
+    'temple.fail': 'Безодня перемогла',
+    'temple.failSub': 'Ланцюжок докотився до колодязя.',
+    'temple.again': 'Ще раз',
+    'temple.next': 'Наступний рівень',
+    'temple.score': 'Очки: {n}',
+    'temple.bonus': 'Бонус за чистий шлях: +{n}',
+    'temple.newBest': 'Новий рекорд!',
+    'temple.chain': 'Ланцюг ×{n}',
+    'temple.streak': 'Серія {n}',
+    'temple.p.slow': 'Повільний пісок',
+    'temple.p.back': 'Крок назад',
+    'temple.p.blast': 'Вогняний глечик',
+    'temple.p.sight': 'Пильність сови',
+    'temple.locked': 'закрито',
+    'temple.lv.court': 'Зовнішній двір',
+    'temple.lv.colonnade': 'Колонада',
+    'temple.lv.scroll': 'Сувій',
+    'temple.lv.rivers': 'Дві ріки',
+    'temple.lv.maze': 'Лабіринт',
+    'temple.lv.serpent': 'Зміїна стежка',
+    'temple.lv.eye': 'Око сови',
+    'temple.lv.waves': 'Морська брама',
+    'temple.lv.stairs': 'Сходи богів',
+    'temple.lv.heart': 'Серце храму',
+  },
+  de: {
+    'temple.name': 'Eulentempel',
+    'temple.desc': 'Eine steinerne Eule bewacht einen uralten Tempel. Schieß glänzende Steinkugeln in die rollende Kette, bilde Dreiergruppen einer Farbe und halte sie auf, bevor sie den Abgrund erreicht. 10 Level.',
+    'temple.hint': 'Maus — zielen, Klick — schießen · Rechtsklick oder Eule antippen — tauschen · Tasten ← → zielen, ↑ schießen, ↓ tauschen · P Pause · Esc zurück zu den Spielen',
+    'temple.stars': 'Sterne: {n} von {m}',
+    'temple.controls': 'Mit der Maus zielen, mit Klick schießen. Rechtsklick oder die Eule antippen tauscht die Kugeln. Drei gleiche Farben zerspringen; passen die Farben an einer Lücke, rollt die Kette zurück und löst Kettenreaktionen aus. Leuchtende Kugeln tragen Kräfte.',
+    'temple.pause': 'Pause',
+    'temple.resume': 'Weiter',
+    'temple.restart': 'Neu starten',
+    'temple.menu': 'Level',
+    'temple.win': 'Tempel gerettet!',
+    'temple.fail': 'Vom Abgrund verschlungen',
+    'temple.failSub': 'Die Kette hat den Schacht erreicht.',
+    'temple.again': 'Nochmal',
+    'temple.next': 'Nächstes Level',
+    'temple.score': 'Punkte: {n}',
+    'temple.bonus': 'Bonus für freien Weg: +{n}',
+    'temple.newBest': 'Neuer Rekord!',
+    'temple.chain': 'Kette ×{n}',
+    'temple.streak': 'Serie {n}',
+    'temple.p.slow': 'Träger Sand',
+    'temple.p.back': 'Schritt zurück',
+    'temple.p.blast': 'Feuerkrug',
+    'temple.p.sight': 'Eulenblick',
+    'temple.locked': 'gesperrt',
+    'temple.lv.court': 'Vorhof',
+    'temple.lv.colonnade': 'Säulengang',
+    'temple.lv.scroll': 'Schriftrolle',
+    'temple.lv.rivers': 'Zwei Flüsse',
+    'temple.lv.maze': 'Labyrinth',
+    'temple.lv.serpent': 'Schlangenpfad',
+    'temple.lv.eye': 'Eulenauge',
+    'temple.lv.waves': 'Meerestore',
+    'temple.lv.stairs': 'Götterstiege',
+    'temple.lv.heart': 'Herz des Tempels',
+  },
+  fr: {
+    'temple.name': 'Temple du hibou',
+    'temple.desc': 'Un hibou de pierre garde un temple antique. Tire des boules de pierre brillantes dans la chaîne qui roule, aligne trois boules d’une couleur et arrête-la avant l’abîme. 10 niveaux.',
+    'temple.hint': 'Souris — viser, clic — tirer · clic droit ou toucher le hibou — échanger · touches ← → viser, ↑ tirer, ↓ échanger · P pause · Échap retour aux jeux',
+    'temple.stars': 'Étoiles : {n} sur {m}',
+    'temple.controls': 'Vise avec la souris et clique pour tirer. Clic droit ou toucher le hibou échange les boules. Trois d’une couleur se brisent ; si les couleurs d’un trou correspondent, la chaîne recule et enchaîne les combos. Les boules lumineuses donnent des pouvoirs.',
+    'temple.pause': 'Pause',
+    'temple.resume': 'Reprendre',
+    'temple.restart': 'Recommencer',
+    'temple.menu': 'Niveaux',
+    'temple.win': 'Temple sauvé !',
+    'temple.fail': 'Englouti par l’abîme',
+    'temple.failSub': 'La chaîne a atteint le puits.',
+    'temple.again': 'Rejouer',
+    'temple.next': 'Niveau suivant',
+    'temple.score': 'Score : {n}',
+    'temple.bonus': 'Bonus chemin libre : +{n}',
+    'temple.newBest': 'Nouveau record !',
+    'temple.chain': 'Chaîne ×{n}',
+    'temple.streak': 'Série {n}',
+    'temple.p.slow': 'Sable lent',
+    'temple.p.back': 'Pas en arrière',
+    'temple.p.blast': 'Jarre de feu',
+    'temple.p.sight': 'Œil du hibou',
+    'temple.locked': 'verrouillé',
+    'temple.lv.court': 'Cour extérieure',
+    'temple.lv.colonnade': 'Colonnade',
+    'temple.lv.scroll': 'Parchemin',
+    'temple.lv.rivers': 'Deux rivières',
+    'temple.lv.maze': 'Labyrinthe',
+    'temple.lv.serpent': 'Sentier du serpent',
+    'temple.lv.eye': 'Œil du hibou',
+    'temple.lv.waves': 'Portes de la mer',
+    'temple.lv.stairs': 'Escalier des dieux',
+    'temple.lv.heart': 'Cœur du temple',
+  },
+  es: {
+    'temple.name': 'Templo del búho',
+    'temple.desc': 'Un búho de piedra guarda un templo antiguo. Dispara bolas de piedra brillantes a la cadena que rueda, junta tres del mismo color y detenla antes de que llegue al abismo. 10 niveles.',
+    'temple.hint': 'Ratón — apuntar, clic — disparar · clic derecho o tocar el búho — cambiar · teclas ← → apuntar, ↑ disparar, ↓ cambiar · P pausa · Esc volver a los juegos',
+    'temple.stars': 'Estrellas: {n} de {m}',
+    'temple.controls': 'Apunta con el ratón y haz clic para disparar. El clic derecho o tocar el búho cambia las bolas. Tres del mismo color se rompen; si los colores de un hueco coinciden, la cadena retrocede y encadena combos. Las bolas brillantes dan poderes.',
+    'temple.pause': 'Pausa',
+    'temple.resume': 'Seguir',
+    'temple.restart': 'Reiniciar',
+    'temple.menu': 'Niveles',
+    'temple.win': '¡Templo salvado!',
+    'temple.fail': 'El abismo ganó',
+    'temple.failSub': 'La cadena llegó al pozo.',
+    'temple.again': 'Otra vez',
+    'temple.next': 'Siguiente nivel',
+    'temple.score': 'Puntos: {n}',
+    'temple.bonus': 'Bonus de camino libre: +{n}',
+    'temple.newBest': '¡Nuevo récord!',
+    'temple.chain': 'Cadena ×{n}',
+    'temple.streak': 'Racha {n}',
+    'temple.p.slow': 'Arena lenta',
+    'temple.p.back': 'Paso atrás',
+    'temple.p.blast': 'Jarra de fuego',
+    'temple.p.sight': 'Vista de búho',
+    'temple.locked': 'bloqueado',
+    'temple.lv.court': 'Patio exterior',
+    'temple.lv.colonnade': 'Columnata',
+    'temple.lv.scroll': 'Pergamino',
+    'temple.lv.rivers': 'Dos ríos',
+    'temple.lv.maze': 'Laberinto',
+    'temple.lv.serpent': 'Senda de la serpiente',
+    'temple.lv.eye': 'Ojo del búho',
+    'temple.lv.waves': 'Puertas del mar',
+    'temple.lv.stairs': 'Escalera de los dioses',
+    'temple.lv.heart': 'Corazón del templo',
+  },
+};
+for (const l in TEMPLE_I18N) Object.assign(I18N[l], TEMPLE_I18N[l]);
+
 const POSTERS = {
+  temple: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="tpStone" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c9c3aa"/><stop offset=".55" stop-color="#8a8370"/><stop offset="1" stop-color="#4a4538"/></radialGradient>
+    <radialGradient id="tpEye"><stop offset="0" stop-color="#fff3ad"/><stop offset=".5" stop-color="#f5a623"/><stop offset="1" stop-color="#9a4300"/></radialGradient>
+    <radialGradient id="tpLight" cx="340" cy="-60" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd68c" stop-opacity=".35"/><stop offset="1" stop-color="#ffd68c" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tpVig" cx="340" cy="190" r="440" gradientUnits="userSpaceOnUse"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="tpPit"><stop offset="0" stop-color="#ff9a3c"/><stop offset=".55" stop-color="#9a2200"/><stop offset="1" stop-color="#0b0604"/></radialGradient>
+    <radialGradient id="tpG0" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#ffa184"/><stop offset=".4" stop-color="#d2412f"/><stop offset="1" stop-color="#4e0f07"/></radialGradient><g id="tpB0"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG0)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g><radialGradient id="tpG1" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#9cc0ff"/><stop offset=".4" stop-color="#2a62c9"/><stop offset="1" stop-color="#0a1c48"/></radialGradient><g id="tpB1"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG1)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g><radialGradient id="tpG2" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#a4ecbb"/><stop offset=".4" stop-color="#2f9e57"/><stop offset="1" stop-color="#0b361c"/></radialGradient><g id="tpB2"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG2)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g><radialGradient id="tpG3" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#fff2a6"/><stop offset=".4" stop-color="#e0aa1f"/><stop offset="1" stop-color="#583a02"/></radialGradient><g id="tpB3"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG3)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g><radialGradient id="tpG4" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#e0baff"/><stop offset=".4" stop-color="#8e44c4"/><stop offset="1" stop-color="#2b0c46"/></radialGradient><g id="tpB4"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG4)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g><radialGradient id="tpG5" cx=".32" cy=".28" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#e4dcc4"/><stop offset="1" stop-color="#5f563f"/></radialGradient><g id="tpB5"><circle cx="1.8" cy="2.8" r="12.5" fill="#000" fill-opacity=".35"/><circle r="12.5" fill="url(#tpG5)" stroke="#000" stroke-opacity=".35" stroke-width=".8"/><ellipse cx="-4.5" cy="-5.6" rx="3.8" ry="2.1" transform="rotate(-34 -4.5 -5.6)" fill="#fff" fill-opacity=".85"/></g>
+  </defs>
+  <rect width="680" height="383" fill="#86623a"/>
+  <rect x="1.0" y="1" width="73.3" height="42" fill="#c4975a"/><rect x="76.3" y="1" width="98.5" height="42" fill="#c4975a"/><rect x="176.8" y="1" width="92.1" height="42" fill="#d3ab6f"/><rect x="270.9" y="1" width="69.6" height="42" fill="#c4975a"/><rect x="342.6" y="1" width="71.8" height="42" fill="#bb9156"/><rect x="416.4" y="1" width="98.9" height="42" fill="#d3ab6f"/><rect x="517.3" y="1" width="83.7" height="42" fill="#c4975a"/><rect x="603.0" y="1" width="90.1" height="42" fill="#d3ab6f"/><rect x="-58.1" y="45" width="68.7" height="42" fill="#c4975a"/><rect x="12.6" y="45" width="111.5" height="42" fill="#bb9156"/><rect x="126.1" y="45" width="99.9" height="42" fill="#c4975a"/><rect x="228.0" y="45" width="100.3" height="42" fill="#c4975a"/><rect x="330.3" y="45" width="87.6" height="42" fill="#d3ab6f"/><rect x="419.9" y="45" width="101.2" height="42" fill="#c4975a"/><rect x="523.1" y="45" width="106.5" height="42" fill="#c99f62"/><rect x="631.7" y="45" width="113.5" height="42" fill="#d3ab6f"/><rect x="-10.2" y="89" width="80.2" height="42" fill="#c99f62"/><rect x="72.0" y="89" width="96.0" height="42" fill="#c4975a"/><rect x="170.0" y="89" width="74.9" height="42" fill="#c4975a"/><rect x="246.8" y="89" width="75.8" height="42" fill="#c4975a"/><rect x="324.6" y="89" width="90.1" height="42" fill="#bb9156"/><rect x="416.7" y="89" width="77.1" height="42" fill="#c99f62"/><rect x="495.8" y="89" width="92.5" height="42" fill="#d3ab6f"/><rect x="590.3" y="89" width="78.5" height="42" fill="#bb9156"/><rect x="670.8" y="89" width="90.6" height="42" fill="#c4975a"/><rect x="-43.2" y="133" width="71.1" height="42" fill="#c4975a"/><rect x="29.8" y="133" width="77.0" height="42" fill="#c99f62"/><rect x="108.8" y="133" width="101.6" height="42" fill="#c4975a"/><rect x="212.4" y="133" width="101.9" height="42" fill="#bb9156"/><rect x="316.3" y="133" width="63.7" height="42" fill="#c99f62"/><rect x="382.0" y="133" width="80.0" height="42" fill="#c99f62"/><rect x="464.1" y="133" width="81.2" height="42" fill="#d3ab6f"/><rect x="547.3" y="133" width="77.5" height="42" fill="#c99f62"/><rect x="626.8" y="133" width="88.7" height="42" fill="#bb9156"/><rect x="-43.2" y="177" width="59.3" height="42" fill="#bb9156"/><rect x="18.1" y="177" width="70.0" height="42" fill="#bb9156"/><rect x="90.1" y="177" width="68.2" height="42" fill="#d3ab6f"/><rect x="160.3" y="177" width="87.8" height="42" fill="#c4975a"/><rect x="250.1" y="177" width="116.3" height="42" fill="#bb9156"/><rect x="368.4" y="177" width="94.7" height="42" fill="#c4975a"/><rect x="465.1" y="177" width="59.1" height="42" fill="#c4975a"/><rect x="526.2" y="177" width="103.8" height="42" fill="#bb9156"/><rect x="632.0" y="177" width="103.9" height="42" fill="#bb9156"/><rect x="-45.7" y="221" width="99.4" height="42" fill="#c4975a"/><rect x="55.6" y="221" width="93.6" height="42" fill="#c4975a"/><rect x="151.3" y="221" width="69.3" height="42" fill="#bb9156"/><rect x="222.6" y="221" width="114.7" height="42" fill="#c4975a"/><rect x="339.3" y="221" width="80.5" height="42" fill="#bb9156"/><rect x="421.8" y="221" width="74.0" height="42" fill="#c4975a"/><rect x="497.8" y="221" width="95.3" height="42" fill="#c99f62"/><rect x="595.1" y="221" width="97.0" height="42" fill="#c99f62"/><rect x="-26.2" y="265" width="81.8" height="42" fill="#c99f62"/><rect x="57.6" y="265" width="98.1" height="42" fill="#d3ab6f"/><rect x="157.6" y="265" width="100.9" height="42" fill="#bb9156"/><rect x="260.5" y="265" width="106.8" height="42" fill="#d3ab6f"/><rect x="369.3" y="265" width="63.6" height="42" fill="#d3ab6f"/><rect x="435.0" y="265" width="117.6" height="42" fill="#c99f62"/><rect x="554.6" y="265" width="89.3" height="42" fill="#c99f62"/><rect x="645.9" y="265" width="73.3" height="42" fill="#c99f62"/><rect x="-27.5" y="309" width="99.4" height="42" fill="#bb9156"/><rect x="73.9" y="309" width="62.7" height="42" fill="#c4975a"/><rect x="138.6" y="309" width="87.1" height="42" fill="#d3ab6f"/><rect x="227.7" y="309" width="78.5" height="42" fill="#bb9156"/><rect x="308.2" y="309" width="103.4" height="42" fill="#bb9156"/><rect x="413.6" y="309" width="109.4" height="42" fill="#d3ab6f"/><rect x="525.0" y="309" width="79.1" height="42" fill="#bb9156"/><rect x="606.1" y="309" width="101.0" height="42" fill="#c99f62"/><rect x="-26.5" y="353" width="89.8" height="42" fill="#bb9156"/><rect x="65.3" y="353" width="111.2" height="42" fill="#c4975a"/><rect x="178.5" y="353" width="98.8" height="42" fill="#d3ab6f"/><rect x="279.3" y="353" width="88.8" height="42" fill="#d3ab6f"/><rect x="370.0" y="353" width="113.8" height="42" fill="#bb9156"/><rect x="485.8" y="353" width="114.9" height="42" fill="#c99f62"/><rect x="602.7" y="353" width="111.6" height="42" fill="#d3ab6f"/>
+  <rect width="680" height="383" fill="url(#tpLight)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M40.0 200.0 L41.6 190.5 L44.0 181.1 L47.3 171.8 L51.5 162.7 L56.5 153.8 L62.3 145.1 L68.9 136.5 L76.2 128.3 L84.3 120.3 L93.1 112.6 L102.5 105.3 L112.6 98.2 L123.3 91.6 L134.5 85.3 L146.3 79.4 L158.5 73.9 L171.2 68.8 L184.3 64.1 L197.7 59.9 L211.5 56.1 L225.5 52.8 L239.8 50.0 L254.3 47.6 L268.8 45.7 L283.5 44.3 L298.2 43.4 L313.0 42.9 L327.6 42.9 L342.2 43.4 L356.7 44.3 L371.0 45.7 L385.1 47.5 L398.9 49.8 L412.4 52.5 L425.6 55.7 L438.4 59.2 L450.9 63.1 L462.8 67.4 L474.3 72.1 L485.3 77.1 L495.8 82.4 L505.7 88.1 L515.0 94.0 L523.8 100.2 L531.9 106.6 L539.3 113.3 L546.1 120.1 L552.2 127.2 L557.6 134.4 L562.3 141.7 L566.3 149.1 L569.6 156.7 L572.1 164.3 L574.0 171.9 L575.1 179.5 L575.5 187.2 L575.2 194.8 L574.2 202.3 L572.5 209.8 L570.2 217.2 L567.1 224.4 L563.4 231.5 L559.1 238.5 L554.2 245.3 L548.6 251.9 L542.5 258.2 L535.9 264.4 L528.7 270.2 L521.1 275.8 L512.9 281.2 L504.4 286.2 L495.4 290.9 L486.1 295.3 L476.4 299.4 L466.4 303.1 L456.1 306.5 L445.6 309.6 L434.9 312.3 L424.0 314.6 L413.0 316.5 L401.8 318.1 L390.7 319.3 L379.4 320.2 L368.2 320.6 L357.0 320.7 L345.9 320.5 L334.9 319.9 L324.1 318.9 L313.4 317.6 L302.9 315.9 L292.6 313.9 L282.6 311.6 L272.9 309.0 L263.5 306.1 L254.5 302.9 L245.8 299.4 L237.5 295.6 L229.6 291.6 L222.1 287.4 L215.1 283.0 L208.5 278.3 L202.4 273.5 L196.9 268.5 L191.8 263.4 L187.2 258.1 L183.1 252.8 L179.6 247.3 L176.6 241.7 L174.1 236.1 L172.1 230.4 L170.7 224.8 L169.9 219.1 L169.5 213.4 L169.7 207.7 L170.4 202.1 L171.6 196.6 L173.2 191.1 L175.4 185.8 L178.1 180.5 L181.2 175.4 L184.7 170.4 L188.6 165.5 L193.0 160.9 L197.8 156.4 L202.9 152.1 L208.3 148.0 L214.1 144.1 L220.2 140.4 L226.6 137.0 L233.2 133.8 L240.0 130.8 L247.1 128.1 L254.3 125.7 L261.7 123.5 L269.2 121.6 L276.8 119.9 L284.5 118.5 L292.2 117.4 L300.0 116.5 L307.7 115.9 L315.5 115.6 L323.1 115.6 L330.8 115.8 L338.3 116.2 L345.7 116.9 L352.9 117.8 L360.0 119.0 L367.0 120.4 L373.7 122.1 L380.2 123.9" stroke="#000" stroke-opacity=".3" stroke-width="40" transform="translate(2 3)"/>
+    <path d="M40.0 200.0 L41.6 190.5 L44.0 181.1 L47.3 171.8 L51.5 162.7 L56.5 153.8 L62.3 145.1 L68.9 136.5 L76.2 128.3 L84.3 120.3 L93.1 112.6 L102.5 105.3 L112.6 98.2 L123.3 91.6 L134.5 85.3 L146.3 79.4 L158.5 73.9 L171.2 68.8 L184.3 64.1 L197.7 59.9 L211.5 56.1 L225.5 52.8 L239.8 50.0 L254.3 47.6 L268.8 45.7 L283.5 44.3 L298.2 43.4 L313.0 42.9 L327.6 42.9 L342.2 43.4 L356.7 44.3 L371.0 45.7 L385.1 47.5 L398.9 49.8 L412.4 52.5 L425.6 55.7 L438.4 59.2 L450.9 63.1 L462.8 67.4 L474.3 72.1 L485.3 77.1 L495.8 82.4 L505.7 88.1 L515.0 94.0 L523.8 100.2 L531.9 106.6 L539.3 113.3 L546.1 120.1 L552.2 127.2 L557.6 134.4 L562.3 141.7 L566.3 149.1 L569.6 156.7 L572.1 164.3 L574.0 171.9 L575.1 179.5 L575.5 187.2 L575.2 194.8 L574.2 202.3 L572.5 209.8 L570.2 217.2 L567.1 224.4 L563.4 231.5 L559.1 238.5 L554.2 245.3 L548.6 251.9 L542.5 258.2 L535.9 264.4 L528.7 270.2 L521.1 275.8 L512.9 281.2 L504.4 286.2 L495.4 290.9 L486.1 295.3 L476.4 299.4 L466.4 303.1 L456.1 306.5 L445.6 309.6 L434.9 312.3 L424.0 314.6 L413.0 316.5 L401.8 318.1 L390.7 319.3 L379.4 320.2 L368.2 320.6 L357.0 320.7 L345.9 320.5 L334.9 319.9 L324.1 318.9 L313.4 317.6 L302.9 315.9 L292.6 313.9 L282.6 311.6 L272.9 309.0 L263.5 306.1 L254.5 302.9 L245.8 299.4 L237.5 295.6 L229.6 291.6 L222.1 287.4 L215.1 283.0 L208.5 278.3 L202.4 273.5 L196.9 268.5 L191.8 263.4 L187.2 258.1 L183.1 252.8 L179.6 247.3 L176.6 241.7 L174.1 236.1 L172.1 230.4 L170.7 224.8 L169.9 219.1 L169.5 213.4 L169.7 207.7 L170.4 202.1 L171.6 196.6 L173.2 191.1 L175.4 185.8 L178.1 180.5 L181.2 175.4 L184.7 170.4 L188.6 165.5 L193.0 160.9 L197.8 156.4 L202.9 152.1 L208.3 148.0 L214.1 144.1 L220.2 140.4 L226.6 137.0 L233.2 133.8 L240.0 130.8 L247.1 128.1 L254.3 125.7 L261.7 123.5 L269.2 121.6 L276.8 119.9 L284.5 118.5 L292.2 117.4 L300.0 116.5 L307.7 115.9 L315.5 115.6 L323.1 115.6 L330.8 115.8 L338.3 116.2 L345.7 116.9 L352.9 117.8 L360.0 119.0 L367.0 120.4 L373.7 122.1 L380.2 123.9" stroke="#86623a" stroke-width="40"/>
+    <path d="M40.0 200.0 L41.6 190.5 L44.0 181.1 L47.3 171.8 L51.5 162.7 L56.5 153.8 L62.3 145.1 L68.9 136.5 L76.2 128.3 L84.3 120.3 L93.1 112.6 L102.5 105.3 L112.6 98.2 L123.3 91.6 L134.5 85.3 L146.3 79.4 L158.5 73.9 L171.2 68.8 L184.3 64.1 L197.7 59.9 L211.5 56.1 L225.5 52.8 L239.8 50.0 L254.3 47.6 L268.8 45.7 L283.5 44.3 L298.2 43.4 L313.0 42.9 L327.6 42.9 L342.2 43.4 L356.7 44.3 L371.0 45.7 L385.1 47.5 L398.9 49.8 L412.4 52.5 L425.6 55.7 L438.4 59.2 L450.9 63.1 L462.8 67.4 L474.3 72.1 L485.3 77.1 L495.8 82.4 L505.7 88.1 L515.0 94.0 L523.8 100.2 L531.9 106.6 L539.3 113.3 L546.1 120.1 L552.2 127.2 L557.6 134.4 L562.3 141.7 L566.3 149.1 L569.6 156.7 L572.1 164.3 L574.0 171.9 L575.1 179.5 L575.5 187.2 L575.2 194.8 L574.2 202.3 L572.5 209.8 L570.2 217.2 L567.1 224.4 L563.4 231.5 L559.1 238.5 L554.2 245.3 L548.6 251.9 L542.5 258.2 L535.9 264.4 L528.7 270.2 L521.1 275.8 L512.9 281.2 L504.4 286.2 L495.4 290.9 L486.1 295.3 L476.4 299.4 L466.4 303.1 L456.1 306.5 L445.6 309.6 L434.9 312.3 L424.0 314.6 L413.0 316.5 L401.8 318.1 L390.7 319.3 L379.4 320.2 L368.2 320.6 L357.0 320.7 L345.9 320.5 L334.9 319.9 L324.1 318.9 L313.4 317.6 L302.9 315.9 L292.6 313.9 L282.6 311.6 L272.9 309.0 L263.5 306.1 L254.5 302.9 L245.8 299.4 L237.5 295.6 L229.6 291.6 L222.1 287.4 L215.1 283.0 L208.5 278.3 L202.4 273.5 L196.9 268.5 L191.8 263.4 L187.2 258.1 L183.1 252.8 L179.6 247.3 L176.6 241.7 L174.1 236.1 L172.1 230.4 L170.7 224.8 L169.9 219.1 L169.5 213.4 L169.7 207.7 L170.4 202.1 L171.6 196.6 L173.2 191.1 L175.4 185.8 L178.1 180.5 L181.2 175.4 L184.7 170.4 L188.6 165.5 L193.0 160.9 L197.8 156.4 L202.9 152.1 L208.3 148.0 L214.1 144.1 L220.2 140.4 L226.6 137.0 L233.2 133.8 L240.0 130.8 L247.1 128.1 L254.3 125.7 L261.7 123.5 L269.2 121.6 L276.8 119.9 L284.5 118.5 L292.2 117.4 L300.0 116.5 L307.7 115.9 L315.5 115.6 L323.1 115.6 L330.8 115.8 L338.3 116.2 L345.7 116.9 L352.9 117.8 L360.0 119.0 L367.0 120.4 L373.7 122.1 L380.2 123.9" stroke="#e4c992" stroke-width="36"/>
+    <path d="M40.0 200.0 L41.6 190.5 L44.0 181.1 L47.3 171.8 L51.5 162.7 L56.5 153.8 L62.3 145.1 L68.9 136.5 L76.2 128.3 L84.3 120.3 L93.1 112.6 L102.5 105.3 L112.6 98.2 L123.3 91.6 L134.5 85.3 L146.3 79.4 L158.5 73.9 L171.2 68.8 L184.3 64.1 L197.7 59.9 L211.5 56.1 L225.5 52.8 L239.8 50.0 L254.3 47.6 L268.8 45.7 L283.5 44.3 L298.2 43.4 L313.0 42.9 L327.6 42.9 L342.2 43.4 L356.7 44.3 L371.0 45.7 L385.1 47.5 L398.9 49.8 L412.4 52.5 L425.6 55.7 L438.4 59.2 L450.9 63.1 L462.8 67.4 L474.3 72.1 L485.3 77.1 L495.8 82.4 L505.7 88.1 L515.0 94.0 L523.8 100.2 L531.9 106.6 L539.3 113.3 L546.1 120.1 L552.2 127.2 L557.6 134.4 L562.3 141.7 L566.3 149.1 L569.6 156.7 L572.1 164.3 L574.0 171.9 L575.1 179.5 L575.5 187.2 L575.2 194.8 L574.2 202.3 L572.5 209.8 L570.2 217.2 L567.1 224.4 L563.4 231.5 L559.1 238.5 L554.2 245.3 L548.6 251.9 L542.5 258.2 L535.9 264.4 L528.7 270.2 L521.1 275.8 L512.9 281.2 L504.4 286.2 L495.4 290.9 L486.1 295.3 L476.4 299.4 L466.4 303.1 L456.1 306.5 L445.6 309.6 L434.9 312.3 L424.0 314.6 L413.0 316.5 L401.8 318.1 L390.7 319.3 L379.4 320.2 L368.2 320.6 L357.0 320.7 L345.9 320.5 L334.9 319.9 L324.1 318.9 L313.4 317.6 L302.9 315.9 L292.6 313.9 L282.6 311.6 L272.9 309.0 L263.5 306.1 L254.5 302.9 L245.8 299.4 L237.5 295.6 L229.6 291.6 L222.1 287.4 L215.1 283.0 L208.5 278.3 L202.4 273.5 L196.9 268.5 L191.8 263.4 L187.2 258.1 L183.1 252.8 L179.6 247.3 L176.6 241.7 L174.1 236.1 L172.1 230.4 L170.7 224.8 L169.9 219.1 L169.5 213.4 L169.7 207.7 L170.4 202.1 L171.6 196.6 L173.2 191.1 L175.4 185.8 L178.1 180.5 L181.2 175.4 L184.7 170.4 L188.6 165.5 L193.0 160.9 L197.8 156.4 L202.9 152.1 L208.3 148.0 L214.1 144.1 L220.2 140.4 L226.6 137.0 L233.2 133.8 L240.0 130.8 L247.1 128.1 L254.3 125.7 L261.7 123.5 L269.2 121.6 L276.8 119.9 L284.5 118.5 L292.2 117.4 L300.0 116.5 L307.7 115.9 L315.5 115.6 L323.1 115.6 L330.8 115.8 L338.3 116.2 L345.7 116.9 L352.9 117.8 L360.0 119.0 L367.0 120.4 L373.7 122.1 L380.2 123.9" stroke="#4e361d" stroke-width="28"/>
+    <path d="M40.0 200.0 L41.6 190.5 L44.0 181.1 L47.3 171.8 L51.5 162.7 L56.5 153.8 L62.3 145.1 L68.9 136.5 L76.2 128.3 L84.3 120.3 L93.1 112.6 L102.5 105.3 L112.6 98.2 L123.3 91.6 L134.5 85.3 L146.3 79.4 L158.5 73.9 L171.2 68.8 L184.3 64.1 L197.7 59.9 L211.5 56.1 L225.5 52.8 L239.8 50.0 L254.3 47.6 L268.8 45.7 L283.5 44.3 L298.2 43.4 L313.0 42.9 L327.6 42.9 L342.2 43.4 L356.7 44.3 L371.0 45.7 L385.1 47.5 L398.9 49.8 L412.4 52.5 L425.6 55.7 L438.4 59.2 L450.9 63.1 L462.8 67.4 L474.3 72.1 L485.3 77.1 L495.8 82.4 L505.7 88.1 L515.0 94.0 L523.8 100.2 L531.9 106.6 L539.3 113.3 L546.1 120.1 L552.2 127.2 L557.6 134.4 L562.3 141.7 L566.3 149.1 L569.6 156.7 L572.1 164.3 L574.0 171.9 L575.1 179.5 L575.5 187.2 L575.2 194.8 L574.2 202.3 L572.5 209.8 L570.2 217.2 L567.1 224.4 L563.4 231.5 L559.1 238.5 L554.2 245.3 L548.6 251.9 L542.5 258.2 L535.9 264.4 L528.7 270.2 L521.1 275.8 L512.9 281.2 L504.4 286.2 L495.4 290.9 L486.1 295.3 L476.4 299.4 L466.4 303.1 L456.1 306.5 L445.6 309.6 L434.9 312.3 L424.0 314.6 L413.0 316.5 L401.8 318.1 L390.7 319.3 L379.4 320.2 L368.2 320.6 L357.0 320.7 L345.9 320.5 L334.9 319.9 L324.1 318.9 L313.4 317.6 L302.9 315.9 L292.6 313.9 L282.6 311.6 L272.9 309.0 L263.5 306.1 L254.5 302.9 L245.8 299.4 L237.5 295.6 L229.6 291.6 L222.1 287.4 L215.1 283.0 L208.5 278.3 L202.4 273.5 L196.9 268.5 L191.8 263.4 L187.2 258.1 L183.1 252.8 L179.6 247.3 L176.6 241.7 L174.1 236.1 L172.1 230.4 L170.7 224.8 L169.9 219.1 L169.5 213.4 L169.7 207.7 L170.4 202.1 L171.6 196.6 L173.2 191.1 L175.4 185.8 L178.1 180.5 L181.2 175.4 L184.7 170.4 L188.6 165.5 L193.0 160.9 L197.8 156.4 L202.9 152.1 L208.3 148.0 L214.1 144.1 L220.2 140.4 L226.6 137.0 L233.2 133.8 L240.0 130.8 L247.1 128.1 L254.3 125.7 L261.7 123.5 L269.2 121.6 L276.8 119.9 L284.5 118.5 L292.2 117.4 L300.0 116.5 L307.7 115.9 L315.5 115.6 L323.1 115.6 L330.8 115.8 L338.3 116.2 L345.7 116.9 L352.9 117.8 L360.0 119.0 L367.0 120.4 L373.7 122.1 L380.2 123.9" stroke="#654628" stroke-width="17"/>
+  </g>
+  <circle cx="380.2" cy="123.9" r="27" fill="#e4c992" stroke="#c9a24a" stroke-width="2"/>
+  <circle cx="380.2" cy="123.9" r="19" fill="url(#tpPit)"/>
+  <circle cx="340" cy="200" r="50" fill="#d3ab6f" stroke="#c9a24a" stroke-width="2.5"/>
+  <use href="#tpB4" x="76.2" y="128.3"/><use href="#tpB4" x="94.6" y="111.4"/><use href="#tpB0" x="114.3" y="97.1"/><use href="#tpB2" x="136.4" y="84.3"/><use href="#tpB2" x="158.5" y="73.9"/><use href="#tpB3" x="182.1" y="64.9"/><use href="#tpB3" x="206.9" y="57.3"/><use href="#tpB4" x="230.3" y="51.8"/><use href="#tpB4" x="254.3" y="47.6"/><use href="#tpB0" x="278.6" y="44.7"/><use href="#tpB3" x="305.6" y="43.1"/><use href="#tpB3" x="330.1" y="42.9"/><use href="#tpB2" x="354.3" y="44.1"/><use href="#tpB4" x="380.4" y="46.9"/><use href="#tpB4" x="403.4" y="50.7"/><use href="#tpB0" x="427.8" y="56.2"/><use href="#tpB3" x="452.9" y="63.8"/><use href="#tpB4" x="476.2" y="72.9"/><use href="#tpB1" x="497.5" y="83.4"/><use href="#tpB3" x="568.0" y="152.9"/><use href="#tpB3" x="574.6" y="175.7"/><use href="#tpB4" x="574.4" y="201.1"/><use href="#tpB2" x="567.1" y="224.4"/><use href="#tpB4" x="553.3" y="246.4"/><use href="#tpB4" x="535.9" y="264.4"/><use href="#tpB0" x="515.7" y="279.4"/><use href="#tpB2" x="493.9" y="291.7"/><use href="#tpB2" x="471.4" y="301.3"/><use href="#tpB3" x="447.4" y="309.1"/><use href="#tpB0" x="424.0" y="314.6"/><use href="#tpB0" x="398.1" y="318.6"/><use href="#tpB1" x="373.8" y="320.4"/><use href="#tpB4" x="347.8" y="320.5"/><use href="#tpB0" x="324.1" y="318.9"/><use href="#tpB0" x="299.5" y="315.3"/><use href="#tpB1" x="274.5" y="309.4"/><use href="#tpB1" x="251.5" y="301.7"/><use href="#tpB2" x="228.3" y="291.0"/><use href="#tpB2" x="207.5" y="277.6"/><use href="#tpB3" x="189.4" y="260.8"/><use href="#tpB3" x="175.7" y="239.9"/><use href="#tpB2" x="169.6" y="216.2"/><use href="#tpB3" x="173.2" y="191.1"/><use href="#tpB2" x="185.3" y="169.6"/>
+  <g transform="translate(340 200) rotate(-25) scale(1.25)">
+<ellipse cx="3" cy="8" rx="27" ry="31" fill="#000" fill-opacity=".35"/>
+<path d="M-9 26 L9 26 L0 39Z" fill="#6a6352"/>
+<ellipse cx="-20" cy="8" rx="9" ry="22" fill="#716a57" transform="rotate(-8 -20 8)"/><ellipse cx="20" cy="8" rx="9" ry="22" fill="#716a57" transform="rotate(8 20 8)"/>
+<ellipse cx="0" cy="6" rx="22" ry="26" fill="url(#tpStone)"/>
+<path d="M-14 6a3.4 3.4 0 0 0 7 0M-7 12a3.4 3.4 0 0 0 7 0M0 6a3.4 3.4 0 0 0 7 0M7 12a3.4 3.4 0 0 0 7 0M-14 18a3.4 3.4 0 0 0 7 0M0 18a3.4 3.4 0 0 0 7 0M-7 24a3.4 3.4 0 0 0 7 0" fill="none" stroke="#000" stroke-opacity=".22"/>
+<path d="M-13 -1 A16 16 0 0 0 13 -1" fill="none" stroke="#d9a940" stroke-width="2"/>
+<path d="M-15 -19 L-6 -26 L-18 -35Z M15 -19 L6 -26 L18 -35Z" fill="#7a7360"/>
+<circle cx="0" cy="-14" r="16" fill="url(#tpStone)"/>
+<circle cx="-7" cy="-17" r="6" fill="#d9a940"/><circle cx="7" cy="-17" r="6" fill="#d9a940"/>
+<circle cx="-7" cy="-17" r="4.8" fill="url(#tpEye)"/><circle cx="7" cy="-17" r="4.8" fill="url(#tpEye)"/>
+<circle cx="-7" cy="-17.5" r="2.3" fill="#1a0e05"/><circle cx="7" cy="-17.5" r="2.3" fill="#1a0e05"/>
+<circle cx="-7" cy="-17" r="9" fill="#ffc850" fill-opacity=".25"/><circle cx="7" cy="-17" r="9" fill="#ffc850" fill-opacity=".25"/>
+<path d="M-3.2 -23 L3.2 -23 L0 -32Z" fill="#e2b24a" stroke="#6a4508" stroke-width=".8"/>
+<use href="#tpB1" x="0" y="-44" transform="scale(.9)"/>
+</g>
+  <rect width="680" height="383" fill="url(#tpVig)"/>
+</svg>`,
   pinball: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d0a63"/><stop offset=".6" stop-color="#170a45"/><stop offset="1" stop-color="#0b0d33"/></linearGradient>
@@ -13933,6 +15781,11 @@ const GAMES = [
     formatBest: (n) => t('pinball.best', { n: nf(n) }),
     create: (host, ctx) => new PinballGame(host, ctx),
   },
+  {
+    id: 'temple',
+    formatBest: (n) => t('temple.stars', { n, m: TEMPLE_LEVELS.length * 3 }),
+    create: (host, ctx) => new TempleGame(host, ctx),
+  },
 ];
 
 function formatBest(game, n) {
@@ -14132,7 +15985,7 @@ class MiniGamesPlugin extends Plugin {
 
 module.exports = MiniGamesPlugin;
 module.exports.MiniGamesView = MiniGamesView;
-module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName, mgMusic, MUSIC_TRACKS, musicRender };
+module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName, mgMusic, MUSIC_TRACKS, musicRender, TempleGame, TEMPLE_LEVELS, tpSample, tpGap };
 
 /* ---------- flag data ---------- */
 
