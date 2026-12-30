@@ -749,12 +749,12 @@ function roundRect(g, x, y, w, h, r) {
  */
 
 const MUSIC_I18N = {
-  en: { 'music.title': 'Music', 'music.on': 'On', 'music.off': 'Off' },
-  ru: { 'music.title': 'Музыка', 'music.on': 'Вкл', 'music.off': 'Выкл' },
-  uk: { 'music.title': 'Музика', 'music.on': 'Увімк', 'music.off': 'Вимк' },
-  de: { 'music.title': 'Musik', 'music.on': 'An', 'music.off': 'Aus' },
-  fr: { 'music.title': 'Musique', 'music.on': 'Oui', 'music.off': 'Non' },
-  es: { 'music.title': 'Música', 'music.on': 'Sí', 'music.off': 'No' },
+  en: { 'music.title': 'Music', 'music.sound': 'Sound', 'music.on': 'On', 'music.off': 'Off' },
+  ru: { 'music.title': 'Музыка', 'music.sound': 'Звук', 'music.on': 'Вкл', 'music.off': 'Выкл' },
+  uk: { 'music.title': 'Музика', 'music.sound': 'Звук', 'music.on': 'Увімк', 'music.off': 'Вимк' },
+  de: { 'music.title': 'Musik', 'music.sound': 'Ton', 'music.on': 'An', 'music.off': 'Aus' },
+  fr: { 'music.title': 'Musique', 'music.sound': 'Son', 'music.on': 'Oui', 'music.off': 'Non' },
+  es: { 'music.title': 'Música', 'music.sound': 'Sonido', 'music.on': 'Sí', 'music.off': 'No' },
 };
 for (const l in MUSIC_I18N) Object.assign(I18N[l], MUSIC_I18N[l]);
 
@@ -950,23 +950,6 @@ const MU_DRUMS = {
  * Arp chars: chord tone index 0-7 (wraps upward). Chord chars: x strikes the chord.
  */
 const MUSIC_TRACKS = {
-  // Птичка: pixel chiptune
-  plane: {
-    bpm: 132,
-    ch: ['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm', 'G'],
-    parts: [
-      { k: 'drum', i: 'chipkick', p: 'x.....x...x.....' },
-      { k: 'drum', i: 'chipsnare', p: ['....x.......x...', '....x.......x.x.'] },
-      { k: 'drum', i: 'hat', p: 'x.o.x.o.x.o.x.o.', v: 0.7 },
-      { k: 'bass', i: 'tri', o: 2, p: 'R.O.R.O.R.O.R.OF' },
-      { k: 'arp', i: 'blip', o: 4, p: '0.1.2.1.0.1.2.1.', v: 0.7, m: '00001111' },
-      {
-        k: 'mel', i: 'chip', g: 2, v: 0.9, dl: 0.18, m: '1111111100000000',
-        n: ['E5 G5 C6 - B5 G5 E5 -', 'C5 E5 A5 - G5 E5 C5 -', 'A4 C5 F5 - E5 C5 A4 C5', 'D5 - B4 - G4 - . .',
-          'E5 G5 C6 - D6 C6 B5 G5', 'A5 - G5 E5 C5 - E5 -', 'F5 E5 D5 - A4 D5 F5 -', 'G5 - F5 D5 B4 - . .'],
-      },
-    ],
-  },
   // Удвоение: calm puzzle
   merge: {
     bpm: 84,
@@ -1209,6 +1192,56 @@ function muStep(c, s, pos, t) {
   });
 }
 
+/** A soft wooden bar: a round tone with a quick bright knock on top. */
+function muBar(c, out, t, midi, v, decay) {
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  for (const [k, lv, d] of [[1, 1, decay], [3.93, 0.16, decay * 0.22]]) {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v * lv, t + 0.004);
+    g.gain.setTargetAtTime(0, t + 0.004, d);
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + d * 8 + 0.05);
+  }
+}
+
+/** Air pushed by a wing: noise through a band that slides from f0 to f1. */
+function muAir(c, out, t, f0, f1, v, len) {
+  const s = muNoise(c);
+  const f = c.createBiquadFilter();
+  const g = c.createGain();
+  f.type = 'bandpass';
+  f.Q.value = 0.9;
+  f.frequency.setValueAtTime(f0, t);
+  f.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + len * 0.3);
+  g.gain.linearRampToValueAtTime(0, t + len);
+  s.connect(f);
+  f.connect(g);
+  g.connect(out);
+  s.start(t, Math.random() * 0.7);
+  s.stop(t + len + 0.02);
+}
+
+/** Short one-off sounds for games that have no music: (context, output, time). */
+const MUSIC_SOUNDS = {
+  birdStart: (c, o, t) => [67, 72, 76].forEach((n, i) => muBar(c, o, t + i * 0.1, n, 0.8, 0.16)),
+  birdFlap: (c, o, t) => {
+    const k = 0.92 + Math.random() * 0.16; // no two flaps sound quite the same
+    muAir(c, o, t, 1100 * k, 380 * k, 2.6, 0.13);
+  },
+  birdEnd: (c, o, t) => {
+    muAir(c, o, t, 420, 110, 2.2, 0.16);
+    muBar(c, o, t, 43, 1.1, 0.07);
+    [67, 64, 60].forEach((n, i) => muBar(c, o, t + 0.28 + i * 0.17, n, 0.7, 0.2 + i * 0.06));
+  },
+};
+
 /** One playing track: its own part buses and fade gains, routed into the shared mix. */
 function muSession(c, mix, id) {
   const track = MUSIC_TRACKS[id];
@@ -1365,6 +1398,20 @@ const mgMusic = {
       f.gain.setTargetAtTime(0, now, tc);
     }
     setTimeout(() => s.fades.forEach((f) => f.disconnect()), tc * 8000 + 400);
+    this.idleSoon();
+  },
+
+  /** Plays one short sound; the same switch as the music turns it off. */
+  sound(name) {
+    if (!MUSIC_SOUNDS[name] || !this.isEnabled() || document.hidden || !this.ensure()) return;
+    const c = this.ctx;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    MUSIC_SOUNDS[name](c, this.mix.master, c.currentTime + 0.005);
+    this.idleSoon();
+  },
+
+  /** Stops the audio clock after a few quiet seconds. */
+  idleSoon() {
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
       if (!this.cur && this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
@@ -1423,8 +1470,9 @@ const mgMusic = {
   },
 
   /** A small ♪ on/off switch; it takes its colour from the menu it sits in. */
-  toggleButton(parent) {
+  toggleButton(parent, title = 'music.title') {
     const b = el('button', 'mg-music', parent);
+    b.dataset.title = title;
     b.type = 'button';
     el('span', 'mg-music-icon', b, '♪');
     el('span', 'mg-music-state', b);
@@ -1447,11 +1495,18 @@ const mgMusic = {
     const on = this.isEnabled();
     b.classList.toggle('is-off', !on);
     b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-label', t('music.title'));
-    b.title = t('music.title') + ': ' + t(on ? 'music.on' : 'music.off');
+    b.setAttribute('aria-label', t(b.dataset.title));
+    b.title = t(b.dataset.title) + ': ' + t(on ? 'music.on' : 'music.off');
     b.lastChild.textContent = t(on ? 'music.on' : 'music.off');
   },
 };
+
+/** Renders a short sound offline (for tests). */
+function soundRender(name, seconds) {
+  const c = new OfflineAudioContext(2, Math.ceil(44100 * seconds), 44100);
+  MUSIC_SOUNDS[name](c, muMix(c, MU_LEVEL).master, 0.01);
+  return c.startRendering();
+}
 
 /** Renders a track offline (for tests and level checks); resolves to an AudioBuffer. */
 function musicRender(id, seconds) {
@@ -1653,8 +1708,7 @@ class BirdGame {
       this.raf = requestAnimationFrame(this.loop);
     };
     this.raf = requestAnimationFrame(this.loop);
-    mgMusic.toggleButton(this.wrap).classList.add('mg-music-corner');
-    mgMusic.play('plane');
+    mgMusic.toggleButton(this.wrap, 'music.sound').classList.add('mg-music-corner');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
@@ -1871,8 +1925,10 @@ class BirdGame {
   /* ----- play ----- */
 
   press() {
+    if (this.state === 'ready') mgMusic.sound('birdStart');
     if (this.state === 'ready' || this.state === 'paused') this.state = 'playing';
     if (this.state === 'playing') {
+      mgMusic.sound('birdFlap');
       this.vy = B_FLAP;
       this.flapT = 0;
       this.rot = -0.42;
@@ -1891,6 +1947,7 @@ class BirdGame {
   hit() {
     if (this.state !== 'playing') return;
     this.state = 'dying';
+    mgMusic.sound('birdEnd');
     this.flash = 1;
     this.shake = 0.3;
     for (let i = 0; i < 12; i++) {
@@ -17132,7 +17189,7 @@ class MiniGamesPlugin extends Plugin {
 
 module.exports = MiniGamesPlugin;
 module.exports.MiniGamesView = MiniGamesView;
-module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName, mgMusic, MUSIC_TRACKS, musicRender, TempleGame, TEMPLE_LEVELS, tpSample, tpGap };
+module.exports._test = { Bike, buildTrack, groundAt, bikeLost, MOTO_LEVELS, M, Match3, SWEET_LEVELS, loadQuiz, I18N, flagData, flagQuestion, loadFlags, countryName, mgMusic, MUSIC_TRACKS, musicRender, MUSIC_SOUNDS, soundRender, TempleGame, TEMPLE_LEVELS, tpSample, tpGap };
 
 /* ---------- flag data ---------- */
 
