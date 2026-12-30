@@ -2708,6 +2708,30 @@
   font-weight: 800;
   white-space: nowrap;
 }
+.mg7-mission-prize {
+  color: #ffd65a;
+  font-weight: 800;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.mg7-mission .mg7-swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  color: #e9e6cf;
+  cursor: pointer;
+}
+.mg7-mission .mg7-swap:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
+.mg7-mission .mg7-swap:disabled { opacity: 0.35; cursor: default; }
+.mg7-swap svg { width: 15px; height: 15px; }
 .mg7-mission-num {
   color: #b9b8a0;
   font-size: 0.85em;

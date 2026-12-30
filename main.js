@@ -6576,22 +6576,24 @@ const JET_LUCK = [1, 0.82, 0.68, 0.56];
 const JET_RIDE = [15, 20, 26, 34];
 const JET_RIDE_HP = { jeep: 5, heli: 3 };
 const JET_START = [0, 250, 500, 1000];
+// Three missions at a time: one for a single run and two that add up over all runs,
+// so no attempt is wasted. veh: needs a vehicle, and crates then bring it more often.
 const JET_MISSIONS = [
-  { k: 'dist', run: true, n: [500, 1000, 1500, 2500, 4000] },
-  { k: 'stars', run: true, n: [50, 100, 200, 350, 500] },
-  { k: 'starsTotal', run: false, n: [300, 800, 2000, 4000] },
-  { k: 'dodge', run: true, n: [3, 6, 10, 15] },
-  { k: 'low', run: true, n: [150, 300, 600, 900] },
-  { k: 'high', run: true, n: [150, 300, 600, 900] },
-  { k: 'walk', run: true, n: [60, 120, 200] },
-  { k: 'rides', run: false, n: [1, 3, 6, 10] },
-  { k: 'lasers', run: true, n: [10, 25, 50, 80] },
-  { k: 'noStars', run: true, n: [300, 600, 1000] },
-  { k: 'shields', run: false, n: [2, 5, 10] },
-  { k: 'smash', run: false, n: [5, 15, 40] },
+  { k: 'dist', run: true, n: [400, 700, 1000, 1400, 1900, 2500] },
+  { k: 'stars', run: true, n: [80, 150, 250, 350, 500, 700] },
+  { k: 'dodge', run: true, n: [3, 6, 10, 15, 20, 26] },
+  { k: 'starsTotal', n: [300, 700, 1200, 2000, 3000] },
+  { k: 'crates', n: [5, 8, 12, 20] },
+  { k: 'trail', n: [5, 10, 20, 30] },
+  { k: 'near', n: [5, 10, 15, 25] },
+  { k: 'ram', veh: ['jeep'], n: [5, 10, 20, 35] },
+  { k: 'gun', veh: ['heli'], n: [5, 12, 25, 40] },
+  { k: 'keep', veh: ['jeep', 'heli'], n: [1, 2, 4, 6] },
 ];
+const JET_REWARDS = [60, 90, 130, 180, 240, 320];
+const JET_SWAP = 20;
+const JET_NEAR = 13; // px between the hero and the danger that still count as a close shave
 const JET_RANKS = 10;
-const JET_REWARD = 50;
 
 const JET_THEMES = {
   jungle: { sky: ['#ff9f5a', '#ffe2a8'], sun: '#fff0c2', far: '#d8b27c', far2: '#a49a5c', back: '#5f7a42', cloud: 'rgba(255,236,206,0.6)', mid: '#2f5a28', ground: '#8a7350', top: '#5f8f4a', mark: '#6b5636' },
@@ -6640,6 +6642,7 @@ class JetGame {
     this.ctx = ctx;
     this.best = ctx.best || 0;
     this.save = this.loadSave();
+    this.persist(); // new missions stay the same until they are done
     this.wrap = el('div', 'mg-stage mg7-stage', host);
     this.wrap.tabIndex = 0;
     this.box = el('div', 'mg7-box', this.wrap);
@@ -6750,7 +6753,7 @@ class JetGame {
       stars: s.stars || 0,
       done: s.done || 0,
       upg: Object.assign({ magnet: 0, luck: 0, ride: 0, start: 0, armor: 0 }, s.upg),
-      missions: Array.isArray(s.missions) ? s.missions.filter((m) => JET_MISSIONS.some((x) => x.k === m.k)).map((m) => ({ k: m.k, n: m.n, p: m.p || 0 })) : [],
+      missions: Array.isArray(s.missions) ? s.missions.filter((m) => JET_MISSIONS.some((x) => x.k === m.k)).map((m) => ({ k: m.k, n: m.n, p: m.p || 0, r: m.r || JET_REWARDS[0] })) : [],
     };
     while (save.missions.length < 3) save.missions.push(this.newMission(save));
     return save;
@@ -6761,16 +6764,21 @@ class JetGame {
       stars: this.save.stars,
       done: this.save.done,
       upg: this.save.upg,
-      missions: this.save.missions.map((m) => ({ k: m.k, n: m.n, p: m.p })),
+      missions: this.save.missions.map((m) => ({ k: m.k, n: m.n, p: m.p, r: m.r })),
     });
   }
 
-  newMission(save) {
-    const used = new Set(save.missions.filter(Boolean).map((m) => m.k));
-    const pool = JET_MISSIONS.filter((m) => !used.has(m.k));
+  /** `skip`: the kind that has just been done or swapped, so that it does not come straight back. */
+  newMission(save, skip) {
+    const now = save.missions.filter(Boolean).map((m) => JET_MISSIONS.find((x) => x.k === m.k));
+    const needRun = !now.some((m) => m.run);
+    const hasVeh = now.some((m) => m.veh);
+    const pool = JET_MISSIONS.filter((m) => !!m.run === needRun && !now.includes(m) && m.k !== skip && !(hasVeh && m.veh));
     const tpl = pool[Math.floor(Math.random() * pool.length)];
-    const lvl = clamp(Math.floor(save.done / 3) - (Math.random() < 0.4 ? 1 : 0), 0, tpl.n.length - 1);
-    return { k: tpl.k, n: tpl.n[lvl], p: 0 };
+    let lvl = clamp(Math.floor(save.done / 4) - (Math.random() < 0.35 ? 1 : 0), 0, tpl.n.length - 1);
+    // a distance is never far beyond the player's own record
+    if (tpl.k === 'dist') while (lvl > 0 && tpl.n[lvl] > this.best * 1.2) lvl--;
+    return { k: tpl.k, n: tpl.n[lvl], p: 0, r: JET_REWARDS[lvl] };
   }
 
   rank(done) {
@@ -6779,21 +6787,9 @@ class JetGame {
 
   missionValue(ms) {
     const r = this.run;
-    switch (ms.k) {
-      case 'dist': return Math.floor(this.cam / J_PX_M);
-      case 'stars': return r.stars;
-      case 'starsTotal': return ms.p + r.stars;
-      case 'dodge': return r.dodge;
-      case 'low': return Math.floor(r.low);
-      case 'high': return Math.floor(r.high);
-      case 'walk': return Math.floor(r.walk);
-      case 'rides': return ms.p + r.rides;
-      case 'lasers': return r.lasers;
-      case 'noStars': return Math.floor(r.noStars);
-      case 'shields': return ms.p + r.shields;
-      case 'smash': return ms.p + r.smash;
-      default: return 0;
-    }
+    if (ms.k === 'dist') return Math.floor(this.cam / J_PX_M);
+    if (ms.k === 'starsTotal') return ms.p + r.stars;
+    return ms.p + r[ms.k];
   }
 
   missionText(ms) {
@@ -6837,7 +6833,7 @@ class JetGame {
     this.newBest = false;
     this.flameT = 0;
     this.tracerT = 0;
-    this.run = { stars: 0, dodge: 0, low: 0, high: 0, walk: 0, walking: true, lasers: 0, noStars: 0, rides: 0, shields: 0, smash: 0 };
+    this.run = { stars: 0, dodge: 0, crates: 0, trail: 0, near: 0, ram: 0, gun: 0, keep: 0 };
     this.bullets = [];
     this.gunT = 0;
     this.fuel = 1;
@@ -6944,12 +6940,15 @@ class JetGame {
   chunkMines(x) {
     const n = 2 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) this.obs.push({ type: 'mine', x: x + i * 80, y: J_FLOOR - 6 });
-    for (let i = 0; i < n * 3; i++) this.stars.push({ x: x - 20 + i * 26, y: J_FLOOR - 70 - Math.sin((i / (n * 3 - 1)) * Math.PI) * 50, ph: i });
+    const row = { n: n * 3, got: 0 };
+    for (let i = 0; i < n * 3; i++) this.stars.push({ row, x: x - 20 + i * 26, y: J_FLOOR - 70 - Math.sin((i / (n * 3 - 1)) * Math.PI) * 50, ph: i });
     return n * 80;
   }
 
   chunkStarsLine(x, y, n) {
-    for (let i = 0; i < n; i++) this.stars.push({ x: x + i * 24, y, ph: i * 0.6 });
+    // whole rows and waves pay a bonus
+    const row = { n, got: 0 };
+    for (let i = 0; i < n; i++) this.stars.push({ row, x: x + i * 24, y, ph: i * 0.6 });
   }
 
   chunkStars(x) {
@@ -6963,7 +6962,8 @@ class JetGame {
     if (kind === 1) {
       const n = 18;
       const mid = 90 + Math.random() * 140;
-      for (let i = 0; i < n; i++) this.stars.push({ x: x + i * 24, y: mid + Math.sin(i * 0.5) * 50, ph: i * 0.6 });
+      const row = { n, got: 0 };
+      for (let i = 0; i < n; i++) this.stars.push({ row, x: x + i * 24, y: mid + Math.sin(i * 0.5) * 50, ph: i * 0.6 });
       return n * 24;
     }
     if (kind === 2) {
@@ -7078,7 +7078,6 @@ class JetGame {
     this.speed = boosting ? 1300 : 240 + Math.min(240, m * 0.06);
     const dx = this.speed * dt;
     this.cam += dx;
-    const dm = dx / J_PX_M;
     const z = Math.floor(this.meters() / J_ZONE);
     if (z !== this.zone) {
       this.prevZone = this.zone;
@@ -7091,7 +7090,6 @@ class JetGame {
       this.y += (JH * 0.45 - this.y) * Math.min(1, dt * 4);
       this.vy = 0;
       this.grounded = false;
-      this.run.walking = false;
       this.emitFlame(dt, true);
       if (this.cam >= this.boostEnd) {
         this.boostEnd = 0;
@@ -7110,16 +7108,10 @@ class JetGame {
         this.part({ kind: 'boom', x: this.cam + J_HX, y: this.y, life: 0.35, size: 30 });
         this.ride = null;
         this.invT = 1;
+        this.run.keep++;
       }
     }
     this.moveHero(dt);
-
-    const r = this.run;
-    if (!this.grounded) r.walking = false;
-    if (this.grounded && r.walking && !this.ride) r.walk += dm;
-    if (!this.grounded && this.y > J_FLOOR - J_HALF - 50) r.low += dm;
-    if (this.y < J_TOP + J_HALF + 40) r.high += dm;
-    if (r.stars === 0) r.noStars = this.meters();
 
     this.crateT -= dt;
     if (this.crateT <= 0) {
@@ -7138,7 +7130,7 @@ class JetGame {
     for (const ms of this.save.missions) {
       if (!ms.ok && this.missionValue(ms) >= ms.n) {
         ms.ok = true;
-        this.toast(t('jetpack.missionDone'));
+        this.toast('✓ ' + this.missionText(ms));
       }
     }
   }
@@ -7203,9 +7195,9 @@ class JetGame {
   updateObstacles() {
     const heroX = this.cam + J_HX;
     for (const o of this.obs) {
-      if (o.type === 'laser' && !o.passed && o.x + o.len / 2 < heroX - 20) {
+      if (o.type !== 'crate' && !o.passed && o.x + (o.len || 40) / 2 < heroX - 20) {
         o.passed = true;
-        if (this.state === 'play') this.run.lasers++;
+        this.closeShave(o);
       }
     }
     this.obs = this.obs.filter((o) => !o.gone && o.x + (o.len || 40) > this.cam - 80);
@@ -7225,10 +7217,19 @@ class JetGame {
         if (!ms.passed && ms.x < J_HX - 40) {
           ms.passed = true;
           if (this.state === 'play') this.run.dodge++;
+          this.closeShave(ms);
         }
       }
     }
     this.missiles = this.missiles.filter((ms) => !ms.gone && ms.x > -90);
+  }
+
+  /** Passed a danger within a hair's breadth: a few stars for the nerve. */
+  closeShave(o) {
+    if (this.state !== 'play' || this.ride || o.near == null || o.near > JET_NEAR) return;
+    this.run.near++;
+    this.run.stars += 3;
+    this.part({ kind: 'pay', x: this.cam + J_HX + 10, y: clamp(this.y - 44, 40, J_FLOOR), vy: -40, vx: this.speed, life: 1, text: t('jetpack.near') + ' +3' });
   }
 
   /** The copter's gun: shoots down lasers, mines and missiles ahead. */
@@ -7247,13 +7248,17 @@ class JetGame {
         b.gone = true;
         o.dmg = (o.dmg || 0) + 1;
         this.burst(wx, b.y, 2, 'spark', '#ffe08a');
-        if (o.dmg >= (o.type === 'laser' ? 4 : 2)) this.smash(o, 5);
+        if (o.dmg >= (o.type === 'laser' ? 4 : 2)) {
+          this.run.gun++;
+          this.smash(o, 5);
+        }
         break;
       }
       for (const ms of this.missiles) {
         if (b.gone || ms.gone || ms.phase !== 'fly') continue;
         if (Math.abs(b.x - ms.x - 14) < 30 && Math.abs(b.y - ms.y) < 16) {
           b.gone = true;
+          this.run.gun++;
           this.smash(ms, 5);
         }
       }
@@ -7273,7 +7278,6 @@ class JetGame {
       this.shake = Math.max(this.shake, 0.2);
     } else this.explode(wx, o.y);
     o.gone = true;
-    this.run.smash++;
     this.run.stars += pay;
     if (pay) this.part({ kind: 'pay', x: wx, y: clamp(o.y - 14, 50, J_FLOOR - 30), vy: -40, vx: this.speed * 0.7, life: 0.9, text: '+' + pay });
   }
@@ -7299,6 +7303,11 @@ class JetGame {
       if (Math.hypot(s.x - hx, s.y - this.y) < reach) {
         s.got = true;
         this.run.stars++;
+        if (s.row && ++s.row.got === s.row.n) {
+          this.run.trail++;
+          this.run.stars += 5;
+          this.part({ kind: 'pay', x: s.x, y: clamp(s.y - 24, 40, J_FLOOR), vy: -40, vx: this.speed * 0.8, life: 1, text: t('jetpack.trail') + ' +5' });
+        }
         this.part({ kind: 'twinkle', x: s.x, y: s.y, life: 0.35, size: 12 });
       }
     }
@@ -7313,13 +7322,20 @@ class JetGame {
   }
 
   pickCrate(wx, y) {
-    const list = this.ride ? ['shield', 'magnet'] : ['shield', 'magnet', 'jeep', 'heli'];
+    this.run.crates++;
+    const list = this.ride ? ['magnet'] : ['magnet', 'jeep', 'heli'];
+    if (!this.shield || this.ride) list.push('shield');
+    if (!this.ride) {
+      for (const ms of this.save.missions) {
+        const veh = !ms.ok && JET_MISSIONS.find((x) => x.k === ms.k).veh;
+        if (veh) list.push(...veh, ...veh);
+      }
+    }
     const kind = list[Math.floor(Math.random() * list.length)];
     this.burst(wx, y, 12, 'spark', '#fff3a0');
     this.toast(t('jetpack.pick.' + kind));
     if (kind === 'shield') {
       this.shield = true;
-      this.run.shields++;
     } else if (kind === 'magnet') {
       this.magnetT = JET_MAGNET[this.save.upg.magnet];
     } else {
@@ -7327,7 +7343,6 @@ class JetGame {
       this.fuel = 1;
       this.bullets = [];
       this.rideT = JET_RIDE[this.save.upg.ride];
-      this.run.rides++;
       this.vy = 0;
       this.invT = 0.6;
       this.part({ kind: 'boom', x: this.cam + J_HX, y: this.y, life: 0.3, size: 30 });
@@ -7343,18 +7358,24 @@ class JetGame {
       if (o.type === 'laser') {
         const [ax, ay, bx, by] = this.laserEnds(o);
         for (const [cx, cy, r] of circles) {
-          if (segDist(cx, cy, ax - this.cam, ay, bx - this.cam, by) < r + 2) return this.hit(o);
+          const d = segDist(cx, cy, ax - this.cam, ay, bx - this.cam, by) - r - 2;
+          if (d < 0) return this.hit(o);
+          o.near = Math.min(d, o.near == null ? d : o.near);
         }
       } else if (o.type === 'mine') {
         for (const [cx, cy, r] of circles) {
-          if (Math.hypot(cx - sx, cy - o.y) < r + 11) return this.hit(o);
+          const d = Math.hypot(cx - sx, cy - o.y) - r - 11;
+          if (d < 0) return this.hit(o);
+          o.near = Math.min(d, o.near == null ? d : o.near);
         }
       }
     }
     for (const ms of this.missiles) {
       if (ms.phase !== 'fly') continue;
       for (const [cx, cy, r] of circles) {
-        if (segDist(cx, cy, ms.x - 8, ms.y, ms.x + 36, ms.y) < r + 6) return this.hit(ms);
+        const d = segDist(cx, cy, ms.x - 8, ms.y, ms.x + 36, ms.y) - r - 6;
+        if (d < 0) return this.hit(ms);
+        ms.near = Math.min(d, ms.near == null ? d : ms.near);
       }
     }
   }
@@ -7363,6 +7384,7 @@ class JetGame {
     if (this.ride) {
       // the jeep rams things for stars, the copter just takes the knock
       const jeep = this.ride.kind === 'jeep';
+      if (jeep) this.run.ram++;
       if (!(jeep && src.type === 'mine')) this.ride.hp--;
       this.smash(src, jeep ? 10 : 0);
       if (this.ride.hp > 0) {
@@ -7433,13 +7455,14 @@ class JetGame {
     const rankBefore = this.rank(this.save.done);
     const results = [];
     let bonus = 0;
+    const past = this.save.missions.map((ms) => ms.k);
     const kept = this.save.missions.map((ms) => {
       const tpl = JET_MISSIONS.find((x) => x.k === ms.k);
       const val = this.missionValue(ms);
       const ok = ms.ok || val >= ms.n;
-      results.push({ text: this.missionText(ms), ok, val: Math.min(val, ms.n), n: ms.n });
+      results.push({ text: this.missionText(ms), ok, val: Math.min(val, ms.n), n: ms.n, r: ms.r });
       if (ok) {
-        bonus += JET_REWARD;
+        bonus += ms.r;
         this.save.done++;
         return null;
       }
@@ -7447,7 +7470,7 @@ class JetGame {
       return ms;
     });
     for (let i = 0; i < kept.length; i++) {
-      if (!kept[i]) kept[i] = this.newMission({ done: this.save.done, missions: kept });
+      if (!kept[i]) kept[i] = this.newMission({ done: this.save.done, missions: kept }, past[i]);
     }
     this.save.missions = kept;
     this.save.stars += this.run.stars + bonus;
@@ -7477,11 +7500,25 @@ class JetGame {
       const body = el('div', 'mg7-mission-body', row);
       el('div', 'mg7-mission-text', body, r.text);
       if (r.ok) {
-        el('span', 'mg7-mission-reward', row, '+' + JET_REWARD + ' ★');
-      } else if (r.n && r.val) {
-        const bar = el('div', 'mg7-bar', body);
-        el('div', 'mg7-bar-fill', bar).style.width = Math.min(100, (r.val / r.n) * 100) + '%';
-        el('span', 'mg7-mission-num', row, nf(r.val) + ' / ' + nf(r.n));
+        el('span', 'mg7-mission-reward', row, '+' + r.r + ' ★');
+      } else {
+        if (r.val) {
+          const bar = el('div', 'mg7-bar', body);
+          el('div', 'mg7-bar-fill', bar).style.width = Math.min(100, (r.val / r.n) * 100) + '%';
+          el('span', 'mg7-mission-num', row, nf(r.val) + ' / ' + nf(r.n));
+        }
+        el('span', 'mg7-mission-prize', row, '+' + r.r + ' ★');
+      }
+      if (r.swap) {
+        const b = el('button', 'mg7-swap', row);
+        setIcon(b, 'refresh-cw');
+        b.title = t('jetpack.swap', { n: JET_SWAP });
+        b.setAttribute('aria-label', b.title);
+        b.disabled = this.save.stars < JET_SWAP;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          r.swap();
+        });
       }
     }
   }
@@ -7514,15 +7551,26 @@ class JetGame {
     el('span', null, stats, t('jetpack.best', { n: nf(this.best) }));
     el('span', 'mg7-gold', stats, t('jetpack.balance', { n: nf(this.save.stars) }));
     el('div', 'mg7-sub', p, t('jetpack.missions'));
-    this.missionRows(p, this.save.missions.map((ms) => {
+    this.missionRows(p, this.save.missions.map((ms, i) => {
       const tpl = JET_MISSIONS.find((x) => x.k === ms.k);
-      return { text: this.missionText(ms), ok: false, val: tpl.run ? 0 : ms.p, n: ms.n };
+      return { text: this.missionText(ms), ok: false, val: tpl.run ? 0 : ms.p, n: ms.n, r: ms.r, swap: () => this.swapMission(i) };
     }));
     const row = el('div', 'mg7-buttons', p);
     this.button(row, t('jetpack.play'), () => this.startRun(), true);
     this.button(row, t('jetpack.shop'), () => this.showShop());
     mgMusic.toggleButton(row);
     el('div', 'mg7-muted mg7-center', p, t('jetpack.controls'));
+  }
+
+  swapMission(i) {
+    if (this.save.stars < JET_SWAP) return;
+    this.save.stars -= JET_SWAP;
+    const M = this.save.missions;
+    const old = M[i].k;
+    M[i] = null;
+    M[i] = this.newMission(this.save, old);
+    this.persist();
+    this.showMenu();
   }
 
   upgradeValue(id, lvl) {
@@ -8964,8 +9012,13 @@ class JetGame {
     if (this.state === 'paused') {
       g.fillStyle = 'rgba(0,0,0,0.45)';
       g.fillRect(0, 0, JW, JH);
-      this.label(g, t('jetpack.pause'), JW / 2, JH / 2 - 16, 34, '#ffd65a', '#2a1d00');
-      this.label(g, t('jetpack.resume'), JW / 2, JH / 2 + 22, 16, '#ffffff', '#111');
+      this.label(g, t('jetpack.pause'), JW / 2, 104, 34, '#ffd65a', '#2a1d00');
+      this.label(g, t('jetpack.resume'), JW / 2, 138, 16, '#ffffff', '#111');
+      this.save.missions.forEach((ms, i) => {
+        const v = Math.min(ms.n, this.missionValue(ms));
+        const text = (ms.ok ? '✓ ' : '') + this.missionText(ms) + (ms.ok ? '' : '  ' + nf(v) + ' / ' + nf(ms.n));
+        this.label(g, text, JW / 2, 186 + i * 26, 15, ms.ok ? '#9dfa6e' : '#ffe9a8', '#111');
+      });
     } else if (this.state === 'play' && m < 4 && !this.boostEnd) {
       this.label(g, t('jetpack.controls'), JW / 2, 150, 16, '#ffffff', '#1d2410');
     }
@@ -8982,21 +9035,22 @@ const JET_I18N = {
     'jetpack.m': 'm', 'jetpack.sec': 's', 'jetpack.yes': 'yes', 'jetpack.no': 'no',
     'jetpack.best': 'Best: {n} m', 'jetpack.balance': 'Stars: {n}', 'jetpack.got': 'Stars this run: {n}', 'jetpack.reward': 'Missions: +{n}',
     'jetpack.rank': 'Rank: {r}', 'jetpack.rankNext': 'next rank in {n} missions', 'jetpack.rankUp': 'New rank: {r}!',
-    'jetpack.missions': 'Missions', 'jetpack.missionDone': 'Mission complete!',
+    'jetpack.missions': 'Missions',
     'jetpack.over': 'Run over', 'jetpack.newBest': 'New best!', 'jetpack.record': 'Best',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Jungle', 'jetpack.z.camp': 'Camp', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Night base',
     'jetpack.pause': 'Paused', 'jetpack.resume': 'Tap to continue',
     'jetpack.pick.shield': 'Shield!', 'jetpack.pick.magnet': 'Star magnet!', 'jetpack.pick.jeep': 'Battle jeep! Ram everything, hold to fly up', 'jetpack.pick.heli': 'Gunship! It shoots down whatever is ahead',
-    'jetpack.ms.smash': 'Smash obstacles with vehicles: {n}',
     'jetpack.u.magnet': 'Magnet', 'jetpack.u.luck': 'Supplies', 'jetpack.u.ride': 'Vehicles', 'jetpack.u.start': 'Head start', 'jetpack.u.armor': 'Body armour',
     'jetpack.ud.magnet': 'Pulls stars in for longer', 'jetpack.ud.luck': 'Bonus crates come more often', 'jetpack.ud.ride': 'The jeep and copter last longer', 'jetpack.ud.start': 'Each run starts with a dash forward', 'jetpack.ud.armor': 'Each run starts with a shield',
     'jetpack.now': 'now: {v}', 'jetpack.max': 'Max',
-    'jetpack.ms.dist': 'Fly {n} m in one run', 'jetpack.ms.stars': 'Collect {n} stars in one run', 'jetpack.ms.starsTotal': 'Collect {n} stars over all runs',
-    'jetpack.ms.dodge': 'Dodge {n} missiles in one run', 'jetpack.ms.low': 'Fly {n} m just above the ground', 'jetpack.ms.high': 'Fly {n} m along the top edge',
-    'jetpack.ms.walk': 'Run {n} m on foot at the start', 'jetpack.ms.rides': 'Jeep or copter rides: {n}', 'jetpack.ms.lasers': 'Fly past {n} lasers in one run',
-    'jetpack.ms.noStars': 'Fly {n} m without taking a star', 'jetpack.ms.shields': 'Pick up shields: {n}',
     'jetpack.r0': 'Recruit', 'jetpack.r1': 'Private', 'jetpack.r2': 'Corporal', 'jetpack.r3': 'Sergeant', 'jetpack.r4': 'Staff sergeant',
     'jetpack.r5': 'Lieutenant', 'jetpack.r6': 'Captain', 'jetpack.r7': 'Major', 'jetpack.r8': 'Colonel', 'jetpack.r9': 'General',
+    'jetpack.near': 'Close!', 'jetpack.trail': 'Whole trail!', 'jetpack.swap': 'Swap for {n} stars',
+    'jetpack.ms.dist': 'Reach {n} m in one run', 'jetpack.ms.stars': 'Collect {n} stars in one run',
+    'jetpack.ms.dodge': 'Dodge {n} missiles in one run', 'jetpack.ms.starsTotal': 'Collect {n} stars',
+    'jetpack.ms.crates': 'Pick up {n} supply crates', 'jetpack.ms.trail': 'Collect {n} whole star trails',
+    'jetpack.ms.near': 'Slip past danger by a hair {n} times', 'jetpack.ms.ram': 'Ram {n} obstacles with the jeep',
+    'jetpack.ms.gun': 'Shoot down {n} targets from the copter', 'jetpack.ms.keep': 'Finish a ride with the vehicle intact: {n}',
   },
   ru: {
     'jetpack.name': 'Ракетный ранец',
@@ -9007,21 +9061,22 @@ const JET_I18N = {
     'jetpack.m': 'м', 'jetpack.sec': 'с', 'jetpack.yes': 'есть', 'jetpack.no': 'нет',
     'jetpack.best': 'Рекорд: {n} м', 'jetpack.balance': 'Звёзды: {n}', 'jetpack.got': 'Звёзд за забег: {n}', 'jetpack.reward': 'За задания: +{n}',
     'jetpack.rank': 'Звание: {r}', 'jetpack.rankNext': 'до следующего заданий: {n}', 'jetpack.rankUp': 'Новое звание: {r}!',
-    'jetpack.missions': 'Задания', 'jetpack.missionDone': 'Задание выполнено!',
+    'jetpack.missions': 'Задания',
     'jetpack.over': 'Забег окончен', 'jetpack.newBest': 'Новый рекорд!', 'jetpack.record': 'Рекорд',
     'jetpack.zone': 'Зона {n} · {name}', 'jetpack.z.jungle': 'Джунгли', 'jetpack.z.camp': 'Лагерь', 'jetpack.z.hangar': 'Ангар', 'jetpack.z.night': 'Ночная база',
     'jetpack.pause': 'Пауза', 'jetpack.resume': 'Нажми, чтобы продолжить',
     'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магнит для звёзд!', 'jetpack.pick.jeep': 'Боевой джип! Тарань всё, держи — взлёт', 'jetpack.pick.heli': 'Боевой вертолёт! Сбивает всё впереди',
-    'jetpack.ms.smash': 'Разбей техникой препятствий: {n}',
     'jetpack.u.magnet': 'Магнит', 'jetpack.u.luck': 'Снабжение', 'jetpack.u.ride': 'Техника', 'jetpack.u.start': 'Стартовый рывок', 'jetpack.u.armor': 'Бронежилет',
     'jetpack.ud.magnet': 'Дольше притягивает звёзды', 'jetpack.ud.luck': 'Ящики с бонусами чаще', 'jetpack.ud.ride': 'Джип и вертолёт служат дольше', 'jetpack.ud.start': 'Забег начинается с рывка вперёд', 'jetpack.ud.armor': 'Каждый забег начинается со щитом',
     'jetpack.now': 'сейчас: {v}', 'jetpack.max': 'Макс.',
-    'jetpack.ms.dist': 'Пролети {n} м за один забег', 'jetpack.ms.stars': 'Собери {n} звёзд за один забег', 'jetpack.ms.starsTotal': 'Собери {n} звёзд за все забеги',
-    'jetpack.ms.dodge': 'Увернись от {n} ракет за забег', 'jetpack.ms.low': 'Пролети {n} м у самой земли', 'jetpack.ms.high': 'Пролети {n} м у верхнего края',
-    'jetpack.ms.walk': 'Пробеги {n} м по земле в начале забега', 'jetpack.ms.rides': 'Поездки на джипе или вертолёте: {n}', 'jetpack.ms.lasers': 'Пролети мимо {n} лазеров за забег',
-    'jetpack.ms.noStars': 'Пролети {n} м, не взяв ни одной звезды', 'jetpack.ms.shields': 'Подбери щиты: {n}',
     'jetpack.r0': 'Новобранец', 'jetpack.r1': 'Рядовой', 'jetpack.r2': 'Ефрейтор', 'jetpack.r3': 'Сержант', 'jetpack.r4': 'Старшина',
     'jetpack.r5': 'Лейтенант', 'jetpack.r6': 'Капитан', 'jetpack.r7': 'Майор', 'jetpack.r8': 'Полковник', 'jetpack.r9': 'Генерал',
+    'jetpack.near': 'Впритирку!', 'jetpack.trail': 'Дорожка целиком!', 'jetpack.swap': 'Заменить за {n} звёзд',
+    'jetpack.ms.dist': 'Долети до {n} м за один забег', 'jetpack.ms.stars': 'Собери {n} звёзд за один забег',
+    'jetpack.ms.dodge': 'Увернись от {n} ракет за один забег', 'jetpack.ms.starsTotal': 'Собери {n} звёзд',
+    'jetpack.ms.crates': 'Подбери {n} ящиков снабжения', 'jetpack.ms.trail': 'Собери целиком {n} звёздных дорожек',
+    'jetpack.ms.near': 'Проскочи впритирку к опасности {n} раз', 'jetpack.ms.ram': 'Протарань джипом {n} препятствий',
+    'jetpack.ms.gun': 'Сбей с вертолёта {n} целей', 'jetpack.ms.keep': 'Доведи технику целой до конца поездки: {n}',
   },
   uk: {
     'jetpack.name': 'Ракетний ранець',
@@ -9032,21 +9087,22 @@ const JET_I18N = {
     'jetpack.m': 'м', 'jetpack.sec': 'с', 'jetpack.yes': 'є', 'jetpack.no': 'немає',
     'jetpack.best': 'Рекорд: {n} м', 'jetpack.balance': 'Зірки: {n}', 'jetpack.got': 'Зірок за забіг: {n}', 'jetpack.reward': 'За завдання: +{n}',
     'jetpack.rank': 'Звання: {r}', 'jetpack.rankNext': 'до наступного завдань: {n}', 'jetpack.rankUp': 'Нове звання: {r}!',
-    'jetpack.missions': 'Завдання', 'jetpack.missionDone': 'Завдання виконано!',
+    'jetpack.missions': 'Завдання',
     'jetpack.over': 'Забіг завершено', 'jetpack.newBest': 'Новий рекорд!', 'jetpack.record': 'Рекорд',
     'jetpack.zone': 'Зона {n} · {name}', 'jetpack.z.jungle': 'Джунглі', 'jetpack.z.camp': 'Табір', 'jetpack.z.hangar': 'Ангар', 'jetpack.z.night': 'Нічна база',
     'jetpack.pause': 'Пауза', 'jetpack.resume': 'Натисни, щоб продовжити',
     'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магніт для зірок!', 'jetpack.pick.jeep': 'Бойовий джип! Тарань усе, тримай — зліт', 'jetpack.pick.heli': 'Бойовий вертоліт! Збиває все попереду',
-    'jetpack.ms.smash': 'Розбий технікою перешкод: {n}',
     'jetpack.u.magnet': 'Магніт', 'jetpack.u.luck': 'Постачання', 'jetpack.u.ride': 'Техніка', 'jetpack.u.start': 'Стартовий ривок', 'jetpack.u.armor': 'Бронежилет',
     'jetpack.ud.magnet': 'Довше притягує зірки', 'jetpack.ud.luck': 'Ящики з бонусами частіше', 'jetpack.ud.ride': 'Джип і гелікоптер служать довше', 'jetpack.ud.start': 'Забіг починається з ривка вперед', 'jetpack.ud.armor': 'Кожен забіг починається зі щитом',
     'jetpack.now': 'зараз: {v}', 'jetpack.max': 'Макс.',
-    'jetpack.ms.dist': 'Пролети {n} м за один забіг', 'jetpack.ms.stars': 'Збери {n} зірок за один забіг', 'jetpack.ms.starsTotal': 'Збери {n} зірок за всі забіги',
-    'jetpack.ms.dodge': 'Ухились від {n} ракет за забіг', 'jetpack.ms.low': 'Пролети {n} м біля самої землі', 'jetpack.ms.high': 'Пролети {n} м біля верхнього краю',
-    'jetpack.ms.walk': 'Пробіжи {n} м по землі на початку забігу', 'jetpack.ms.rides': 'Поїздки на джипі або гелікоптері: {n}', 'jetpack.ms.lasers': 'Пролети повз {n} лазерів за забіг',
-    'jetpack.ms.noStars': 'Пролети {n} м, не взявши жодної зірки', 'jetpack.ms.shields': 'Підбери щити: {n}',
     'jetpack.r0': 'Новобранець', 'jetpack.r1': 'Рядовий', 'jetpack.r2': 'Єфрейтор', 'jetpack.r3': 'Сержант', 'jetpack.r4': 'Старшина',
     'jetpack.r5': 'Лейтенант', 'jetpack.r6': 'Капітан', 'jetpack.r7': 'Майор', 'jetpack.r8': 'Полковник', 'jetpack.r9': 'Генерал',
+    'jetpack.near': 'Впритул!', 'jetpack.trail': 'Уся доріжка!', 'jetpack.swap': 'Замінити за {n} зірок',
+    'jetpack.ms.dist': 'Долети до {n} м за один забіг', 'jetpack.ms.stars': 'Збери {n} зірок за один забіг',
+    'jetpack.ms.dodge': 'Ухились від {n} ракет за один забіг', 'jetpack.ms.starsTotal': 'Збери {n} зірок',
+    'jetpack.ms.crates': 'Підбери {n} ящиків постачання', 'jetpack.ms.trail': 'Збери повністю {n} зоряних доріжок',
+    'jetpack.ms.near': 'Проскоч впритул до небезпеки {n} разів', 'jetpack.ms.ram': 'Протарань джипом {n} перешкод',
+    'jetpack.ms.gun': 'Збий з вертольота {n} цілей', 'jetpack.ms.keep': 'Доведи техніку цілою до кінця поїздки: {n}',
   },
   de: {
     'jetpack.name': 'Raketenrucksack',
@@ -9057,21 +9113,22 @@ const JET_I18N = {
     'jetpack.m': 'm', 'jetpack.sec': 's', 'jetpack.yes': 'ja', 'jetpack.no': 'nein',
     'jetpack.best': 'Rekord: {n} m', 'jetpack.balance': 'Sterne: {n}', 'jetpack.got': 'Sterne in diesem Lauf: {n}', 'jetpack.reward': 'Aufträge: +{n}',
     'jetpack.rank': 'Rang: {r}', 'jetpack.rankNext': 'nächster Rang in {n} Aufträgen', 'jetpack.rankUp': 'Neuer Rang: {r}!',
-    'jetpack.missions': 'Aufträge', 'jetpack.missionDone': 'Auftrag erfüllt!',
+    'jetpack.missions': 'Aufträge',
     'jetpack.over': 'Lauf beendet', 'jetpack.newBest': 'Neuer Rekord!', 'jetpack.record': 'Rekord',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Dschungel', 'jetpack.z.camp': 'Lager', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Nachtbasis',
     'jetpack.pause': 'Pause', 'jetpack.resume': 'Tippen zum Weiterspielen',
     'jetpack.pick.shield': 'Schild!', 'jetpack.pick.magnet': 'Sternmagnet!', 'jetpack.pick.jeep': 'Kampf-Jeep! Ramme alles, halten = abheben', 'jetpack.pick.heli': 'Kampfhubschrauber! Schießt den Weg frei',
-    'jetpack.ms.smash': 'Zerstöre Hindernisse mit Fahrzeugen: {n}',
     'jetpack.u.magnet': 'Magnet', 'jetpack.u.luck': 'Nachschub', 'jetpack.u.ride': 'Fahrzeuge', 'jetpack.u.start': 'Startschub', 'jetpack.u.armor': 'Schutzweste',
     'jetpack.ud.magnet': 'Zieht Sterne länger an', 'jetpack.ud.luck': 'Bonuskisten kommen öfter', 'jetpack.ud.ride': 'Jeep und Hubschrauber halten länger', 'jetpack.ud.start': 'Jeder Lauf beginnt mit einem Schub nach vorn', 'jetpack.ud.armor': 'Jeder Lauf beginnt mit Schild',
     'jetpack.now': 'jetzt: {v}', 'jetpack.max': 'Max.',
-    'jetpack.ms.dist': 'Fliege {n} m in einem Lauf', 'jetpack.ms.stars': 'Sammle {n} Sterne in einem Lauf', 'jetpack.ms.starsTotal': 'Sammle insgesamt {n} Sterne',
-    'jetpack.ms.dodge': 'Weiche {n} Raketen in einem Lauf aus', 'jetpack.ms.low': 'Fliege {n} m dicht über dem Boden', 'jetpack.ms.high': 'Fliege {n} m am oberen Rand',
-    'jetpack.ms.walk': 'Laufe am Start {n} m zu Fuß', 'jetpack.ms.rides': 'Fahrten mit Jeep oder Hubschrauber: {n}', 'jetpack.ms.lasers': 'Fliege an {n} Lasern in einem Lauf vorbei',
-    'jetpack.ms.noStars': 'Fliege {n} m, ohne einen Stern zu nehmen', 'jetpack.ms.shields': 'Schilde aufsammeln: {n}',
     'jetpack.r0': 'Rekrut', 'jetpack.r1': 'Soldat', 'jetpack.r2': 'Gefreiter', 'jetpack.r3': 'Unteroffizier', 'jetpack.r4': 'Feldwebel',
     'jetpack.r5': 'Leutnant', 'jetpack.r6': 'Hauptmann', 'jetpack.r7': 'Major', 'jetpack.r8': 'Oberst', 'jetpack.r9': 'General',
+    'jetpack.near': 'Haarscharf!', 'jetpack.trail': 'Ganze Spur!', 'jetpack.swap': 'Für {n} Sterne tauschen',
+    'jetpack.ms.dist': 'Erreiche {n} m in einem Lauf', 'jetpack.ms.stars': 'Sammle {n} Sterne in einem Lauf',
+    'jetpack.ms.dodge': 'Weiche {n} Raketen in einem Lauf aus', 'jetpack.ms.starsTotal': 'Sammle {n} Sterne',
+    'jetpack.ms.crates': 'Sammle {n} Versorgungskisten', 'jetpack.ms.trail': 'Sammle {n} Sternspuren vollständig',
+    'jetpack.ms.near': 'Komm {n}-mal haarscharf davon', 'jetpack.ms.ram': 'Ramme {n} Hindernisse mit dem Jeep',
+    'jetpack.ms.gun': 'Schieße {n} Ziele vom Hubschrauber ab', 'jetpack.ms.keep': 'Beende eine Fahrt mit heilem Fahrzeug: {n}',
   },
   fr: {
     'jetpack.name': 'Sac-fusée',
@@ -9082,21 +9139,22 @@ const JET_I18N = {
     'jetpack.m': 'm', 'jetpack.sec': 's', 'jetpack.yes': 'oui', 'jetpack.no': 'non',
     'jetpack.best': 'Record : {n} m', 'jetpack.balance': 'Étoiles : {n}', 'jetpack.got': 'Étoiles de la course : {n}', 'jetpack.reward': 'Missions : +{n}',
     'jetpack.rank': 'Grade : {r}', 'jetpack.rankNext': 'grade suivant dans {n} missions', 'jetpack.rankUp': 'Nouveau grade : {r} !',
-    'jetpack.missions': 'Missions', 'jetpack.missionDone': 'Mission accomplie !',
+    'jetpack.missions': 'Missions',
     'jetpack.over': 'Course terminée', 'jetpack.newBest': 'Nouveau record !', 'jetpack.record': 'Record',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Jungle', 'jetpack.z.camp': 'Camp', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Base de nuit',
     'jetpack.pause': 'Pause', 'jetpack.resume': 'Touche pour continuer',
     'jetpack.pick.shield': 'Bouclier !', 'jetpack.pick.magnet': 'Aimant à étoiles !', 'jetpack.pick.jeep': 'Jeep de combat ! Percute tout, maintiens pour décoller', 'jetpack.pick.heli': 'Hélico armé ! Il détruit tout devant',
-    'jetpack.ms.smash': 'Détruis des obstacles en véhicule : {n}',
     'jetpack.u.magnet': 'Aimant', 'jetpack.u.luck': 'Ravitaillement', 'jetpack.u.ride': 'Véhicules', 'jetpack.u.start': 'Départ lancé', 'jetpack.u.armor': 'Gilet pare-balles',
     'jetpack.ud.magnet': 'Attire les étoiles plus longtemps', 'jetpack.ud.luck': 'Les caisses bonus arrivent plus souvent', 'jetpack.ud.ride': 'La jeep et l’hélico durent plus longtemps', 'jetpack.ud.start': 'Chaque course commence par un bond en avant', 'jetpack.ud.armor': 'Chaque course commence avec un bouclier',
     'jetpack.now': 'actuel : {v}', 'jetpack.max': 'Max.',
-    'jetpack.ms.dist': 'Vole {n} m en une course', 'jetpack.ms.stars': 'Ramasse {n} étoiles en une course', 'jetpack.ms.starsTotal': 'Ramasse {n} étoiles au total',
-    'jetpack.ms.dodge': 'Évite {n} missiles en une course', 'jetpack.ms.low': 'Vole {n} m au ras du sol', 'jetpack.ms.high': 'Vole {n} m le long du bord supérieur',
-    'jetpack.ms.walk': 'Cours {n} m à pied au départ', 'jetpack.ms.rides': 'Trajets en jeep ou en hélico : {n}', 'jetpack.ms.lasers': 'Passe {n} lasers en une course',
-    'jetpack.ms.noStars': 'Vole {n} m sans prendre d’étoile', 'jetpack.ms.shields': 'Boucliers ramassés : {n}',
     'jetpack.r0': 'Recrue', 'jetpack.r1': 'Soldat', 'jetpack.r2': 'Caporal', 'jetpack.r3': 'Sergent', 'jetpack.r4': 'Adjudant',
     'jetpack.r5': 'Lieutenant', 'jetpack.r6': 'Capitaine', 'jetpack.r7': 'Commandant', 'jetpack.r8': 'Colonel', 'jetpack.r9': 'Général',
+    'jetpack.near': 'De justesse !', 'jetpack.trail': 'Traînée entière !', 'jetpack.swap': 'Changer pour {n} étoiles',
+    'jetpack.ms.dist': 'Atteins {n} m en une course', 'jetpack.ms.stars': 'Ramasse {n} étoiles en une course',
+    'jetpack.ms.dodge': 'Évite {n} missiles en une course', 'jetpack.ms.starsTotal': 'Ramasse {n} étoiles',
+    'jetpack.ms.crates': 'Ramasse {n} caisses de ravitaillement', 'jetpack.ms.trail': 'Ramasse {n} traînées d’étoiles entières',
+    'jetpack.ms.near': 'Frôle le danger {n} fois', 'jetpack.ms.ram': 'Percute {n} obstacles avec la jeep',
+    'jetpack.ms.gun': 'Abats {n} cibles depuis l’hélico', 'jetpack.ms.keep': 'Termine un trajet avec l’engin intact : {n}',
   },
   es: {
     'jetpack.name': 'Mochila cohete',
@@ -9107,21 +9165,22 @@ const JET_I18N = {
     'jetpack.m': 'm', 'jetpack.sec': 's', 'jetpack.yes': 'sí', 'jetpack.no': 'no',
     'jetpack.best': 'Récord: {n} m', 'jetpack.balance': 'Estrellas: {n}', 'jetpack.got': 'Estrellas en la carrera: {n}', 'jetpack.reward': 'Misiones: +{n}',
     'jetpack.rank': 'Rango: {r}', 'jetpack.rankNext': 'siguiente rango en {n} misiones', 'jetpack.rankUp': '¡Nuevo rango: {r}!',
-    'jetpack.missions': 'Misiones', 'jetpack.missionDone': '¡Misión cumplida!',
+    'jetpack.missions': 'Misiones',
     'jetpack.over': 'Carrera terminada', 'jetpack.newBest': '¡Nuevo récord!', 'jetpack.record': 'Récord',
     'jetpack.zone': 'Zona {n} · {name}', 'jetpack.z.jungle': 'Selva', 'jetpack.z.camp': 'Campamento', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Base nocturna',
     'jetpack.pause': 'Pausa', 'jetpack.resume': 'Toca para seguir',
     'jetpack.pick.shield': '¡Escudo!', 'jetpack.pick.magnet': '¡Imán de estrellas!', 'jetpack.pick.jeep': '¡Jeep de combate! Embiste todo, mantén para volar', 'jetpack.pick.heli': '¡Helicóptero armado! Destruye lo que hay delante',
-    'jetpack.ms.smash': 'Destruye obstáculos con vehículos: {n}',
     'jetpack.u.magnet': 'Imán', 'jetpack.u.luck': 'Suministros', 'jetpack.u.ride': 'Vehículos', 'jetpack.u.start': 'Salida rápida', 'jetpack.u.armor': 'Chaleco antibalas',
     'jetpack.ud.magnet': 'Atrae estrellas durante más tiempo', 'jetpack.ud.luck': 'Las cajas de bonus salen más a menudo', 'jetpack.ud.ride': 'El jeep y el helicóptero duran más', 'jetpack.ud.start': 'Cada carrera empieza con un impulso', 'jetpack.ud.armor': 'Cada carrera empieza con escudo',
     'jetpack.now': 'ahora: {v}', 'jetpack.max': 'Máx.',
-    'jetpack.ms.dist': 'Vuela {n} m en una carrera', 'jetpack.ms.stars': 'Recoge {n} estrellas en una carrera', 'jetpack.ms.starsTotal': 'Recoge {n} estrellas en total',
-    'jetpack.ms.dodge': 'Esquiva {n} misiles en una carrera', 'jetpack.ms.low': 'Vuela {n} m a ras de suelo', 'jetpack.ms.high': 'Vuela {n} m junto al borde superior',
-    'jetpack.ms.walk': 'Corre {n} m a pie al empezar', 'jetpack.ms.rides': 'Viajes en jeep o helicóptero: {n}', 'jetpack.ms.lasers': 'Pasa {n} láseres en una carrera',
-    'jetpack.ms.noStars': 'Vuela {n} m sin coger ninguna estrella', 'jetpack.ms.shields': 'Escudos recogidos: {n}',
     'jetpack.r0': 'Recluta', 'jetpack.r1': 'Soldado', 'jetpack.r2': 'Cabo', 'jetpack.r3': 'Sargento', 'jetpack.r4': 'Brigada',
     'jetpack.r5': 'Teniente', 'jetpack.r6': 'Capitán', 'jetpack.r7': 'Comandante', 'jetpack.r8': 'Coronel', 'jetpack.r9': 'General',
+    'jetpack.near': '¡Por poco!', 'jetpack.trail': '¡Hilera completa!', 'jetpack.swap': 'Cambiar por {n} estrellas',
+    'jetpack.ms.dist': 'Llega a {n} m en una carrera', 'jetpack.ms.stars': 'Recoge {n} estrellas en una carrera',
+    'jetpack.ms.dodge': 'Esquiva {n} misiles en una carrera', 'jetpack.ms.starsTotal': 'Recoge {n} estrellas',
+    'jetpack.ms.crates': 'Recoge {n} cajas de suministros', 'jetpack.ms.trail': 'Recoge {n} hileras de estrellas completas',
+    'jetpack.ms.near': 'Roza el peligro {n} veces', 'jetpack.ms.ram': 'Embiste {n} obstáculos con el jeep',
+    'jetpack.ms.gun': 'Derriba {n} blancos desde el helicóptero', 'jetpack.ms.keep': 'Acaba un viaje con el vehículo entero: {n}',
   },
 };
 for (const l in JET_I18N) Object.assign(I18N[l], JET_I18N[l]);
