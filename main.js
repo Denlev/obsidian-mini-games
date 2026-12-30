@@ -1233,7 +1233,7 @@ const MUSIC_SOUNDS = {
   birdStart: (c, o, t) => [67, 72, 76].forEach((n, i) => muBar(c, o, t + i * 0.1, n, 0.8, 0.16)),
   birdFlap: (c, o, t) => {
     const k = 0.92 + Math.random() * 0.16; // no two flaps sound quite the same
-    muAir(c, o, t, 1100 * k, 380 * k, 2.6, 0.13);
+    muAir(c, o, t, 1100 * k, 380 * k, 1.8, 0.13);
   },
   birdEnd: (c, o, t) => {
     muAir(c, o, t, 420, 110, 2.2, 0.16);
