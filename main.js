@@ -9223,17 +9223,17 @@ for (const k of D_KINDS) {
 
 /** [light, base, dark] for each piece colour; the last one is the grey of a finished game */
 const D_COLORS = [
-  ['#7fd0c4', '#2f9e94', '#17595a'],
-  ['#f3cd6d', '#dba32a', '#86590f'],
-  ['#b98ac6', '#83498f', '#4a2456'],
-  ['#a9c46c', '#6d9238', '#3a531a'],
-  ['#ea8570', '#c23f2e', '#6e1c17'],
-  ['#8aa3d6', '#4562a8', '#22335f'],
-  ['#f0a765', '#d36c25', '#7c3810'],
-  ['#8d8a86', '#5b5855', '#2f2d2c'],
+  ['#8af2ff', '#12b4d8', '#07566f'],
+  ['#ffe48a', '#e9b31c', '#855800'],
+  ['#d3a2ff', '#8d40e6', '#431282'],
+  ['#8ff2b4', '#1db866', '#0a5830'],
+  ['#ff93b4', '#e4285f', '#780c30'],
+  ['#9ab4ff', '#355fe6', '#132a84'],
+  ['#ffc18c', '#ee781a', '#803a00'],
+  ['#8f8aa6', '#545068', '#292638'],
 ];
 const D_GREY = 7;
-const D_LIGHTS = ['#dba32a', '#c23f2e', '#2f9e94', '#83498f', '#d36c25'];
+const D_LIGHTS = ['#ff3fc8', '#2ad8f5', '#9a55ff', '#ffc22e', '#ff5a7d'];
 
 /** wall kicks: offsets tried in turn when a rotation is blocked (x right, y up) */
 const D_KICKS = {
@@ -9273,7 +9273,8 @@ function dRect(g, x, y, w, h, r) {
 }
 
 const D_FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
-const D_AMBER = '#e9b04a';
+const D_PINK = '#ff7fdc';
+const D_CYAN = '#7fe9fb';
 /** lit segments of a digit: top, upper right, lower right, bottom, lower left, upper left, middle */
 const D_SEG = ['1111110', '0110000', '1101101', '1111001', '0110011', '1011011', '1011111', '1110000', '1111111', '1111011'];
 
@@ -9300,8 +9301,9 @@ class DiscoGame {
     this.pops = [];
     this.trails = [];
     this.flashes = [];
-    this.vu = 0;
-    this.vuBoost = 0;
+    this.eq = new Array(9).fill(0.2);
+    this.grads = {};
+    this.eqBoost = 0;
     this.L = D_WIDE;
     this.keys = { left: false, right: false };
     this.dir = 0;
@@ -9554,32 +9556,32 @@ class DiscoGame {
     const L = this.level;
     let pts = tspin ? [400, 800, 1200, 1600][n] * L : [0, 100, 300, 500, 800][n] * L;
     const labels = [];
-    if (tspin) labels.push({ key: 'disco.tspin', col: '#b98ac6' });
-    if (n === 2) labels.push({ key: 'disco.l2', col: '#7fd0c4' });
-    if (n === 3) labels.push({ key: 'disco.l3', col: '#f3cd6d' });
-    if (n === 4) labels.push({ key: 'disco.l4', col: '#f0a765', big: true });
+    if (tspin) labels.push({ key: 'disco.tspin', col: '#d3a2ff' });
+    if (n === 2) labels.push({ key: 'disco.l2', col: '#7fe9fb' });
+    if (n === 3) labels.push({ key: 'disco.l3', col: '#ffd84a' });
+    if (n === 4) labels.push({ key: 'disco.l4', col: '#ff6ad5', big: true });
     if (n > 0) {
       const hard = n === 4 || tspin;
       if (hard && this.b2b) {
         pts = Math.floor(pts * 1.5);
-        labels.push({ key: 'disco.b2b', col: '#fff3d6' });
+        labels.push({ key: 'disco.b2b', col: '#ffffff' });
       }
       this.b2b = hard;
       this.combo++;
       if (this.combo > 0) {
         pts += 50 * this.combo * L;
-        labels.push({ key: 'disco.combo', vars: { n: this.combo }, col: '#a9c46c' });
+        labels.push({ key: 'disco.combo', vars: { n: this.combo }, col: '#8ff2b4' });
       }
     } else {
       this.combo = -1;
     }
     this.score += pts;
-    if (pts >= 100 * L || tspin) labels.push({ text: '+' + nf(pts), col: '#fff3d6', small: true });
+    if (pts >= 100 * L || tspin) labels.push({ text: '+' + nf(pts), col: '#ffffff', small: true });
     this.addPops(labels);
 
     if (n) {
       this.clearing = { rows: full, t: 0 };
-      this.vuBoost = Math.min(1.6, 0.5 + n * 0.3);
+      this.eqBoost = Math.min(1.6, 0.5 + n * 0.3);
       for (const r of full) {
         for (let c = 0; c < D_COLS; c++) {
           const col = D_COLORS[this.grid[r][c]][0];
@@ -9619,11 +9621,11 @@ class DiscoGame {
     const lvl = Math.min(D_MAXLVL, this.startLevel + Math.floor(this.lines / 10));
     if (lvl > this.level) {
       this.level = lvl;
-      this.pops.push({ key: 'disco.levelUp', vars: { n: lvl }, col: '#f3cd6d', big: true, t: 0, y: this.L.by + D_BH * 0.62 });
+      this.pops.push({ key: 'disco.levelUp', vars: { n: lvl }, col: '#ffd84a', big: true, t: 0, y: this.L.by + D_BH * 0.62 });
     }
     if (this.grid.every((row) => row.every((v) => v < 0))) {
       this.score += 2000 * this.level;
-      this.pops.push({ key: 'disco.perfect', col: '#7fd0c4', big: true, t: 0, y: this.L.by + D_BH * 0.5 });
+      this.pops.push({ key: 'disco.perfect', col: '#7fe9fb', big: true, t: 0, y: this.L.by + D_BH * 0.5 });
     }
     this.next();
   }
@@ -9914,9 +9916,7 @@ class DiscoGame {
   update(dt) {
     this.t += dt;
     this.beat += (dt * this.bpm()) / 60;
-    this.vuBoost = Math.max(0, this.vuBoost - dt * 1.2);
-    const level = 0.22 + this.pulse() * 0.34 + 0.1 * Math.sin(this.t * 7.3) * Math.sin(this.t * 2.9) + this.vuBoost * 0.45;
-    this.vu += (clamp(level, 0, 1) - this.vu) * Math.min(1, dt * 14);
+    this.eqBoost = Math.max(0, this.eqBoost - dt * 1.2);
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const q = this.parts[i];
       q.life += dt;
@@ -10010,7 +10010,7 @@ class DiscoGame {
       const a = 0.5;
       const b = D_C - 0.5;
       const e = 3.2;
-      c.fillStyle = '#0a0809';
+      c.fillStyle = '#07030f';
       c.fillRect(0, 0, D_C, D_C);
       // hard bevel, lit from the top left
       poly(hi, a, a, b, a, b - e, a + e, a + e, a + e);
@@ -10022,14 +10022,11 @@ class DiscoGame {
       c.globalAlpha = 1;
       c.fillStyle = base;
       c.fillRect(a + e, a + e, b - a - 2 * e, b - a - 2 * e);
-      // worn screen-print square in the middle
-      c.globalAlpha = 0.5;
-      c.fillStyle = lo;
-      c.fillRect(7, 7, 6, 6);
-      c.globalAlpha = 0.55;
-      c.fillStyle = hi;
-      c.fillRect(7, 12.2, 6, 0.8);
-      c.fillRect(12.2, 7, 0.8, 6);
+      // a lit tube square inside, like the tiles of a dance floor
+      c.strokeStyle = hi;
+      c.globalAlpha = 0.6;
+      c.lineWidth = 0.9;
+      c.strokeRect(6.2, 6.2, D_C - 12.4, D_C - 12.4);
       c.globalAlpha = 1;
       return cv;
     });
@@ -10045,16 +10042,17 @@ class DiscoGame {
     if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
 
-  /** Recessed dark window in the front plate. */
-  recess(g, x, y, w, h) {
-    g.fillStyle = '#0a0708';
+  /** Dark glass window with a thin neon edge. */
+  recess(g, x, y, w, h, col = '#a63bd6') {
+    g.fillStyle = 'rgba(4,1,12,0.82)';
     g.fillRect(x, y, w, h);
-    g.fillStyle = 'rgba(0,0,0,0.8)';
-    g.fillRect(x - 1, y - 1, w + 2, 1);
-    g.fillRect(x - 1, y - 1, 1, h + 2);
-    g.fillStyle = 'rgba(255,235,205,0.2)';
-    g.fillRect(x - 1, y + h, w + 2, 1);
-    g.fillRect(x + w, y - 1, 1, h + 2);
+    g.save();
+    g.shadowColor = col;
+    g.shadowBlur = 5 * this.scale;
+    g.strokeStyle = col;
+    g.lineWidth = 0.9;
+    g.strokeRect(x, y, w, h);
+    g.restore();
   }
 
   buildBackground() {
@@ -10071,103 +10069,62 @@ class DiscoGame {
       return [cv, c];
     };
     const [cv, g] = make();
-    let seed = 11;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    // brushed front plate
+    // night club: velvet folds in the dark
     const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#2b2725');
-    bg.addColorStop(1, '#1b1817');
+    bg.addColorStop(0, '#1d0b3c');
+    bg.addColorStop(0.55, '#10062a');
+    bg.addColorStop(1, '#080316');
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 0.8) {
-      g.fillStyle = `rgba(${rnd() < 0.5 ? '255,240,220' : '0,0,0'},${(rnd() * 0.045).toFixed(3)})`;
-      g.fillRect(0, y, W, 0.8);
+    for (let x = 0; x < W; x += 16) {
+      const fold = g.createLinearGradient(x, 0, x + 16, 0);
+      fold.addColorStop(0, 'rgba(150,60,210,0)');
+      fold.addColorStop(0.5, 'rgba(150,60,210,0.1)');
+      fold.addColorStop(1, 'rgba(0,0,0,0.12)');
+      g.fillStyle = fold;
+      g.fillRect(x, 0, 16, H);
     }
-    // walnut cheeks
-    const cheek = L.side ? 8 : 5;
-    for (const x of [0, W - cheek]) {
-      const wd = g.createLinearGradient(x, 0, x + cheek, 0);
-      wd.addColorStop(0, '#5a321b');
-      wd.addColorStop(0.5, '#7a4726');
-      wd.addColorStop(1, '#4a2814');
-      g.fillStyle = wd;
-      g.fillRect(x, 0, cheek, H);
-      g.lineWidth = 0.5;
-      for (let i = 0; i < 9; i++) {
-        g.strokeStyle = `rgba(35,15,5,${(0.2 + rnd() * 0.35).toFixed(2)})`;
-        const gx = x + rnd() * cheek;
-        g.beginPath();
-        g.moveTo(gx, 0);
-        for (let y = 0; y <= H; y += 40) g.lineTo(clamp(gx + Math.sin(y * 0.02 + i) * 1.6, x, x + cheek), y);
-        g.stroke();
-      }
-      g.fillStyle = 'rgba(0,0,0,0.55)';
-      g.fillRect(x ? x - 1 : cheek, 0, 1, H);
-    }
-    // the well: a dark tube with a faint printed grid
-    g.fillStyle = '#0c090a';
-    g.fillRect(bx - 5, by - 5, fw + 10, D_BH + 10);
-    this.recess(g, bx - 4, by - 4, fw + 8, D_BH + 8);
-    g.fillStyle = '#0d0b10';
+    // the well: black glass with a faint dance-floor grid
+    g.fillStyle = '#07030f';
+    g.fillRect(bx - 4, by - 4, fw + 8, D_BH + 8);
+    const deep = g.createLinearGradient(0, by, 0, by + D_BH);
+    deep.addColorStop(0, '#150830');
+    deep.addColorStop(0.5, '#0a041a');
+    deep.addColorStop(1, '#07030f');
+    g.fillStyle = deep;
     g.fillRect(bx, by, fw, D_BH);
-    g.fillStyle = 'rgba(233,176,74,0.09)';
+    g.fillStyle = 'rgba(170,110,255,0.13)';
     for (let c = 1; c < D_COLS; c++) g.fillRect(bx + c * D_C - 0.25, by, 0.5, D_BH);
     for (let r = 1; r < D_ROWS - D_HID; r++) g.fillRect(bx, by + r * D_C - 0.25, fw, 0.5);
 
-    const dim = '#b9a68a';
+    const dim = D_PINK;
     const [hx, hy, hw, hh] = L.hold;
     const [nx, ny, nw, nh] = L.next;
     this.recess(g, hx, hy, hw, hh);
-    this.recess(g, nx, ny, nw, nh);
+    this.recess(g, nx, ny, nw, nh, '#1fb9d6');
     if (L.side) {
       const x = nx;
-      const mid = x + nw / 2;
       this.label(g, t('disco.score'), x, 17, dim);
       this.recess(g, x, 25, nw, 30);
       this.label(g, t('disco.level'), x, 68, dim, 8);
       this.label(g, t('disco.lines'), x + nw, 68, dim, 8, 'right');
       this.recess(g, x, 76, 40, 22);
       this.recess(g, x + nw - 58, 76, 58, 22);
-      this.label(g, t('disco.next'), x, ny - 8, dim);
+      this.label(g, t('disco.next'), x, ny - 8, D_CYAN);
       this.label(g, t('disco.hold'), x, hy - 8, dim);
-      // stripes of the decade
-      D_LIGHTS.slice(0, 3).forEach((col, i) => {
-        g.fillStyle = [col, D_LIGHTS[4], D_LIGHTS[1]][i];
-        g.fillRect(x, 326 + i * 4, nw, 3);
+      // retro stripes
+      ['#ff3fc8', '#9a55ff', '#2ad8f5'].forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect(x, 326 + i * 4, nw, 2);
       });
-      // level meter: warm paper behind glass
+      // unlit lamps of the equalizer
       this.recess(g, x, 346, nw, 66);
-      const pp = g.createRadialGradient(mid, 404, 4, mid, 384, 70);
-      pp.addColorStop(0, '#f8dfa4');
-      pp.addColorStop(1, '#b98a46');
-      g.fillStyle = pp;
-      g.fillRect(x + 3, 349, nw - 6, 60);
-      g.lineWidth = 1.4;
-      for (const [a0, a1, col] of [[-0.8, 0.32, '#2a1c12'], [0.32, 0.8, '#a82a1c']]) {
-        g.strokeStyle = col;
-        g.beginPath();
-        g.arc(mid, 416, 48, -Math.PI / 2 + a0, -Math.PI / 2 + a1);
-        g.stroke();
-      }
-      for (let i = 0; i <= 10; i++) {
-        const a = -Math.PI / 2 - 0.8 + i * 0.16;
-        const r1 = i % 2 ? 51 : 54;
-        g.strokeStyle = i > 6 ? '#a82a1c' : '#2a1c12';
-        g.lineWidth = i % 2 ? 0.8 : 1.3;
-        g.beginPath();
-        g.moveTo(mid + Math.cos(a) * 48, 416 + Math.sin(a) * 48);
-        g.lineTo(mid + Math.cos(a) * r1, 416 + Math.sin(a) * r1);
-        g.stroke();
-      }
-      g.fillStyle = '#2a1c12';
-      g.font = `700 9px ${D_FONT}`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText('VU', mid, 388);
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 10; j++) g.fillRect(x + 6 + i * 10.4, 404 - j * 5.8, 8.6, 3.8);
     } else {
       this.recess(g, 64, 10, 96, 26);
       this.label(g, t('disco.hold'), hx + 3, hy + 6, dim, 5.5);
-      this.label(g, t('disco.next'), nx + 3, ny + 6, dim, 5.5);
+      this.label(g, t('disco.next'), nx + 3, ny + 6, D_CYAN, 5.5);
     }
     this.bgCache = cv;
 
@@ -10176,17 +10133,17 @@ class DiscoGame {
     c.beginPath();
     c.rect(bx, by, fw, D_BH);
     c.clip();
-    c.fillStyle = 'rgba(0,0,0,0.2)';
+    c.fillStyle = 'rgba(0,0,0,0.13)';
     for (let y = by; y < by + D_BH; y += 2) c.fillRect(bx, y, fw, 0.9);
     const vg = c.createRadialGradient(bx + fw / 2, by + D_BH / 2, 120, bx + fw / 2, by + D_BH / 2, 250);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.5)');
+    vg.addColorStop(1, 'rgba(4,0,14,0.42)');
     c.fillStyle = vg;
     c.fillRect(bx, by, fw, D_BH);
     const gl = c.createLinearGradient(bx, by, bx + fw * 0.7, by + 150);
-    gl.addColorStop(0, 'rgba(255,245,225,0.07)');
-    gl.addColorStop(0.6, 'rgba(255,245,225,0.015)');
-    gl.addColorStop(0.61, 'rgba(255,245,225,0)');
+    gl.addColorStop(0, 'rgba(230,215,255,0.07)');
+    gl.addColorStop(0.6, 'rgba(230,215,255,0.015)');
+    gl.addColorStop(0.61, 'rgba(230,215,255,0)');
     c.fillStyle = gl;
     c.fillRect(bx, by, fw, D_BH);
     this.tube = tube;
@@ -10206,37 +10163,108 @@ class DiscoGame {
     g.drawImage(this.bgCache, 0, 0);
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     const pulse = this.pulse();
-    this.drawSpots(g, pulse);
+    this.drawClub(g, pulse);
     this.drawBoard(g, pulse);
     this.drawFx(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.tube, 0, 0);
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    this.drawPanels(g);
+    this.drawPanels(g, pulse);
   }
 
-  drawSpots(g, pulse) {
+  /** The club behind the glass: beams of a mirror ball, its reflections and the lit floor. */
+  drawClub(g, pulse) {
     const { bx, by } = this.L;
     const fw = D_COLS * D_C;
+    const X = bx + fw / 2;
+    const Y = by + 30;
     g.save();
     g.beginPath();
     g.rect(bx, by, fw, D_BH);
     g.clip();
     g.globalCompositeOperation = 'lighter';
-    for (const q of this.spots) {
-      const a = q.a + this.t * q.v;
-      const x = bx + fw / 2 + Math.cos(a) * q.d * 190;
-      const y = by - 30 + Math.abs(Math.sin(a)) * q.d * 430;
-      const k = 0.5 + q.d;
+    // floor: diagonal waves on the beat
+    const beat = Math.floor(this.beat);
+    g.fillStyle = D_LIGHTS[(Math.floor(this.beat / 8) + this.level) % 5];
+    for (let r = 0; r < D_ROWS - D_HID; r++) {
+      for (let c = 0; c < D_COLS; c++) {
+        if ((((c - r + beat) % 4) + 4) % 4) continue;
+        g.globalAlpha = (0.02 + pulse * 0.07) * (0.3 + (0.7 * r) / 20);
+        g.fillRect(bx + c * D_C + 1, by + r * D_C + 1, D_C - 2, D_C - 2);
+      }
+    }
+    g.globalAlpha = 0.5 + pulse * 0.25;
+    for (let i = 0; i < 5; i++) {
+      const col = D_LIGHTS[(i + this.level) % 5];
+      if (!this.grads[col]) {
+        const gr = g.createLinearGradient(0, 0, 400, 0);
+        gr.addColorStop(0, col + '60');
+        gr.addColorStop(0.5, col + '20');
+        gr.addColorStop(1, col + '00');
+        this.grads[col] = gr;
+      }
       g.save();
-      g.translate(x, y);
-      g.rotate(Math.cos(a) * 0.7);
-      g.transform(1, 0, Math.cos(a) * 0.5, 1, 0, 0);
-      g.globalAlpha = 0.09 + pulse * 0.05;
-      g.fillStyle = D_LIGHTS[(q.c + this.level) % 5];
-      g.fillRect(-7 * k, -5 * k, 14 * k, 10 * k);
+      g.translate(X, Y);
+      g.rotate(Math.PI / 2 + Math.sin(this.t * (0.3 + i * 0.06) + i * 1.9) * 0.95);
+      g.fillStyle = this.grads[col];
+      g.beginPath();
+      g.moveTo(8, -1.5);
+      g.lineTo(400, -20);
+      g.lineTo(400, 20);
+      g.lineTo(8, 1.5);
+      g.closePath();
+      g.fill();
       g.restore();
     }
+    for (const q of this.spots) {
+      const a = q.a + this.t * q.v;
+      const k = 0.4 + q.d * 0.7;
+      g.save();
+      g.translate(X + Math.cos(a) * q.d * 190, Y + Math.abs(Math.sin(a)) * q.d * 390);
+      g.rotate(Math.cos(a) * 0.7);
+      g.transform(1, 0, Math.cos(a) * 0.5, 1, 0, 0);
+      g.globalAlpha = 0.12 + pulse * 0.06;
+      g.fillStyle = D_LIGHTS[(q.c + this.level) % 5];
+      g.fillRect(-6 * k, -4.5 * k, 12 * k, 9 * k);
+      g.restore();
+    }
+    g.globalCompositeOperation = 'source-over';
+    // the ball itself: rows of mirror tiles that turn
+    const R = 17;
+    g.globalAlpha = 0.8;
+    g.fillStyle = '#8f86ad';
+    g.fillRect(X - 0.5, by, 1, 30 - R);
+    g.fillStyle = '#1a1230';
+    g.beginPath();
+    g.arc(X, Y, R, 0, Math.PI * 2);
+    g.fill();
+    const spin = this.t * 0.35;
+    g.save();
+    g.clip();
+    for (let q = 0; q < 9; q++) {
+      const h = (R * 2) / 9;
+      const off = (q - 4) * h;
+      const lat = Math.asin(off / R);
+      const near = Math.max(0, Math.abs(off) - h / 2);
+      const w = Math.sqrt(R * R - near * near) + 0.6; // the clip rounds off the ends
+      const y = Y + off;
+      const n = 18;
+      const first = Math.floor((spin / (Math.PI * 2)) * n);
+      for (let j = 0; j < n; j++) {
+        const a0 = (j / n) * Math.PI * 2 + spin;
+        const m = Math.atan2(Math.sin(a0), Math.cos(a0));
+        if (Math.abs(m) > Math.PI / 2) continue;
+        const x0 = X + Math.sin(Math.max(m - 0.16, -Math.PI / 2)) * w;
+        const x1 = X + Math.sin(Math.min(m + 0.16, Math.PI / 2)) * w;
+        const hash = Math.sin(j * 12.9898 + q * 78.233) * 43758.5;
+        const v = hash - Math.floor(hash);
+        const light = clamp(0.62 - m * 0.3 - lat * 0.3, 0.1, 1);
+        const flash = Math.sin(this.t * 2.2 + v * 40) > 0.9;
+        g.fillStyle = flash ? '#ffffff' : v > 0.72 ? D_LIGHTS[(j + q + first) % 5] : `rgb(${Math.round(70 + 170 * light * (0.6 + v * 0.4))},${Math.round(62 + 165 * light * (0.6 + v * 0.4))},${Math.round(95 + 160 * light)})`;
+        g.fillRect(x0, y - h / 2, Math.max(0.5, x1 - x0), h - 0.6);
+      }
+    }
+    g.restore();
     g.restore();
   }
 
@@ -10269,16 +10297,16 @@ class DiscoGame {
         const y = this.L.by + (r - D_HID) * D_C;
         // the row blinks and is wiped from the middle to the edges
         const half = Math.min(1, k * 1.15) * (W / 2);
-        g.fillStyle = Math.floor(k * 8) % 2 ? D_AMBER : '#fff3d6';
+        g.fillStyle = Math.floor(k * 8) % 2 ? '#ff3fc8' : '#ffffff';
         g.fillRect(this.L.bx, y + 1, W, D_C - 2);
-        g.fillStyle = '#0d0b10';
+        g.fillStyle = '#0a041a';
         g.fillRect(this.L.bx + W / 2 - half, y, half * 2, D_C);
       }
     }
     // landing flash
     for (const f of this.flashes) {
       if (f.y < D_HID) continue;
-      g.fillStyle = `rgba(255,243,214,${0.45 * (1 - f.t / 0.25)})`;
+      g.fillStyle = `rgba(255,255,255,${0.45 * (1 - f.t / 0.25)})`;
       g.fillRect(this.L.bx + f.x * D_C + 1, this.L.by + (f.y - D_HID) * D_C + 1, D_C - 2, D_C - 2);
     }
     // hard-drop streaks
@@ -10325,12 +10353,19 @@ class DiscoGame {
     }
     g.restore();
 
-    // pilot line round the tube
-    g.globalAlpha = 0.35 + pulse * 0.4;
-    g.strokeStyle = D_AMBER;
-    g.lineWidth = 1;
-    g.strokeRect(this.L.bx - 1.5, this.L.by - 1.5, W + 3, D_BH + 3);
-    g.globalAlpha = 1;
+    // neon tube round the well, breathes with the music
+    const hue = D_LIGHTS[(Math.floor(this.beat / 8) + this.level) % 3];
+    g.save();
+    g.shadowColor = hue;
+    g.shadowBlur = (6 + pulse * 8) * this.scale;
+    g.strokeStyle = hue;
+    g.lineWidth = 2;
+    g.strokeRect(this.L.bx - 3, this.L.by - 3, W + 6, D_BH + 6);
+    g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,0.75)';
+    g.lineWidth = 0.6;
+    g.strokeRect(this.L.bx - 3, this.L.by - 3, W + 6, D_BH + 6);
+    g.restore();
     // the dark tint while paused
     if (this.state === 'paused') {
       g.fillStyle = 'rgba(5,2,12,0.55)';
@@ -10387,7 +10422,7 @@ class DiscoGame {
       const o = 0.5;
       const S = [[x0 + o, 0, x1 - o, 0], [x1, o, x1, m - o], [x1, m + o, x1, h - o], [x0 + o, h, x1 - o, h], [x0, m + o, x0, h - o], [x0, o, x0, m - o], [x0 + o, m, x1 - o, m]];
       for (let q = 0; q < 7; q++) {
-        g.fillStyle = on[q] === '1' ? '#ff4a2e' : 'rgba(255,74,46,0.1)';
+        g.fillStyle = on[q] === '1' ? '#ff6ad5' : 'rgba(255,90,210,0.1)';
         bar(...S[q]);
       }
     }
@@ -10399,16 +10434,16 @@ class DiscoGame {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
-    g.strokeStyle = '#0d0b10';
+    g.strokeStyle = '#0a041a';
     g.lineWidth = size * 0.32;
     g.strokeText(text, x, y, maxW);
-    g.fillStyle = '#7c2a18';
+    g.fillStyle = '#7a1fb0';
     g.fillText(text, x + size * 0.07, y + size * 0.07, maxW);
     g.fillStyle = col;
     g.fillText(text, x, y, maxW);
   }
 
-  drawPanels(g) {
+  drawPanels(g, pulse) {
     const L = this.L;
     const [hx, hy, hw, hh] = L.hold;
     const [nx, ny, nw, nh] = L.next;
@@ -10417,8 +10452,8 @@ class DiscoGame {
     if (!L.side) {
       this.digits(g, this.score, 154, 15, 16, 7);
       if (this.queue.length) this.miniPiece(g, this.queue[0], nx + nw / 2, ny + nh / 2 + dy, 9.5);
-      this.label(g, t('disco.levelN', { n: this.level }), 64, 45, D_AMBER, 7);
-      this.label(g, t('disco.linesN', { n: nf(this.lines) }), 64, 55, D_AMBER, 7);
+      this.label(g, t('disco.levelN', { n: this.level }), 64, 45, D_CYAN, 7);
+      this.label(g, t('disco.linesN', { n: nf(this.lines) }), 64, 55, D_CYAN, 7);
       return;
     }
     this.digits(g, this.score, nx + nw - 5, 31, 18, 7);
@@ -10433,34 +10468,19 @@ class DiscoGame {
       g.font = `700 9px ${D_FONT}`;
       g.textAlign = 'left';
       g.textBaseline = 'middle';
-      g.fillStyle = D_AMBER;
+      g.fillStyle = D_CYAN;
       g.fillText(t('disco.best', { n: nf(this.best) }), nx, 309, nw);
     }
-    // the needle
-    const mid = nx + nw / 2;
-    const a = -Math.PI / 2 - 0.8 + this.vu * 1.6;
-    g.save();
-    g.beginPath();
-    g.rect(nx + 3, 349, nw - 6, 60);
-    g.clip();
-    for (const [o, col, w] of [[1.5, 'rgba(60,30,10,0.3)', 1.6], [0, '#1c120c', 1.2]]) {
-      g.strokeStyle = col;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(mid + o, 416 + o);
-      g.lineTo(mid + o + Math.cos(a) * 53, 416 + o + Math.sin(a) * 53);
-      g.stroke();
+    // equalizer: jumps on the beat and peaks on cleared rows
+    for (let i = 0; i < this.eq.length; i++) {
+      const goal = clamp(0.15 + pulse * 0.4 * (0.6 + 0.4 * Math.sin(i * 1.7 + this.beat * 2.1)) + 0.28 * Math.abs(Math.sin(this.t * 2.6 + i * 0.8)) + this.eqBoost * 0.5, 0, 1);
+      this.eq[i] += (goal - this.eq[i]) * (goal > this.eq[i] ? 0.5 : 0.08);
+      const lit = Math.round(this.eq[i] * 10);
+      for (let j = 0; j < lit; j++) {
+        g.fillStyle = j < 5 ? '#2ad8f5' : j < 8 ? '#9a55ff' : '#ff3fc8';
+        g.fillRect(nx + 6 + i * 10.4, 404 - j * 5.8, 8.6, 3.8);
+      }
     }
-    g.fillStyle = '#1c120c';
-    g.beginPath();
-    g.arc(mid, 414, 9, 0, Math.PI * 2);
-    g.fill();
-    const lamp = this.vu > 0.7 ? '#ff4a2e' : '#7c2a18';
-    g.fillStyle = lamp;
-    g.beginPath();
-    g.arc(nx + nw - 12, 357, 2.6, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
   }
 
   drawFx(g) {
@@ -16652,50 +16672,64 @@ const POSTERS = {
   <rect x="210" y="18" width="260" height="12" rx="6" fill="#000" fill-opacity=".45"/>
   <rect x="210" y="18" width="170" height="12" rx="6" fill="#ff4fd8" filter="url(#ndGlow)"/>
 </svg>`,
-  disco: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-<rect width="320" height="180" fill="#1b1614"/>
-<circle cx="0" cy="180" r="150" fill="none" stroke="#7c2a18" stroke-width="12"/><circle cx="320" cy="0" r="150" fill="none" stroke="#7c2a18" stroke-width="12"/>
-<circle cx="0" cy="180" r="134" fill="none" stroke="#c23f2e" stroke-width="12"/><circle cx="320" cy="0" r="134" fill="none" stroke="#c23f2e" stroke-width="12"/>
-<circle cx="0" cy="180" r="118" fill="none" stroke="#d36c25" stroke-width="12"/><circle cx="320" cy="0" r="118" fill="none" stroke="#d36c25" stroke-width="12"/>
-<circle cx="0" cy="180" r="102" fill="none" stroke="#dba32a" stroke-width="12"/><circle cx="320" cy="0" r="102" fill="none" stroke="#dba32a" stroke-width="12"/>
-<circle cx="0" cy="180" r="86" fill="none" stroke="#2f9e94" stroke-width="12"/><circle cx="320" cy="0" r="86" fill="none" stroke="#2f9e94" stroke-width="12"/>
-<rect x="88" y="-6" width="144" height="192" fill="#0c090a"/><path d="M92 -6V180 M228 -6V180" stroke="#e9b04a" stroke-width="1.5" opacity=".8"/>
-<path d="M112 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M128 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M144 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M160 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M176 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M192 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path d="M208 0V180" stroke="#e9b04a" stroke-width=".5" opacity=".14"/>
-<path fill="#c23f2e" d="M96 164h16v16h-16z"/><path fill="#ea8570" d="M96 164h16l-2.6 2.6h-10.8z"/><path fill="#6e1c17" d="M112 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#6e1c17" opacity=".5" d="M101.5 169.5h5v5h-5z"/>
-<path fill="#c23f2e" d="M112 164h16v16h-16z"/><path fill="#ea8570" d="M112 164h16l-2.6 2.6h-10.8z"/><path fill="#6e1c17" d="M128 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#6e1c17" opacity=".5" d="M117.5 169.5h5v5h-5z"/>
-<path fill="#2f9e94" d="M128 164h16v16h-16z"/><path fill="#7fd0c4" d="M128 164h16l-2.6 2.6h-10.8z"/><path fill="#17595a" d="M144 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#17595a" opacity=".5" d="M133.5 169.5h5v5h-5z"/>
-<path fill="#d36c25" d="M144 164h16v16h-16z"/><path fill="#f0a765" d="M144 164h16l-2.6 2.6h-10.8z"/><path fill="#7c3810" d="M160 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#7c3810" opacity=".5" d="M149.5 169.5h5v5h-5z"/>
-<path fill="#d36c25" d="M160 164h16v16h-16z"/><path fill="#f0a765" d="M160 164h16l-2.6 2.6h-10.8z"/><path fill="#7c3810" d="M176 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#7c3810" opacity=".5" d="M165.5 169.5h5v5h-5z"/>
-<path fill="#d36c25" d="M176 164h16v16h-16z"/><path fill="#f0a765" d="M176 164h16l-2.6 2.6h-10.8z"/><path fill="#7c3810" d="M192 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#7c3810" opacity=".5" d="M181.5 169.5h5v5h-5z"/>
-<path fill="#dba32a" d="M208 164h16v16h-16z"/><path fill="#f3cd6d" d="M208 164h16l-2.6 2.6h-10.8z"/><path fill="#86590f" d="M224 164v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#86590f" opacity=".5" d="M213.5 169.5h5v5h-5z"/>
-<path fill="#c23f2e" d="M96 148h16v16h-16z"/><path fill="#ea8570" d="M96 148h16l-2.6 2.6h-10.8z"/><path fill="#6e1c17" d="M112 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#6e1c17" opacity=".5" d="M101.5 153.5h5v5h-5z"/>
-<path fill="#83498f" d="M112 148h16v16h-16z"/><path fill="#b98ac6" d="M112 148h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M128 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M117.5 153.5h5v5h-5z"/>
-<path fill="#2f9e94" d="M128 148h16v16h-16z"/><path fill="#7fd0c4" d="M128 148h16l-2.6 2.6h-10.8z"/><path fill="#17595a" d="M144 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#17595a" opacity=".5" d="M133.5 153.5h5v5h-5z"/>
-<path fill="#d36c25" d="M144 148h16v16h-16z"/><path fill="#f0a765" d="M144 148h16l-2.6 2.6h-10.8z"/><path fill="#7c3810" d="M160 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#7c3810" opacity=".5" d="M149.5 153.5h5v5h-5z"/>
-<path fill="#6d9238" d="M160 148h16v16h-16z"/><path fill="#a9c46c" d="M160 148h16l-2.6 2.6h-10.8z"/><path fill="#3a531a" d="M176 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#3a531a" opacity=".5" d="M165.5 153.5h5v5h-5z"/>
-<path fill="#6d9238" d="M176 148h16v16h-16z"/><path fill="#a9c46c" d="M176 148h16l-2.6 2.6h-10.8z"/><path fill="#3a531a" d="M192 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#3a531a" opacity=".5" d="M181.5 153.5h5v5h-5z"/>
-<path fill="#dba32a" d="M208 148h16v16h-16z"/><path fill="#f3cd6d" d="M208 148h16l-2.6 2.6h-10.8z"/><path fill="#86590f" d="M224 148v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#86590f" opacity=".5" d="M213.5 153.5h5v5h-5z"/>
-<path fill="#83498f" d="M112 132h16v16h-16z"/><path fill="#b98ac6" d="M112 132h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M128 132v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M117.5 137.5h5v5h-5z"/>
-<path fill="#2f9e94" d="M128 132h16v16h-16z"/><path fill="#7fd0c4" d="M128 132h16l-2.6 2.6h-10.8z"/><path fill="#17595a" d="M144 132v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#17595a" opacity=".5" d="M133.5 137.5h5v5h-5z"/>
-<path fill="#6d9238" d="M144 132h16v16h-16z"/><path fill="#a9c46c" d="M144 132h16l-2.6 2.6h-10.8z"/><path fill="#3a531a" d="M160 132v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#3a531a" opacity=".5" d="M149.5 137.5h5v5h-5z"/>
-<path fill="#6d9238" d="M160 132h16v16h-16z"/><path fill="#a9c46c" d="M160 132h16l-2.6 2.6h-10.8z"/><path fill="#3a531a" d="M176 132v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#3a531a" opacity=".5" d="M165.5 137.5h5v5h-5z"/>
-<path fill="#4562a8" d="M176 132h16v16h-16z"/><path fill="#8aa3d6" d="M176 132h16l-2.6 2.6h-10.8z"/><path fill="#22335f" d="M192 132v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#22335f" opacity=".5" d="M181.5 137.5h5v5h-5z"/>
-<path fill="#83498f" d="M112 116h16v16h-16z"/><path fill="#b98ac6" d="M112 116h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M128 116v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M117.5 121.5h5v5h-5z"/>
-<path fill="#2f9e94" d="M128 116h16v16h-16z"/><path fill="#7fd0c4" d="M128 116h16l-2.6 2.6h-10.8z"/><path fill="#17595a" d="M144 116v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#17595a" opacity=".5" d="M133.5 121.5h5v5h-5z"/>
-<path fill="#4562a8" d="M176 116h16v16h-16z"/><path fill="#8aa3d6" d="M176 116h16l-2.6 2.6h-10.8z"/><path fill="#22335f" d="M192 116v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#22335f" opacity=".5" d="M181.5 121.5h5v5h-5z"/>
-<path fill="#83498f" d="M192 36h16v16h-16z"/><path fill="#b98ac6" d="M192 36h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M208 36v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M197.5 41.5h5v5h-5z"/>
-<path fill="#83498f" d="M192 52h16v16h-16z"/><path fill="#b98ac6" d="M192 52h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M208 52v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M197.5 57.5h5v5h-5z"/>
-<path fill="#83498f" d="M192 68h16v16h-16z"/><path fill="#b98ac6" d="M192 68h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M208 68v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M197.5 73.5h5v5h-5z"/>
-<path fill="#83498f" d="M208 52h16v16h-16z"/><path fill="#b98ac6" d="M208 52h16l-2.6 2.6h-10.8z"/><path fill="#4a2456" d="M224 52v16h-16l2.6 -2.6h10.8v-10.8z"/><path fill="#4a2456" opacity=".5" d="M213.5 57.5h5v5h-5z"/>
-<path d="M88 1H232 M88 5H232 M88 9H232 M88 13H232 M88 17H232 M88 21H232 M88 25H232 M88 29H232 M88 33H232 M88 37H232 M88 41H232 M88 45H232 M88 49H232 M88 53H232 M88 57H232 M88 61H232 M88 65H232 M88 69H232 M88 73H232 M88 77H232 M88 81H232 M88 85H232 M88 89H232 M88 93H232 M88 97H232 M88 101H232 M88 105H232 M88 109H232 M88 113H232 M88 117H232 M88 121H232 M88 125H232 M88 129H232 M88 133H232 M88 137H232 M88 141H232 M88 145H232 M88 149H232 M88 153H232 M88 157H232 M88 161H232 M88 165H232 M88 169H232 M88 173H232 M88 177H232" stroke="#000" stroke-width="1.4" opacity=".28"/>
-<path d="M44 0V32" stroke="#d9cdb8" stroke-width="1.5"/><circle cx="44" cy="56" r="26" fill="#5b5855"/><rect x="30.0" y="30.9" width="0.6" height="6.0" fill="#d9cdb8"/><rect x="31.5" y="30.9" width="3.2" height="6.0" fill="#8d8a86"/><rect x="35.4" y="30.9" width="5.0" height="6.0" fill="#a89c8c"/><rect x="41.2" y="30.9" width="5.6" height="6.0" fill="#fff3d6"/><rect x="47.6" y="30.9" width="5.0" height="6.0" fill="#6f6a66"/><rect x="53.4" y="30.9" width="3.2" height="6.0" fill="#d9cdb8"/><rect x="57.3" y="30.9" width="0.6" height="6.0" fill="#8d8a86"/><rect x="22.8" y="38.1" width="1.3" height="6.0" fill="#a89c8c"/><rect x="24.9" y="38.1" width="5.2" height="6.0" fill="#fff3d6"/><rect x="30.9" y="38.1" width="7.9" height="6.0" fill="#6f6a66"/><rect x="39.6" y="38.1" width="8.8" height="6.0" fill="#d9cdb8"/><rect x="49.2" y="38.1" width="7.9" height="6.0" fill="#8d8a86"/><rect x="57.9" y="38.1" width="5.2" height="6.0" fill="#fff3d6"/><rect x="63.9" y="38.1" width="1.3" height="6.0" fill="#6f6a66"/><rect x="19.4" y="45.4" width="1.7" height="6.0" fill="#6f6a66"/><rect x="21.9" y="45.4" width="6.1" height="6.0" fill="#d9cdb8"/><rect x="28.8" y="45.4" width="9.2" height="6.0" fill="#8d8a86"/><rect x="38.8" y="45.4" width="10.3" height="6.0" fill="#fff3d6"/><rect x="50.0" y="45.4" width="9.2" height="6.0" fill="#6f6a66"/><rect x="60.0" y="45.4" width="6.1" height="6.0" fill="#d9cdb8"/><rect x="66.9" y="45.4" width="1.7" height="6.0" fill="#8d8a86"/><rect x="18.4" y="52.6" width="1.8" height="6.0" fill="#8d8a86"/><rect x="21.0" y="52.6" width="6.4" height="6.0" fill="#fff3d6"/><rect x="28.2" y="52.6" width="9.6" height="6.0" fill="#6f6a66"/><rect x="38.6" y="52.6" width="10.8" height="6.0" fill="#d9cdb8"/><rect x="50.2" y="52.6" width="9.6" height="6.0" fill="#8d8a86"/><rect x="60.6" y="52.6" width="6.4" height="6.0" fill="#a89c8c"/><rect x="67.8" y="52.6" width="1.8" height="6.0" fill="#fff3d6"/><rect x="19.4" y="59.8" width="1.7" height="6.0" fill="#6f6a66"/><rect x="21.9" y="59.8" width="6.1" height="6.0" fill="#d9cdb8"/><rect x="28.8" y="59.8" width="9.2" height="6.0" fill="#8d8a86"/><rect x="38.8" y="59.8" width="10.3" height="6.0" fill="#a89c8c"/><rect x="50.0" y="59.8" width="9.2" height="6.0" fill="#fff3d6"/><rect x="60.0" y="59.8" width="6.1" height="6.0" fill="#6f6a66"/><rect x="66.9" y="59.8" width="1.7" height="6.0" fill="#d9cdb8"/><rect x="22.8" y="67.0" width="1.3" height="6.0" fill="#8d8a86"/><rect x="24.9" y="67.0" width="5.2" height="6.0" fill="#a89c8c"/><rect x="30.9" y="67.0" width="7.9" height="6.0" fill="#fff3d6"/><rect x="39.6" y="67.0" width="8.8" height="6.0" fill="#6f6a66"/><rect x="49.2" y="67.0" width="7.9" height="6.0" fill="#d9cdb8"/><rect x="57.9" y="67.0" width="5.2" height="6.0" fill="#8d8a86"/><rect x="63.9" y="67.0" width="1.3" height="6.0" fill="#fff3d6"/><rect x="30.0" y="74.2" width="0.6" height="6.0" fill="#fff3d6"/><rect x="31.5" y="74.2" width="3.2" height="6.0" fill="#6f6a66"/><rect x="35.4" y="74.2" width="5.0" height="6.0" fill="#d9cdb8"/><rect x="41.2" y="74.2" width="5.6" height="6.0" fill="#8d8a86"/><rect x="47.6" y="74.2" width="5.0" height="6.0" fill="#fff3d6"/><rect x="53.4" y="74.2" width="3.2" height="6.0" fill="#6f6a66"/><rect x="57.3" y="74.2" width="0.6" height="6.0" fill="#d9cdb8"/>
-<g transform="translate(244 122)"><rect width="66" height="46" fill="#0a0708"/><rect x="3" y="3" width="60" height="40" fill="#e7c078"/><path d="M13 27A28 28 0 0 1 40 16" fill="none" stroke="#2a1c12" stroke-width="2"/><path d="M40 16A28 28 0 0 1 53 26" fill="none" stroke="#a82a1c" stroke-width="3"/><path d="M33 43L45 17" stroke="#1c120c" stroke-width="1.6"/><path d="M26 43a7 7 0 0 1 14 0z" fill="#1c120c"/></g></svg>`,
+  disco: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d0a3a"/><stop offset="1" stop-color="#07030f"/></linearGradient>
+    <radialGradient id="dsHalo" cx="340" cy="40" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c77dff" stop-opacity=".45"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="dsB1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4fd8" stop-opacity=".55"/><stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dsB2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34e6ff" stop-opacity=".5"/><stop offset="1" stop-color="#34e6ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="dsB3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd23a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd23a" stop-opacity="0"/></linearGradient>
+    <radialGradient id="dsBall" cx="328" cy="44" r="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#9d9eb8"/><stop offset="1" stop-color="#2a2a3c"/></radialGradient>
+    <linearGradient id="dsGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+    <filter id="dsGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <g id="dsCell"><rect width="30" height="30" rx="6"/><rect width="30" height="30" rx="6" fill="url(#dsGloss)"/><circle cx="7" cy="7" r="2" fill="#fff"/></g>
+  </defs>
+  <rect width="680" height="383" fill="url(#dsBg)"/>
+  <rect width="680" height="383" fill="url(#dsHalo)"/>
+  <g style="mix-blend-mode:screen">
+    <path d="M340 44 L700 300 L640 383 Z" fill="url(#dsB1)" transform="rotate(0 340 44)"/>
+    <path d="M340 44 L-20 260 L20 383 Z" fill="url(#dsB2)"/>
+    <path d="M340 44 L560 383 L470 383 Z" fill="url(#dsB3)"/>
+    <path d="M340 44 L120 383 L40 383 Z" fill="url(#dsB1)"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="70" cy="70" r="3" opacity=".7"/><circle cx="150" cy="130" r="2" opacity=".5"/><circle cx="600" cy="90" r="3" opacity=".7"/>
+    <circle cx="540" cy="160" r="2" opacity=".5"/><circle cx="95" cy="200" r="2.5" opacity=".6"/><circle cx="620" cy="230" r="2" opacity=".5"/>
+    <circle cx="210" cy="60" r="2" opacity=".6"/><circle cx="470" cy="50" r="2.5" opacity=".6"/>
+  </g>
+  <line x1="340" y1="0" x2="340" y2="8" stroke="#ccd" stroke-width="2"/>
+  <circle cx="340" cy="44" r="36" fill="url(#dsBall)"/>
+  <g fill="#fff" opacity=".85">
+    <rect x="318" y="22" width="7" height="7"/><rect x="334" y="30" width="7" height="7" opacity=".6"/><rect x="326" y="46" width="7" height="7" opacity=".7"/>
+    <rect x="346" y="18" width="7" height="7" opacity=".5"/><rect x="310" y="38" width="7" height="7" opacity=".4"/><rect x="352" y="54" width="7" height="7" opacity=".35"/>
+  </g>
+  <g stroke="#1c1c2a" stroke-opacity=".35" stroke-width="1.2"><path d="M306 28H374M304 36H376M304 44H376M304 52H376M306 60H374M312 68H368"/></g>
+  <path d="M376 30 l4 -12 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 Z" fill="#fff" filter="url(#dsGlow)"/>
+  <rect x="245" y="92" width="190" height="282" rx="10" fill="#0a0418" fill-opacity=".9" stroke="#ff4fd8" stroke-width="4" filter="url(#dsGlow)"/>
+  <g>
+    <g fill="#ff3d78"><use href="#dsCell" x="250" y="338"/><use href="#dsCell" x="282" y="338"/><use href="#dsCell" x="282" y="306"/></g>
+    <g fill="#22d8f5"><use href="#dsCell" x="314" y="338"/><use href="#dsCell" x="346" y="338"/><use href="#dsCell" x="378" y="338"/><use href="#dsCell" x="402" y="306"/></g>
+    <g fill="#ffd23a"><use href="#dsCell" x="250" y="306"/><use href="#dsCell" x="250" y="274"/><use href="#dsCell" x="282" y="274"/></g>
+    <g fill="#37e87a"><use href="#dsCell" x="314" y="306"/><use href="#dsCell" x="346" y="306"/><use href="#dsCell" x="346" y="274"/></g>
+    <g fill="#a955ff"><use href="#dsCell" x="378" y="306"/><use href="#dsCell" x="378" y="274"/><use href="#dsCell" x="402" y="274"/></g>
+    <g fill="#ff9330"><use href="#dsCell" x="314" y="274"/><use href="#dsCell" x="314" y="242"/></g>
+    <g fill="#4a7dff" filter="url(#dsGlow)"><use href="#dsCell" x="330" y="140"/><use href="#dsCell" x="362" y="140"/><use href="#dsCell" x="362" y="172"/><use href="#dsCell" x="394" y="172"/></g>
+    <g fill="none" stroke="#4a7dff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 3"><rect x="332" y="212" width="26" height="26" rx="5"/><rect x="364" y="212" width="26" height="26" rx="5"/><rect x="364" y="244" width="26" height="26" rx="5"/><rect x="396" y="244" width="26" height="26" rx="5"/></g>
+  </g>
+  <g transform="translate(130 290)">
+    <circle r="62" fill="#0d0b12" stroke="#ff4fd8" stroke-opacity=".5" stroke-width="2"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".08"><circle r="52"/><circle r="44"/><circle r="36"/><circle r="28"/></g>
+    <path d="M0 0 L50 -30 A58 58 0 0 1 58 -8 Z" fill="#fff" fill-opacity=".1"/>
+    <circle r="18" fill="#ff4fd8"/><circle r="3" fill="#0d0b12"/>
+  </g>
+  <path d="M205 225 L196 290 L160 306" fill="none" stroke="#c9ccdc" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="205" cy="225" r="8" fill="#e8eaf4"/>
+  <g transform="translate(482 370)">
+    <g fill="#37e8b0"><rect x="0" y="-30" width="16" height="10"/><rect x="0" y="-16" width="16" height="10"/><rect x="22" y="-30" width="16" height="10"/><rect x="22" y="-16" width="16" height="10"/><rect x="44" y="-30" width="16" height="10"/><rect x="44" y="-16" width="16" height="10"/><rect x="66" y="-30" width="16" height="10"/><rect x="66" y="-16" width="16" height="10"/><rect x="88" y="-30" width="16" height="10"/><rect x="88" y="-16" width="16" height="10"/><rect x="110" y="-30" width="16" height="10"/><rect x="110" y="-16" width="16" height="10"/><rect x="132" y="-30" width="16" height="10"/><rect x="132" y="-16" width="16" height="10"/><rect x="154" y="-30" width="16" height="10"/><rect x="154" y="-16" width="16" height="10"/></g>
+    <g fill="#ffd23a"><rect x="0" y="-44" width="16" height="10"/><rect x="22" y="-58" width="16" height="10"/><rect x="22" y="-44" width="16" height="10"/><rect x="66" y="-44" width="16" height="10"/><rect x="66" y="-58" width="16" height="10"/><rect x="110" y="-44" width="16" height="10"/><rect x="132" y="-58" width="16" height="10"/><rect x="132" y="-44" width="16" height="10"/><rect x="154" y="-44" width="16" height="10"/></g>
+    <g fill="#ff4f9a"><rect x="22" y="-72" width="16" height="10"/><rect x="66" y="-86" width="16" height="10"/><rect x="66" y="-72" width="16" height="10"/><rect x="132" y="-72" width="16" height="10"/></g>
+  </g>
+</svg>`,
   jetpack: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="pj-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f5a"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient>
