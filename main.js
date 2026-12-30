@@ -30,6 +30,13 @@ const I18N = {
     'app.best': 'Best: {n}',
     'tier.easy': 'Easy',
     'tier.medium': 'Medium',
+    'tier.extreme': "Extreme", 'moto.goal': "Gold: {t}",
+    'moto.gate': "Finish {n} tracks in “{name}” to open this pack.",
+    'moto.flip': "Flip!", 'moto.flips': "Flips: {n}", 'moto.finishShort': "finish",
+    'lvl.e5': "Camel", 'lvl.e6': "Small leap", 'lvl.e7': "Terraces", 'lvl.e8': "Old bridge", 'lvl.e9': "Dunes", 'lvl.e10': "Country cross", 'lvl.m5': "Swing",
+    'lvl.m6': "Islands", 'lvl.m7': "Washboard", 'lvl.m8': "Cliff climb", 'lvl.m9': "Ski jump", 'lvl.m10': "Quarry", 'lvl.h5': "Broken bridge", 'lvl.h6': "Steep stairs",
+    'lvl.h7': "Craters", 'lvl.h8': "Long flight", 'lvl.h9': "Needles", 'lvl.h10': "Canyon", 'lvl.x1': "The wall", 'lvl.x2': "Stepping stones", 'lvl.x3': "Earthquake",
+    'lvl.x4': "Free fall", 'lvl.x5': "Lighthouse", 'lvl.x6': "Whirlpool", 'lvl.x7': "Stratosphere", 'lvl.x8': "Thorns", 'lvl.x9': "Storm", 'lvl.x10': "Last page",
     'tier.hard': 'Hard',
     'common.pause': 'Paused',
     'common.continue': 'Continue',
@@ -54,6 +61,7 @@ const I18N = {
     'merge.name': 'Doubles',
     'merge.desc': 'Slide the tiles with arrows or swipes: equal numbers add up. Reach 2048.',
     'merge.hint': 'Arrows, WASD or swipe — slide · Esc — back to games',
+    'merge.undo': 'Undo', 'merge.next': 'Next',
     'merge.score': 'Score',
     'merge.won': '{n} reached!',
     'merge.wonText': 'You can keep going and score even more.',
@@ -63,7 +71,7 @@ const I18N = {
     'merge.record': ' — a new best!',
 
     'moto.name': 'Motocross',
-    'moto.desc': 'Ride a motorbike over hand-drawn tracks: throttle, brake and lean. 12 tracks from easy to hard.',
+    'moto.desc': "Ride a motorbike across an exercise book: throttle, brake and lean. 40 tracks in four packs, medals for time and a race against your own ghost.",
     'moto.hint': '↑ throttle · ↓ brake · ← → lean · R — restart · Esc — back',
     'moto.tracks': 'Tracks',
     'moto.restart': 'Restart (R)',
@@ -129,6 +137,13 @@ const I18N = {
     'app.best': 'Рекорд: {n}',
     'tier.easy': 'Лёгкие',
     'tier.medium': 'Средние',
+    'tier.extreme': "Экстрим", 'moto.goal': "Золото: {t}",
+    'moto.gate': "Пройди {n} трассы из пака «{name}», чтобы открыть этот.",
+    'moto.flip': "Сальто!", 'moto.flips': "Сальто: {n}", 'moto.finishShort': "финиш",
+    'lvl.e5': "Верблюд", 'lvl.e6': "Первый прыжок", 'lvl.e7': "Террасы", 'lvl.e8': "Старый мост", 'lvl.e9': "Дюны", 'lvl.e10': "Кросс по полям", 'lvl.m5': "Качели",
+    'lvl.m6': "Острова", 'lvl.m7': "Стиральная доска", 'lvl.m8': "На скалу", 'lvl.m9': "Лыжный трамплин", 'lvl.m10': "Карьер", 'lvl.h5': "Сломанный мост", 'lvl.h6': "Крутая лестница",
+    'lvl.h7': "Кратеры", 'lvl.h8': "Долгий полёт", 'lvl.h9': "Иглы", 'lvl.h10': "Каньон", 'lvl.x1': "Стена", 'lvl.x2': "Камни через реку", 'lvl.x3': "Землетрясение",
+    'lvl.x4': "Свободное падение", 'lvl.x5': "Маяк", 'lvl.x6': "Водоворот", 'lvl.x7': "Стратосфера", 'lvl.x8': "Шипы", 'lvl.x9': "Буря", 'lvl.x10': "Последняя страница",
     'tier.hard': 'Сложные',
     'common.pause': 'Пауза',
     'common.continue': 'Продолжить',
@@ -153,6 +168,7 @@ const I18N = {
     'merge.name': 'Удвоение',
     'merge.desc': 'Сдвигай плитки стрелками или свайпом: одинаковые числа складываются. Дойди до 2048.',
     'merge.hint': 'Стрелки, WASD или свайп — сдвиг · Esc — к списку игр',
+    'merge.undo': 'Отменить ход', 'merge.next': 'Дальше',
     'merge.score': 'Счёт',
     'merge.won': 'Есть {n}!',
     'merge.wonText': 'Можно играть дальше и набрать ещё больше.',
@@ -162,7 +178,7 @@ const I18N = {
     'merge.record': ' — это рекорд!',
 
     'moto.name': 'Мотокросс',
-    'moto.desc': 'Проведи мотоцикл по нарисованным трассам: газ, тормоз и наклоны. 12 трасс от лёгких до сложных.',
+    'moto.desc': "Мотоцикл мчится по тетрадному листу: газ, тормоз и наклоны. 40 трасс в четырёх паках, медали за время и гонка с собственным призраком.",
     'moto.hint': '↑ газ · ↓ тормоз · ← → наклон · R — заново · Esc — назад',
     'moto.tracks': 'Трассы',
     'moto.restart': 'Заново (R)',
@@ -228,6 +244,13 @@ const I18N = {
     'app.best': 'Рекорд: {n}',
     'tier.easy': 'Легкі',
     'tier.medium': 'Середні',
+    'tier.extreme': "Екстрим", 'moto.goal': "Золото: {t}",
+    'moto.gate': "Пройди {n} траси з паку «{name}», щоб відкрити цей.",
+    'moto.flip': "Сальто!", 'moto.flips': "Сальто: {n}", 'moto.finishShort': "фініш",
+    'lvl.e5': "Верблюд", 'lvl.e6': "Перший стрибок", 'lvl.e7': "Тераси", 'lvl.e8': "Старий міст", 'lvl.e9': "Дюни", 'lvl.e10': "Крос полями", 'lvl.m5': "Гойдалка",
+    'lvl.m6': "Острови", 'lvl.m7': "Пральна дошка", 'lvl.m8': "На скелю", 'lvl.m9': "Лижний трамплін", 'lvl.m10': "Кар’єр", 'lvl.h5': "Зламаний міст", 'lvl.h6': "Круті сходи",
+    'lvl.h7': "Кратери", 'lvl.h8': "Довгий політ", 'lvl.h9': "Голки", 'lvl.h10': "Каньйон", 'lvl.x1': "Стіна", 'lvl.x2': "Каміння через річку", 'lvl.x3': "Землетрус",
+    'lvl.x4': "Вільне падіння", 'lvl.x5': "Маяк", 'lvl.x6': "Вир", 'lvl.x7': "Стратосфера", 'lvl.x8': "Шипи", 'lvl.x9': "Буря", 'lvl.x10': "Остання сторінка",
     'tier.hard': 'Складні',
     'common.pause': 'Пауза',
     'common.continue': 'Продовжити',
@@ -252,6 +275,7 @@ const I18N = {
     'merge.name': 'Подвоєння',
     'merge.desc': 'Зсувай плитки стрілками або свайпом: однакові числа додаються. Дійди до 2048.',
     'merge.hint': 'Стрілки, WASD або свайп — зсув · Esc — до списку ігор',
+    'merge.undo': 'Скасувати хід', 'merge.next': 'Далі',
     'merge.score': 'Рахунок',
     'merge.won': 'Є {n}!',
     'merge.wonText': 'Можна грати далі й набрати ще більше.',
@@ -261,7 +285,7 @@ const I18N = {
     'merge.record': ' — це рекорд!',
 
     'moto.name': 'Мотокрос',
-    'moto.desc': 'Проведи мотоцикл намальованими трасами: газ, гальмо й нахили. 12 трас від легких до складних.',
+    'moto.desc': "Мотоцикл мчить аркушем зошита: газ, гальмо й нахили. 40 трас у чотирьох паках, медалі за час і гонка з власним привидом.",
     'moto.hint': '↑ газ · ↓ гальмо · ← → нахил · R — заново · Esc — назад',
     'moto.tracks': 'Траси',
     'moto.restart': 'Заново (R)',
@@ -327,6 +351,13 @@ const I18N = {
     'app.best': 'Rekord: {n}',
     'tier.easy': 'Leicht',
     'tier.medium': 'Mittel',
+    'tier.extreme': "Extrem", 'moto.goal': "Gold: {t}",
+    'moto.gate': "Schaffe {n} Strecken aus „{name}“, um dieses Paket zu öffnen.",
+    'moto.flip': "Salto!", 'moto.flips': "Saltos: {n}", 'moto.finishShort': "Ziel",
+    'lvl.e5': "Kamel", 'lvl.e6': "Kleiner Sprung", 'lvl.e7': "Terrassen", 'lvl.e8': "Alte Brücke", 'lvl.e9': "Dünen", 'lvl.e10': "Feldcross", 'lvl.m5': "Schaukel",
+    'lvl.m6': "Inseln", 'lvl.m7': "Waschbrett", 'lvl.m8': "Klippe", 'lvl.m9': "Skischanze", 'lvl.m10': "Steinbruch", 'lvl.h5': "Kaputte Brücke", 'lvl.h6': "Steile Treppe",
+    'lvl.h7': "Krater", 'lvl.h8': "Langer Flug", 'lvl.h9': "Nadeln", 'lvl.h10': "Schlucht", 'lvl.x1': "Die Wand", 'lvl.x2': "Trittsteine", 'lvl.x3': "Erdbeben",
+    'lvl.x4': "Freier Fall", 'lvl.x5': "Leuchtturm", 'lvl.x6': "Strudel", 'lvl.x7': "Stratosphäre", 'lvl.x8': "Dornen", 'lvl.x9': "Sturm", 'lvl.x10': "Letzte Seite",
     'tier.hard': 'Schwer',
     'common.pause': 'Pause',
     'common.continue': 'Weiter',
@@ -351,6 +382,7 @@ const I18N = {
     'merge.name': 'Verdoppeln',
     'merge.desc': 'Schiebe die Kacheln mit Pfeilen oder Wischen: gleiche Zahlen addieren sich. Erreiche 2048.',
     'merge.hint': 'Pfeile, WASD oder Wischen — schieben · Esc — zur Spieleliste',
+    'merge.undo': 'Rückgängig', 'merge.next': 'Nächste',
     'merge.score': 'Punkte',
     'merge.won': '{n} geschafft!',
     'merge.wonText': 'Du kannst weiterspielen und noch mehr holen.',
@@ -360,7 +392,7 @@ const I18N = {
     'merge.record': ' — neuer Rekord!',
 
     'moto.name': 'Motocross',
-    'moto.desc': 'Fahr ein Motorrad über gezeichnete Strecken: Gas, Bremse und Gewicht verlagern. 12 Strecken von leicht bis schwer.',
+    'moto.desc': "Mit dem Motorrad übers Schulheft: Gas, Bremse, Gewicht verlagern. 40 Strecken in vier Paketen, Medaillen für die Zeit und ein Rennen gegen deinen Geist.",
     'moto.hint': '↑ Gas · ↓ Bremse · ← → kippen · R — neu · Esc — zurück',
     'moto.tracks': 'Strecken',
     'moto.restart': 'Neu starten (R)',
@@ -426,6 +458,13 @@ const I18N = {
     'app.best': 'Record : {n}',
     'tier.easy': 'Faciles',
     'tier.medium': 'Moyens',
+    'tier.extreme': "Extrêmes", 'moto.goal': "Or : {t}",
+    'moto.gate': "Termine {n} pistes du pack « {name} » pour ouvrir celui-ci.",
+    'moto.flip': "Salto !", 'moto.flips': "Saltos : {n}", 'moto.finishShort': "arrivée",
+    'lvl.e5': "Chameau", 'lvl.e6': "Petit saut", 'lvl.e7': "Terrasses", 'lvl.e8': "Vieux pont", 'lvl.e9': "Dunes", 'lvl.e10': "Cross des champs", 'lvl.m5': "Balançoire",
+    'lvl.m6': "Îles", 'lvl.m7': "Tôle ondulée", 'lvl.m8': "La falaise", 'lvl.m9': "Tremplin à ski", 'lvl.m10': "Carrière", 'lvl.h5': "Pont cassé", 'lvl.h6': "Escalier raide",
+    'lvl.h7': "Cratères", 'lvl.h8': "Long vol", 'lvl.h9': "Aiguilles", 'lvl.h10': "Canyon", 'lvl.x1': "Le mur", 'lvl.x2': "Pierres du gué", 'lvl.x3': "Séisme",
+    'lvl.x4': "Chute libre", 'lvl.x5': "Le phare", 'lvl.x6': "Tourbillon", 'lvl.x7': "Stratosphère", 'lvl.x8': "Épines", 'lvl.x9': "Tempête", 'lvl.x10': "Dernière page",
     'tier.hard': 'Difficiles',
     'common.pause': 'Pause',
     'common.continue': 'Continuer',
@@ -450,6 +489,7 @@ const I18N = {
     'merge.name': 'Doublons',
     'merge.desc': 'Fais glisser les tuiles avec les flèches ou en balayant : les nombres égaux s’additionnent. Atteins 2048.',
     'merge.hint': 'Flèches, WASD ou balayage — glisser · Échap — liste des jeux',
+    'merge.undo': 'Annuler', 'merge.next': 'Suivant',
     'merge.score': 'Score',
     'merge.won': '{n} atteint !',
     'merge.wonText': 'Tu peux continuer et marquer encore plus.',
@@ -459,7 +499,7 @@ const I18N = {
     'merge.record': ' — nouveau record !',
 
     'moto.name': 'Motocross',
-    'moto.desc': 'Pilote une moto sur des pistes dessinées : gaz, frein et inclinaison. 12 pistes, des faciles aux difficiles.',
+    'moto.desc': "Une moto file sur une page de cahier : gaz, frein et inclinaison. 40 pistes en quatre packs, des médailles au chrono et une course contre ton fantôme.",
     'moto.hint': '↑ gaz · ↓ frein · ← → pencher · R — recommencer · Échap — retour',
     'moto.tracks': 'Pistes',
     'moto.restart': 'Recommencer (R)',
@@ -525,6 +565,13 @@ const I18N = {
     'app.best': 'Récord: {n}',
     'tier.easy': 'Fáciles',
     'tier.medium': 'Intermedios',
+    'tier.extreme': "Extremas", 'moto.goal': "Oro: {t}",
+    'moto.gate': "Completa {n} pistas de «{name}» para abrir este paquete.",
+    'moto.flip': "¡Mortal!", 'moto.flips': "Mortales: {n}", 'moto.finishShort': "meta",
+    'lvl.e5': "Camello", 'lvl.e6': "Salto pequeño", 'lvl.e7': "Terrazas", 'lvl.e8': "Puente viejo", 'lvl.e9': "Dunas", 'lvl.e10': "Cross de campo", 'lvl.m5': "Columpio",
+    'lvl.m6': "Islas", 'lvl.m7': "Tabla de lavar", 'lvl.m8': "El risco", 'lvl.m9': "Salto de esquí", 'lvl.m10': "Cantera", 'lvl.h5': "Puente roto", 'lvl.h6': "Escalera empinada",
+    'lvl.h7': "Cráteres", 'lvl.h8': "Vuelo largo", 'lvl.h9': "Agujas", 'lvl.h10': "Cañón", 'lvl.x1': "El muro", 'lvl.x2': "Piedras del río", 'lvl.x3': "Terremoto",
+    'lvl.x4': "Caída libre", 'lvl.x5': "El faro", 'lvl.x6': "Remolino", 'lvl.x7': "Estratosfera", 'lvl.x8': "Espinas", 'lvl.x9': "Tormenta", 'lvl.x10': "Última página",
     'tier.hard': 'Difíciles',
     'common.pause': 'Pausa',
     'common.continue': 'Continuar',
@@ -549,6 +596,7 @@ const I18N = {
     'merge.name': 'Dobles',
     'merge.desc': 'Desliza las fichas con las flechas o deslizando: los números iguales se suman. Llega a 2048.',
     'merge.hint': 'Flechas, WASD o deslizar — mover · Esc — lista de juegos',
+    'merge.undo': 'Deshacer', 'merge.next': 'Siguiente',
     'merge.score': 'Puntos',
     'merge.won': '¡{n} conseguido!',
     'merge.wonText': 'Puedes seguir jugando y sumar aún más.',
@@ -558,7 +606,7 @@ const I18N = {
     'merge.record': ' — ¡nuevo récord!',
 
     'moto.name': 'Motocross',
-    'moto.desc': 'Conduce una moto por pistas dibujadas: acelerar, frenar e inclinarse. 12 pistas de fáciles a difíciles.',
+    'moto.desc': "Una moto recorre una hoja de cuaderno: acelerar, frenar e inclinarse. 40 pistas en cuatro paquetes, medallas por tiempo y carrera contra tu fantasma.",
     'moto.hint': '↑ acelerar · ↓ frenar · ← → inclinar · R — reiniciar · Esc — atrás',
     'moto.tracks': 'Pistas',
     'moto.restart': 'Reiniciar (R)',
@@ -1434,25 +1482,27 @@ const T_SPACING = 86;
 const B_SPEED = 62;
 
 const BIRD_BODY = [
-  '......KKKKKK.....',
-  '....KKDDBBWWKK...',
-  '...KDDBBBWWWWWK..',
-  '..KDBBBBBWWWKKWK.',
-  '.KBBBBBBBWWWKKWK.',
-  '.KBBBBBBBBWWWWWK.',
-  'KBBBBBBBBBKKKKKKK',
-  'KBBBBBBBBKOOOOOOK',
-  'KLBBBBBBBBKRRRRK.',
-  '.KLLBBBBBBBKKKK..',
-  '..KKLLLLLLLK.....',
-  '....KKKKKKK......',
+  '......KKKKKK......',
+  '....KKDDDDBBKK....',
+  '...KDDDBBBBBWWK...',
+  '..KDDBBBBBBWWWWK..',
+  '..KBBBBBBBBWWKWK..',
+  '.KBBBBBBBBBWWKWKKK',
+  '.KBBBBBBBOOOWWKYYK',
+  'KKBBBBBBOOOOOOKKYK',
+  'KNBBBBBOOOOOOOOKK.',
+  '.KKBBBBOOOOOOOOK..',
+  '...KKBBSOOOOOOK...',
+  '.....KKSSSSSKK....',
+  '.......KKKKK......',
 ];
 const BIRD_WINGS = [
-  ['KKKKK.', 'KWWWWK', 'KWWWWK', '.KKKK.'],
-  ['.KKK..', 'KWWWK.', 'KWWWWK', '.KKKKK'],
-  ['KKKKK.', 'KWWWWK', '.KWWWK', '..KKK.'],
+  ['.KKKK..', 'KNNNNK.', 'KDNNNNK', '.KKKKK.'],
+  ['.KK....', 'KDNK...', 'KDNNKK.', '.KDNNNK', '..KKKK.'],
+  ['.KKKKK.', 'KNNNNNK', 'KDNNNK.', 'KDNKK..', '.KK....'],
 ];
-const BIRD_PAL = { K: '#1b1f3b', B: '#4dabf7', L: '#1c7ed6', D: '#a5d8ff', W: '#ffffff', O: '#ff922b', R: '#e8590c' };
+// a robin: slate back, orange breast, white face
+const BIRD_PAL = { K: '#2a1f2d', B: '#5f7ba6', D: '#8fb0d4', N: '#435a82', W: '#ffffff', O: '#f4793a', S: '#cf5526', Y: '#ffc93c' };
 
 const PIXEL_DIGITS = [
   ['.##.', '#..#', '#..#', '#..#', '#..#', '.##.'],
@@ -1469,14 +1519,49 @@ const PIXEL_DIGITS = [
 
 const BIRD_THEMES = {
   day: {
-    sky: ['#4ec0e9', '#5ac6ec', '#66ccef', '#73d2f1', '#80d8f3', '#8ddef5', '#9ae4f7', '#a7eaf9'],
-    far: '#b8e3d0', hill: '#86c97a', hillTop: '#6fb565', tree: '#3f8f45', trunk: '#7a4b2a', cloud: '#ffffff', sun: '#fff3b0', stars: false,
+    sky: ['#66c7ea', '#8ad9f0', '#b9ecf2', '#e4f7ea'], peak: '#8fb9d6', peakLit: '#b3d3e6', snow: '#f4fbff',
+    pine: '#5fa39a', pineLit: '#76b8a8', near: '#3f8a6a', nearLit: '#57a57a', cloud: '#ffffff', cloudLow: '#d8f1f7', sun: '#fff6c8', stars: false,
   },
   dusk: {
-    sky: ['#2b2d6e', '#3d3a85', '#5a4699', '#7d519f', '#a75b9b', '#d0698f', '#f08a7e', '#f8a978'],
-    far: '#8a6f9e', hill: '#5b6f8f', hillTop: '#4a5c7a', tree: '#2f3f5c', trunk: '#3b2b3f', cloud: '#f6c1c8', sun: '#ffe8a3', stars: true,
+    sky: ['#4b3f86', '#8a5597', '#e07f86', '#ffc08a'], peak: '#7d5f97', peakLit: '#a57ba6', snow: '#ffd9c9',
+    pine: '#5a4c7c', pineLit: '#6f5d8d', near: '#3a3a62', nearLit: '#4c4c78', cloud: '#ffd3c2', cloudLow: '#e79f9f', sun: '#fff0b8', stars: false,
+  },
+  night: {
+    sky: ['#0f1a3c', '#182a55', '#24416f', '#3a6487'], peak: '#2a456b', peakLit: '#385a80', snow: '#a9c6dd',
+    pine: '#1f3a58', pineLit: '#294a68', near: '#16293f', nearLit: '#203a52', cloud: '#4b6d92', cloudLow: '#34557a', sun: '#f3f3dc', stars: true,
   },
 };
+
+const pixelTexts = new Map();
+
+/** Text as crisp pixels, two per art pixel: drawn once, then thresholded so nothing is blurred. */
+function pixelText(str, size, fill, stroke) {
+  const key = [str, size, fill, stroke].join('|');
+  if (pixelTexts.has(key)) return pixelTexts.get(key);
+  const font = `900 ${size}px "Trebuchet MS", "Arial Black", Verdana, sans-serif`;
+  const m = pixelCanvas(1, 1).getContext('2d');
+  m.font = font;
+  const w = Math.ceil(m.measureText(str).width) + 8;
+  const h = Math.ceil(size * 1.35) + 8;
+  const mask = pixelCanvas(w, h);
+  const g = mask.getContext('2d');
+  g.font = font;
+  g.textBaseline = 'middle';
+  g.fillText(str, 4, h / 2);
+  const px = g.getImageData(0, 0, w, h).data;
+  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 110;
+  const out = pixelCanvas(w, h);
+  const o = out.getContext('2d');
+  o.fillStyle = stroke;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) if (on(x, y)) o.fillRect(x - 2, y - 2, 5, 6);
+  }
+  o.fillStyle = fill;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (on(x, y)) o.fillRect(x, y, 1, 1);
+  if (pixelTexts.size > 80) pixelTexts.clear();
+  pixelTexts.set(key, out);
+  return out;
+}
 
 function pixelCanvas(w, h) {
   const cv = document.createElement('canvas');
@@ -1520,7 +1605,7 @@ class BirdGame {
     this.b = this.buf.getContext('2d');
     this.frames = BIRD_WINGS.map((wing, i) => {
       const cv = pixelSprite(BIRD_BODY, BIRD_PAL);
-      cv.getContext('2d').drawImage(pixelSprite(wing, BIRD_PAL), 1, [5, 3, 6][i]);
+      cv.getContext('2d').drawImage(pixelSprite(wing, BIRD_PAL), 1, [6, 4, 7][i]);
       return cv;
     });
     this.scale = 1;
@@ -1597,7 +1682,7 @@ class BirdGame {
   }
 
   reset() {
-    const theme = Math.random() < 0.7 ? 'day' : 'dusk';
+    const theme = ['day', 'day', 'dusk', 'night'][Math.floor(Math.random() * 4)];
     if (theme !== this.themeName) {
       this.themeName = theme;
       this.buildArt(BIRD_THEMES[theme]);
@@ -1615,116 +1700,172 @@ class BirdGame {
     this.flash = 0;
     this.shake = 0;
     this.overT = 0;
+    this.bits = [];
+    this.popT = 1;
   }
 
   /* ----- art, built once per theme ----- */
 
   buildArt(th) {
-    // sky with sun or moon and stars
+    // sky: four tones joined by ordered dithering
     this.sky = pixelCanvas(BW, B_GROUND);
     let g = this.sky.getContext('2d');
-    const band = Math.ceil(B_GROUND / th.sky.length);
-    th.sky.forEach((col, i) => {
-      g.fillStyle = col;
-      g.fillRect(0, i * band, BW, band);
-    });
-    if (th.stars) {
-      g.fillStyle = '#ffffff';
-      for (let i = 0; i < 40; i++) g.fillRect((i * 53) % BW, (i * 29) % 90, 1, 1);
-    }
-    g.fillStyle = th.sun;
-    for (let y = -8; y <= 8; y++) {
-      const half = Math.round(Math.sqrt(64 - y * y));
-      g.fillRect(112 - half, 34 + y, half * 2, 1);
-    }
-
-    // far hills, near hills with trees (both loop every 2 × BW)
-    const loop = BW * 2;
-    this.far = pixelCanvas(loop, 70);
-    g = this.far.getContext('2d');
-    g.fillStyle = th.far;
-    for (let x = 0; x < loop; x++) {
-      const h = Math.round(34 + 12 * Math.sin((x / loop) * Math.PI * 6) + 6 * Math.sin((x / loop) * Math.PI * 14));
-      g.fillRect(x, 70 - h, 1, h);
-    }
-    this.hills = pixelCanvas(loop, 50);
-    g = this.hills.getContext('2d');
-    for (let x = 0; x < loop; x++) {
-      const h = Math.round(18 + 7 * Math.sin((x / loop) * Math.PI * 4) + 4 * Math.sin((x / loop) * Math.PI * 10));
-      g.fillStyle = th.hill;
-      g.fillRect(x, 50 - h, 1, h);
-      g.fillStyle = th.hillTop;
-      g.fillRect(x, 50 - h, 1, 1);
-      if (x % 23 === 7) {
-        const ty = 50 - h - 8;
-        g.fillStyle = th.tree;
-        g.fillRect(x - 1, ty, 3, 2);
-        g.fillRect(x - 2, ty + 2, 5, 2);
-        g.fillRect(x - 3, ty + 4, 7, 2);
-        g.fillStyle = th.trunk;
-        g.fillRect(x, ty + 6, 1, 3);
-      }
-    }
-    this.clouds = pixelCanvas(loop, 40);
-    g = this.clouds.getContext('2d');
-    g.fillStyle = th.cloud;
-    for (const [cx, cy, w] of [[20, 10, 22], [110, 22, 30], [190, 6, 18], [250, 26, 26]]) {
-      g.fillRect(cx, cy + 4, w, 4);
-      g.fillRect(cx + 3, cy + 1, w - 8, 3);
-      g.fillRect(cx + 7, cy - 1, w / 3, 2);
-    }
-
-    // brick tower texture and stone cap
-    this.brick = pixelCanvas(T_W, 260);
-    g = this.brick.getContext('2d');
-    for (let y = 0; y < 260; y++) {
-      const off = Math.floor(y / 4) % 2 ? 5 : 0;
-      for (let x = 0; x < T_W; x++) {
-        const mortar = y % 4 === 3 || (x + off) % 10 === 9;
-        g.fillStyle = mortar ? '#8f3a24' : x < 3 ? '#e3825a' : x > T_W - 4 ? '#a9472c' : '#c85f3d';
+    const M4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (let y = 0; y < B_GROUND; y++) {
+      const f = clamp((y / B_GROUND) * 3.4 - 0.2, 0, 2.999);
+      const i = Math.floor(f);
+      const k = clamp((f - i - 0.3) / 0.4, 0, 1);
+      for (let x = 0; x < BW; x++) {
+        g.fillStyle = th.sky[k * 16 > M4[(y % 4) * 4 + (x % 4)] + 0.5 ? i + 1 : i];
         g.fillRect(x, y, 1, 1);
       }
     }
-    g.fillStyle = '#5c2414';
-    g.fillRect(0, 0, 1, 260);
-    g.fillRect(T_W - 1, 0, 1, 260);
-    this.cap = pixelCanvas(T_W + 6, 8);
-    g = this.cap.getContext('2d');
-    g.fillStyle = '#3d4652';
-    g.fillRect(0, 0, T_W + 6, 8);
-    g.fillStyle = '#a3b0bf';
-    g.fillRect(1, 1, T_W + 4, 6);
-    g.fillStyle = '#cfd8e3';
-    g.fillRect(1, 1, T_W + 4, 2);
-    g.fillStyle = '#7d8a99';
-    g.fillRect(1, 6, T_W + 4, 1);
-    for (let x = 5; x < T_W + 4; x += 8) g.fillRect(x, 3, 1, 3);
+    if (th.stars) {
+      for (let i = 0; i < 46; i++) {
+        g.fillStyle = i % 5 ? '#9db8d8' : '#ffffff';
+        g.fillRect(Math.floor(jetHash(i) * BW), Math.floor(jetHash(i + 60) * 110), 1, 1);
+      }
+    }
+    g.fillStyle = th.sun;
+    for (let y = -11; y <= 11; y++) {
+      const half = Math.round(Math.sqrt(125 - y * y));
+      g.fillRect(108 - half, 44 + y, half * 2, 1);
+    }
+    if (th.stars) {
+      g.fillStyle = '#d5d6bd';
+      g.fillRect(102, 39, 4, 3);
+      g.fillRect(110, 46, 3, 3);
+      g.fillRect(105, 50, 2, 2);
+    }
 
-    // ground tile (repeats every 12 px)
-    this.ground = pixelCanvas(BW + 12, BH - B_GROUND);
+    const loop = BW * 2;
+    // clouds
+    this.clouds = pixelCanvas(loop, 60);
+    g = this.clouds.getContext('2d');
+    for (const [cx, cy, s] of [[24, 18, 1], [104, 38, 0.7], [170, 12, 1.2], [246, 34, 0.9]]) {
+      const puff = (col, dy) => {
+        g.fillStyle = col;
+        for (const [dx, oy, r] of [[-12, 2, 5], [-4, -2, 8], [6, 0, 7], [14, 3, 4]]) {
+          const rr = Math.round(r * s);
+          for (let y = -rr; y <= rr; y++) {
+            const yy = Math.round(cy + oy * s + y + dy);
+            if (yy > cy + 6 * s + dy) continue;
+            const half = Math.round(Math.sqrt(rr * rr - y * y));
+            g.fillRect(Math.round(cx + dx * s) - half, yy, half * 2, 1);
+          }
+        }
+      };
+      puff(th.cloudLow, 2);
+      puff(th.cloud, 0);
+    }
+
+    // snowy peaks: lit left faces, dark right faces
+    this.far = pixelCanvas(loop, 90);
+    g = this.far.getContext('2d');
+    const peaks = [[20, 52, 44], [78, 70, 58], [128, 44, 40], [180, 62, 52], [236, 78, 60], [284, 50, 42]];
+    for (const [px, h, w] of peaks) {
+      for (const shift of [-loop, 0, loop]) {
+        for (let y = 0; y < h; y++) {
+          const half = Math.round((y / h) * w * 0.62 + jetHash(px + y * 3) * 1.6);
+          const X = px + shift;
+          const ridge = X + Math.round(Math.sin(y * 0.35 + px) * 2 + y * 0.12);
+          const snow = y < h * 0.26 + (jetHash(px * 3 + y) * 5 - 2);
+          g.fillStyle = snow ? th.snow : th.peakLit;
+          g.fillRect(X - half, 90 - h + y, Math.max(0, ridge - X + half), 1);
+          g.fillStyle = snow && y < h * 0.2 ? th.peakLit : th.peak;
+          g.fillRect(ridge, 90 - h + y, Math.max(0, X + half - ridge), 1);
+        }
+      }
+    }
+
+    // two rows of firs
+    const firs = (H, col, lit, step, min, max, seed) => {
+      const cv = pixelCanvas(loop, H);
+      const c = cv.getContext('2d');
+      c.fillStyle = col;
+      c.fillRect(0, H - 10, loop, 10);
+      for (let i = 0; i < loop / step; i++) {
+        const x0 = i * step + Math.floor(jetHash(i + seed) * step * 0.7);
+        const h = Math.round(min + jetHash(i * 5 + seed) * (max - min));
+        for (const shift of [-loop, 0, loop]) {
+          for (let y = 0; y < h; y++) {
+            const tier = (y % 7) / 7;
+            const half = Math.round(((y / h) * 0.75 + tier * 0.25) * h * 0.3);
+            c.fillStyle = col;
+            c.fillRect(x0 + shift - half, H - 6 - h + y, half * 2 + 1, 1);
+            c.fillStyle = lit;
+            if (half > 1) c.fillRect(x0 + shift - half, H - 6 - h + y, Math.max(1, Math.round(half * 0.6)), 1);
+          }
+        }
+      }
+      return cv;
+    };
+    this.pines = firs(56, th.pine, th.pineLit, 9, 18, 36, 3);
+    this.hills = firs(40, th.near, th.nearLit, 13, 16, 30, 40);
+
+    // bamboo: three stalks tied together, joints every 15 px
+    this.brick = pixelCanvas(T_W, 260);
+    g = this.brick.getContext('2d');
+    const tones = ['#c8e86a', '#a4d44a', '#7dbb38', '#5b9a2e', '#437a28'];
+    for (let y = 0; y < 260; y++) {
+      for (let x = 0; x < T_W; x++) {
+        const k = Math.min(2, Math.floor(x / 8));
+        const u = x - k * 8;
+        const j = (y + k * 5) % 15;
+        let col = u === 0 || u === 7 ? '#2f5622' : tones[[0, 0, 1, 2, 3, 4][clamp(u - 1, 0, 5)]];
+        if (u > 0 && u < 7) {
+          if (j === 0) col = '#2f5622';
+          else if (j === 1) col = '#e2f3a0';
+          else if (j === 14) col = '#5b9a2e';
+        }
+        g.fillStyle = col;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    // rope binding at the open end
+    this.cap = pixelCanvas(T_W + 6, 10);
+    g = this.cap.getContext('2d');
+    g.fillStyle = '#4a2c17';
+    g.fillRect(0, 0, T_W + 6, 10);
+    for (let y = 1; y < 9; y++) {
+      for (let x = 1; x < T_W + 5; x++) {
+        const w = (x + y * 2) % 6;
+        g.fillStyle = y % 3 === 0 ? '#9a6230' : w < 2 ? '#f3cf86' : w < 5 ? '#dba656' : '#b77c3c';
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+    this.leaf = pixelSprite(['.......KK', '....KKKGK', '.KKKLLGGK', 'KLLLGGGK.', '.KKKKKK..'], { K: '#2f5622', L: '#a4d44a', G: '#6fb034' });
+
+    // meadow edge over soil with pebbles; repeats every 24 px
+    this.ground = pixelCanvas(BW + 24, BH - B_GROUND);
     g = this.ground.getContext('2d');
-    g.fillStyle = '#ded08a';
-    g.fillRect(0, 0, BW + 12, BH - B_GROUND);
-    g.fillStyle = '#c9b46a';
-    for (let x = 0; x < BW + 12; x += 6) {
-      g.fillRect(x + 2, 12, 2, 1);
-      g.fillRect(x + 4, 20, 1, 1);
-      g.fillRect(x, 28, 2, 1);
+    const gh = BH - B_GROUND;
+    for (let x = 0; x < BW + 24; x++) {
+      const u = x % 24;
+      const blade = [6, 7, 9, 8, 6, 7, 8, 10, 8, 7, 6, 8, 9, 7, 6, 7, 9, 10, 8, 6, 7, 8, 7, 6][u];
+      for (let y = 0; y < gh; y++) {
+        let col = '#a9713f';
+        if (y > 24) col = '#8f5c33';
+        if (y < blade + 2) col = '#6b4526';
+        if (y < blade) col = y < 2 ? '#c4ea6b' : y < 5 ? '#8ed04b' : '#5fae3c';
+        g.fillStyle = col;
+        g.fillRect(x, y, 1, 1);
+      }
     }
-    g.fillStyle = '#6cc644';
-    g.fillRect(0, 0, BW + 12, 6);
-    g.fillStyle = '#9be36b';
-    g.fillRect(0, 0, BW + 12, 1);
-    g.fillStyle = '#4fa832';
-    for (let x = 0; x < BW + 12; x += 6) {
-      g.fillRect(x, 2, 3, 1);
-      g.fillRect(x + 1, 3, 3, 1);
-      g.fillRect(x + 2, 4, 3, 1);
+    for (let x = 0; x < BW + 24; x += 24) {
+      for (const [dx, dy, w, h2, c] of [[3, 16, 5, 3, '#c99561'], [14, 20, 3, 2, '#c99561'], [9, 29, 6, 3, '#74492a'], [19, 32, 4, 2, '#b07a49'], [1, 34, 3, 2, '#74492a']]) {
+        g.fillStyle = c;
+        g.fillRect(x + dx, dy, w, h2);
+        g.fillStyle = 'rgba(255,240,200,0.35)';
+        g.fillRect(x + dx, dy, w - 1, 1);
+      }
+      g.fillStyle = '#ffffff';
+      g.fillRect(x + 11, 1, 1, 1);
+      g.fillRect(x + 10, 2, 3, 1);
+      g.fillRect(x + 11, 3, 1, 1);
+      g.fillStyle = '#ffc93c';
+      g.fillRect(x + 11, 2, 1, 1);
     }
-    g.fillStyle = '#3a7d25';
-    g.fillRect(0, 6, BW + 12, 1);
-    g.fillStyle = '#b89a50';
-    g.fillRect(0, 7, BW + 12, 1);
   }
 
   /* ----- play ----- */
@@ -1735,6 +1876,7 @@ class BirdGame {
       this.vy = B_FLAP;
       this.flapT = 0;
       this.rot = -0.42;
+      for (let i = 0; i < 3; i++) this.bits.push({ x: B_X - 6 + i * 2, y: this.y + 5, vx: -20 - i * 14, vy: 26 + i * 6, g: -30, t: 0, max: 0.28, c: '#ffffff', s: 2 });
     } else if (this.state === 'over' && this.overT > 0.6) {
       this.reset();
     }
@@ -1751,6 +1893,11 @@ class BirdGame {
     this.state = 'dying';
     this.flash = 1;
     this.shake = 0.3;
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 30 + Math.random() * 70;
+      this.bits.push({ x: B_X, y: this.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, g: 90, t: 0, max: 0.7 + Math.random() * 0.5, c: ['#8fb0d4', '#f4793a', '#ffffff'][i % 3], s: 2 });
+    }
     if (this.score > this.best) {
       this.best = this.score;
       this.newBest = true;
@@ -1760,6 +1907,14 @@ class BirdGame {
 
   update(dt) {
     this.t += dt;
+    this.popT += dt;
+    for (const p of this.bits) {
+      p.t += dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    this.bits = this.bits.filter((p) => p.t < p.max);
     this.flash = Math.max(0, this.flash - dt * 4);
     this.shake = Math.max(0, this.shake - dt);
     const floor = B_GROUND - B_R;
@@ -1799,6 +1954,7 @@ class BirdGame {
       if (!tw.passed && tw.x + T_W / 2 < B_X) {
         tw.passed = true;
         this.score++;
+        this.popT = 0;
       }
     }
 
@@ -1819,8 +1975,8 @@ class BirdGame {
       const hitBody =
         circleHitsRect(B_X, this.y, B_R, tw.x, -40, T_W, top + 40) ||
         circleHitsRect(B_X, this.y, B_R, tw.x, bottom, T_W, B_GROUND - bottom) ||
-        circleHitsRect(B_X, this.y, B_R, tw.x - 3, top - 8, T_W + 6, 8) ||
-        circleHitsRect(B_X, this.y, B_R, tw.x - 3, bottom, T_W + 6, 8);
+        circleHitsRect(B_X, this.y, B_R, tw.x - 3, top - 10, T_W + 6, 10) ||
+        circleHitsRect(B_X, this.y, B_R, tw.x - 3, bottom, T_W + 6, 10);
       if (hitBody) {
         this.hit();
         return;
@@ -1840,9 +1996,10 @@ class BirdGame {
       b.drawImage(img, -off, y);
       b.drawImage(img, loop - off, y);
     };
-    layer(this.clouds, 0.08, 40);
-    layer(this.far, 0.15, B_GROUND - 70);
-    layer(this.hills, 0.35, B_GROUND - 50);
+    layer(this.far, 0.06, B_GROUND - 112);
+    layer(this.clouds, 0.12, 46);
+    layer(this.pines, 0.22, B_GROUND - 54);
+    layer(this.hills, 0.4, B_GROUND - 34);
 
     for (const tw of this.towers) {
       const x = Math.round(tw.x);
@@ -1850,14 +2007,26 @@ class BirdGame {
       const bottom = tw.gapY + T_GAP / 2;
       b.drawImage(this.brick, 0, 260 - top, T_W, top, x, 0, T_W, top);
       b.drawImage(this.brick, 0, 0, T_W, B_GROUND - bottom, x, bottom, T_W, B_GROUND - bottom);
-      b.drawImage(this.cap, x - 3, top - 8);
+      b.drawImage(this.cap, x - 3, top - 10);
       b.drawImage(this.cap, x - 3, bottom);
+      // a few leaves, each pair in its own place
+      const h = jetHash(tw.gapY * 7 + 3);
+      b.drawImage(this.leaf, x + T_W - 1, Math.round(bottom + 26 + h * 20));
+      b.drawImage(this.leaf, x + T_W - 1, Math.round(top - 40 - h * 14));
+      b.save();
+      b.scale(-1, 1);
+      b.drawImage(this.leaf, -x - 1, Math.round(bottom + 44 + h * 10));
+      b.restore();
     }
 
-    b.drawImage(this.ground, -Math.floor(this.scroll % 12), B_GROUND);
+    b.drawImage(this.ground, -Math.floor(this.scroll % 24), B_GROUND);
+    for (const p of this.bits) {
+      b.fillStyle = p.c;
+      b.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+    }
     this.drawBird(b);
 
-    if (this.state === 'playing' || this.state === 'paused' || this.state === 'dying') this.digits(b, this.score, BW / 2, 22, 2, true);
+    if (this.state === 'playing' || this.state === 'paused' || this.state === 'dying') this.digits(b, this.score, BW / 2, this.popT < 0.1 ? 18 : 20, 3, true);
     if (this.state === 'over') this.drawBoard(b);
     if (this.flash > 0) {
       b.fillStyle = 'rgba(255,255,255,' + this.flash.toFixed(2) + ')';
@@ -1886,7 +2055,7 @@ class BirdGame {
     b.save();
     b.translate(B_X, Math.round(this.y));
     b.rotate(rot);
-    b.drawImage(img, -9, -6);
+    b.drawImage(img, -9, -7);
     b.restore();
   }
 
@@ -1959,22 +2128,17 @@ class BirdGame {
   }
 
   label(str, x, y, size, fill, stroke) {
-    const g = this.g;
-    g.font = `800 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.lineWidth = Math.max(2, size / 3.5);
-    g.strokeStyle = stroke || '#3b2b20';
-    g.strokeText(str, x, y);
-    g.fillStyle = fill || '#ffffff';
-    g.fillText(str, x, y);
+    // long translations shrink to the width of the picture
+    let px = Math.max(10, Math.round(size * 2));
+    let cv = pixelText(str, px, fill || '#ffffff', stroke || '#2a1f2d');
+    while (cv.width / 2 > BW - 6 && px > 9) cv = pixelText(str, --px, fill || '#ffffff', stroke || '#2a1f2d');
+    this.g.drawImage(cv, Math.round((x - cv.width / 4) * 2) / 2, Math.round((y - cv.height / 4) * 2) / 2, cv.width / 2, cv.height / 2);
   }
 
   drawTexts() {
     const cx = BW / 2;
     if (this.state === 'ready') {
-      this.label(t('plane.ready'), cx, BH * 0.25, 17, '#ffd43b');
+      this.label(t('plane.ready'), cx, BH * 0.24, 15, '#ffd43b');
       this.label(t('plane.start'), cx, BH * 0.56, 8.5, '#ffffff');
       if (this.best) this.label(t('app.best', { n: this.best }), cx, BH * 0.63, 7.5, '#ffffff');
     } else if (this.state === 'paused') {
@@ -2011,6 +2175,7 @@ const KEY_DIRS = {
 };
 const GOAL = 2048;
 const SLIDE_MS = 110;
+const MERGE_UNDOS = 3;
 
 class MergeGame {
   constructor(host, ctx) {
@@ -2027,7 +2192,17 @@ class MergeGame {
     el('div', 'mg2-score-label', box, t('merge.score'));
     this.scoreEl = el('div', 'mg2-score-value', box, '0');
     mgMusic.toggleButton(this.top);
-    const restart = el('button', 'mg2-restart mod-cta', this.top, t('common.newGame'));
+    this.goalEl = el('div', 'mg2-goal', this.top);
+    this.undoBtn = el('button', 'mg2-undo', this.top);
+    this.undoBtn.setAttribute('aria-label', t('merge.undo'));
+    this.undoBtn.title = t('merge.undo') + ' (Z)';
+    setIcon(el('span', 'mg2-undo-icon', this.undoBtn), 'undo-2');
+    this.undoN = el('span', null, this.undoBtn);
+    this.undoBtn.addEventListener('click', () => {
+      this.undo();
+      this.wrap.focus({ preventScroll: true });
+    });
+    const restart = el('button', 'mg2-restart', this.top, t('common.newGame'));
     restart.addEventListener('click', () => {
       this.newGame();
       this.wrap.focus({ preventScroll: true });
@@ -2049,6 +2224,11 @@ class MergeGame {
         e.preventDefault();
         const btn = this.overlay.querySelector('button');
         if (btn) btn.click();
+        return;
+      }
+      if (e.code === 'KeyZ') {
+        e.preventDefault();
+        this.undo();
         return;
       }
       const dir = KEY_DIRS[e.code];
@@ -2101,14 +2281,16 @@ class MergeGame {
   }
 
   resize() {
-    const cw = this.wrap.clientWidth;
-    const ch = this.wrap.clientHeight - this.top.offsetHeight - 12;
+    // 28: the padding of the table around the tray
+    const cw = this.wrap.clientWidth - 28;
+    if (cw <= 0) return;
+    this.top.style.width = Math.min(cw, 460) + 'px';
+    const ch = this.wrap.clientHeight - this.top.offsetHeight - 42;
     const size = Math.floor(Math.min(cw, ch, 460));
     if (size <= 0) return;
     this.board.style.width = size + 'px';
     this.board.style.height = size + 'px';
     this.board.style.setProperty('--size', size + 'px');
-    this.top.style.width = size + 'px';
   }
 
   inside(x, y) {
@@ -2134,8 +2316,31 @@ class MergeGame {
     this.clear();
     this.score = 0;
     this.won = false;
+    this.undos = MERGE_UNDOS;
+    this.past = [];
     this.spawn();
     this.spawn();
+    this.showScore();
+    this.save();
+  }
+
+  values() {
+    const out = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) out.push(this.cells[y][x] ? this.cells[y][x].v : 0);
+    return out;
+  }
+
+  /** Takes the last move back; three times per game. */
+  undo() {
+    if (this.pending) this.finish();
+    if (!this.undos || !this.past.length || this.overlayKind === 'win') return;
+    const p = this.past.pop();
+    this.undos--;
+    this.clear();
+    p.cells.forEach((v, i) => {
+      if (v) this.addTile(i % N, Math.floor(i / N), v, false);
+    });
+    this.score = p.score;
     this.showScore();
     this.save();
   }
@@ -2150,6 +2355,8 @@ class MergeGame {
     });
     this.score = Number(s.score) || 0;
     this.won = !!s.won;
+    this.undos = Number.isInteger(s.undos) ? s.undos : MERGE_UNDOS;
+    this.past = [];
     this.showScore();
     if (!this.canMove()) this.showOverlay('over');
     return true;
@@ -2160,9 +2367,7 @@ class MergeGame {
       this.ctx.saveState(null);
       return;
     }
-    const cells = [];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) cells.push(this.cells[y][x] ? this.cells[y][x].v : 0);
-    this.ctx.saveState({ cells, score: this.score, won: this.won });
+    this.ctx.saveState({ cells: this.values(), score: this.score, won: this.won, undos: this.undos });
   }
 
   addTile(x, y, v, appear) {
@@ -2197,6 +2402,8 @@ class MergeGame {
   move(dir) {
     if (this.overlayKind) return;
     this.finish();
+    if (this.overlayKind) return;
+    const before = { cells: this.values(), score: this.score };
     const v = DIRS[dir];
     const xs = [0, 1, 2, 3];
     const ys = [0, 1, 2, 3];
@@ -2242,8 +2449,14 @@ class MergeGame {
     }
     if (!moved) return;
 
+    this.past.push(before);
+    if (this.past.length > MERGE_UNDOS) this.past.shift();
     this.score += gained;
     this.showScore();
+    if (gained) {
+      const f = el('span', 'mg2-gain', this.scoreEl.parentElement, '+' + gained);
+      f.addEventListener('animationend', () => f.remove());
+    }
     this.pending = { merged: [...merged], gone };
     this.timer = setTimeout(() => this.finish(), SLIDE_MS);
   }
@@ -2260,8 +2473,10 @@ class MergeGame {
       this.look(t);
       void t.el.offsetWidth;
       t.el.classList.add('mg2-pop');
+      if (t.v >= 32) this.chips(t);
     }
     this.spawn();
+    this.showScore();
 
     if (!this.won && merged.some((t) => t.v >= GOAL)) {
       this.won = true;
@@ -2270,6 +2485,21 @@ class MergeGame {
       this.showOverlay('over');
     }
     this.save();
+  }
+
+  /** Glaze chips fly off a merged tile; bigger numbers throw more. */
+  chips(t) {
+    const n = Math.min(14, 2 + Math.log2(t.v));
+    for (let i = 0; i < n; i++) {
+      const c = el('i', 'mg2-chip ' + (t.v <= GOAL ? 'mg2-v' + t.v : 'mg2-vbig'), this.layer);
+      const a = (i / n) * Math.PI * 2 + Math.random();
+      const d = 0.09 + Math.random() * 0.08;
+      c.style.setProperty('--x', t.x);
+      c.style.setProperty('--y', t.y);
+      c.style.setProperty('--dx', `calc(var(--size) * ${(Math.cos(a) * d).toFixed(3)})`);
+      c.style.setProperty('--dy', `calc(var(--size) * ${(Math.sin(a) * d).toFixed(3)})`);
+      c.addEventListener('animationend', () => c.remove());
+    }
   }
 
   canMove() {
@@ -2285,7 +2515,15 @@ class MergeGame {
   }
 
   showScore() {
-    this.scoreEl.textContent = String(this.score);
+    this.scoreEl.textContent = nf(this.score);
+    // the next tile worth reaching
+    const top = Math.max(4, ...this.values());
+    this.goalEl.className = 'mg2-goal ' + (top * 2 <= GOAL ? 'mg2-v' + top * 2 : 'mg2-vbig');
+    this.goalEl.replaceChildren();
+    el('span', 'mg2-goal-label', this.goalEl, t('merge.next'));
+    el('span', 'mg2-tile-in', this.goalEl, String(top * 2));
+    this.undoN.textContent = String(this.undos);
+    this.undoBtn.disabled = !this.undos || !this.past.length;
     if (this.score > this.best) {
       this.best = this.score;
       this.ctx.saveBest(this.best);
@@ -2316,6 +2554,12 @@ class MergeGame {
         this.newGame();
         this.wrap.focus({ preventScroll: true });
       });
+      if (this.undos && this.past.length) {
+        el('button', null, b, t('merge.undo')).addEventListener('click', () => {
+          this.undo();
+          this.wrap.focus({ preventScroll: true });
+        });
+      }
     }
   }
 
@@ -2647,43 +2891,155 @@ function fmtTime(sec) {
 
 // Levels. Pieces: flat len · slope len rise · hill len height · curve len rise ·
 // bumps len height count · step rise · stairs count width rise · gap len rise.
-// Rise is upwards; negative goes down.
+// Rise is upwards; negative goes down. par: seconds for gold and silver, taken from
+// the fastest ride a search over the bike physics could find (×1.25 and ×1.75).
 const MOTO_TIERS = [
   {
     key: 'easy',
     levels: [
-      { id: 'e1', track: [['flat', 300], ['hill', 400, 40], ['flat', 200], ['hill', 500, 60], ['flat', 200], ['curve', 300, -40], ['flat', 200]] },
-      { id: 'e2', track: [['flat', 200], ['hill', 300, 50], ['hill', 320, 70], ['hill', 400, 90], ['flat', 150], ['hill', 320, -60], ['flat', 150], ['hill', 360, 80], ['flat', 200]] },
-      { id: 'e3', track: [['flat', 200], ['bumps', 600, 12, 8], ['flat', 150], ['bumps', 500, 20, 6], ['flat', 200], ['hill', 400, 50], ['flat', 100], ['bumps', 400, 26, 4], ['flat', 150]] },
-      { id: 'e4', track: [['flat', 200], ['curve', 500, 150], ['flat', 100], ['curve', 400, 120], ['flat', 150], ['curve', 600, -270], ['flat', 200]] },
+      { id: 'e1', par: [4.6, 7], track: [['flat', 300], ['hill', 400, 40], ['flat', 200], ['hill', 500, 60], ['flat', 200], ['curve', 300, -40], ['flat', 200]] },
+      { id: 'e2', par: [4.7, 7.1], track: [['flat', 200], ['hill', 300, 50], ['hill', 320, 70], ['hill', 400, 90], ['flat', 150], ['hill', 320, -60], ['flat', 150], ['hill', 360, 80], ['flat', 200]] },
+      { id: 'e3', par: [5.4, 8.2], track: [['flat', 200], ['bumps', 600, 12, 8], ['flat', 150], ['bumps', 500, 20, 6], ['flat', 200], ['hill', 400, 50], ['flat', 100], ['bumps', 400, 26, 4], ['flat', 150]] },
+      { id: 'e4', par: [4.7, 7.1], track: [['flat', 200], ['curve', 500, 150], ['flat', 100], ['curve', 400, 120], ['flat', 150], ['curve', 600, -270], ['flat', 200]] },
+      { id: 'e5', par: [4.3, 6.6], track: [['flat', 250], ['hill', 260, 45], ['hill', 260, 45], ['flat', 200], ['hill', 260, 55], ['hill', 260, 55], ['flat', 200], ['curve', 400, -80], ['hill', 300, 60], ['hill', 300, 70], ['flat', 200]] },
+      { id: 'e7', par: [5.1, 7.7], track: [['flat', 250], ['step', -40], ['flat', 260], ['step', -50], ['flat', 260], ['curve', 350, 110], ['flat', 200], ['step', -60], ['flat', 300], ['curve', 300, 90], ['flat', 150], ['step', -70], ['flat', 250]] },
+      { id: 'e6', par: [6.1, 9], track: [['flat', 350], ['slope', 180, 35], ['gap', 90, -25], ['slope', 200, -10], ['flat', 300], ['slope', 180, 40], ['gap', 110, -30], ['slope', 200, -10], ['flat', 250], ['hill', 360, 50], ['flat', 150], ['slope', 180, 40], ['gap', 120, -40], ['flat', 250]] },
+      { id: 'e8', par: [4.9, 7.5], track: [['flat', 300], ['gap', 40, 0], ['flat', 90], ['gap', 40, 0], ['flat', 90], ['gap', 44, 0], ['flat', 90], ['gap', 44, 0], ['flat', 200], ['hill', 360, 50], ['flat', 200], ['gap', 48, 0], ['flat', 80], ['gap', 48, 0], ['flat', 80], ['gap', 52, 0], ['flat', 80], ['gap', 52, 0], ['flat', 200]] },
+      { id: 'e9', par: [6.2, 9.2], track: [['flat', 200], ['hill', 500, 100], ['hill', 420, 80], ['bumps', 400, 14, 5], ['hill', 520, 120], ['curve', 300, -60], ['hill', 400, 90], ['hill', 360, -60], ['flat', 200]] },
+      { id: 'e10', par: [7.7, 11.3], track: [['flat', 250], ['bumps', 400, 16, 5], ['slope', 180, 45], ['gap', 130, -35], ['slope', 200, -10], ['flat', 200], ['curve', 400, 130], ['flat', 120], ['step', -60], ['flat', 250], ['step', -70], ['flat', 250], ['hill', 420, 90], ['gap', 50, 0], ['flat', 100], ['gap', 50, 0], ['flat', 200], ['hill', 400, 80], ['flat', 200]] },
     ],
   },
   {
     key: 'medium',
     levels: [
-      { id: 'm1', track: [['flat', 350], ['slope', 200, 50], ['gap', 140, -30], ['slope', 200, -20], ['flat', 200], ['hill', 400, 70], ['flat', 150], ['slope', 180, 55], ['gap', 170, -35], ['slope', 200, -20], ['flat', 200]] },
-      { id: 'm2', track: [['flat', 250], ['stairs', 5, 90, 12], ['flat', 120], ['stairs', 5, 80, -24], ['flat', 200], ['stairs', 6, 70, 13], ['flat', 150], ['curve', 400, -100], ['flat', 150], ['stairs', 4, 110, -30], ['flat', 200]] },
-      { id: 'm3', track: [['flat', 200], ['curve', 300, -150], ['flat', 80], ['curve', 320, 150], ['flat', 150], ['curve', 260, -180], ['curve', 280, 180], ['flat', 150], ['curve', 300, -200], ['flat', 60], ['curve', 300, 160], ['flat', 200]] },
-      { id: 'm4', track: [['flat', 300], ['slope', 160, 45], ['gap', 170, -40], ['slope', 160, -25], ['flat', 250], ['slope', 160, 55], ['gap', 210, -50], ['slope', 160, -25], ['flat', 200], ['hill', 300, 60], ['flat', 200]] },
+      { id: 'm1', par: [5.2, 7.8], track: [['flat', 350], ['slope', 200, 50], ['gap', 140, -30], ['slope', 200, -20], ['flat', 200], ['hill', 400, 70], ['flat', 150], ['slope', 180, 55], ['gap', 170, -35], ['slope', 200, -20], ['flat', 200]] },
+      { id: 'm2', par: [7.1, 10.5], track: [['flat', 250], ['stairs', 5, 90, 12], ['flat', 120], ['stairs', 5, 80, -24], ['flat', 200], ['stairs', 6, 70, 13], ['flat', 150], ['curve', 400, -100], ['flat', 150], ['stairs', 4, 110, -30], ['flat', 200]] },
+      { id: 'm3', par: [4.2, 6.4], track: [['flat', 200], ['curve', 300, -150], ['flat', 80], ['curve', 320, 150], ['flat', 150], ['curve', 260, -180], ['curve', 280, 180], ['flat', 150], ['curve', 300, -200], ['flat', 60], ['curve', 300, 160], ['flat', 200]] },
+      { id: 'm4', par: [5.2, 7.8], track: [['flat', 300], ['slope', 160, 45], ['gap', 170, -40], ['slope', 160, -25], ['flat', 250], ['slope', 160, 55], ['gap', 210, -50], ['slope', 160, -25], ['flat', 200], ['hill', 300, 60], ['flat', 200]] },
+      { id: 'm5', par: [4.8, 7.3], track: [['flat', 220], ['curve', 300, -140], ['curve', 300, 140], ['curve', 280, -150], ['curve', 280, 150], ['flat', 100], ['curve', 260, -160], ['curve', 260, 120], ['flat', 60], ['curve', 300, -120], ['curve', 260, 160], ['flat', 220]] },
+      { id: 'm6', par: [6.1, 9], track: [['flat', 400], ['slope', 150, 40], ['gap', 130, -20], ['flat', 240], ['gap', 90, -10], ['flat', 260], ['gap', 110, -20], ['flat', 280], ['slope', 140, 40], ['gap', 150, -30], ['flat', 260], ['gap', 110, -25], ['flat', 260], ['gap', 120, -25], ['flat', 300]] },
+      { id: 'm8', par: [7.8, 11.5], track: [['flat', 280], ['curve', 280, 150], ['flat', 160], ['curve', 260, 160], ['flat', 160], ['curve', 250, 170], ['flat', 200], ['step', -90], ['flat', 280], ['curve', 240, 170], ['flat', 180], ['curve', 700, -330], ['flat', 260]] },
+      { id: 'm7', par: [6.7, 9.9], track: [['flat', 220], ['bumps', 800, 18, 10], ['flat', 150], ['bumps', 560, 24, 6], ['curve', 300, -60], ['bumps', 640, 18, 8], ['flat', 120], ['bumps', 480, 32, 4], ['flat', 220]] },
+      { id: 'm10', par: [7.2, 10.6], track: [['flat', 260], ['stairs', 5, 90, 13], ['flat', 140], ['step', -90], ['flat', 280], ['slope', 160, 55], ['gap', 180, -50], ['slope', 200, -20], ['flat', 200], ['bumps', 500, 26, 6], ['curve', 280, -140], ['curve', 280, 150], ['flat', 140], ['slope', 160, 55], ['gap', 190, -60], ['flat', 260], ['stairs', 4, 100, -26], ['flat', 220]] },
+      { id: 'm9', par: [5.3, 8], track: [['flat', 200], ['curve', 320, 120], ['flat', 80], ['curve', 700, -300], ['flat', 60], ['curve', 200, 50], ['gap', 210, -70], ['slope', 260, -60], ['flat', 350], ['curve', 320, 140], ['flat', 80], ['curve', 600, -260], ['flat', 60], ['curve', 180, 50], ['gap', 230, -80], ['slope', 260, -60], ['flat', 300]] },
     ],
   },
   {
     key: 'hard',
     levels: [
-      { id: 'h1', track: [['flat', 200], ['hill', 460, 110], ['flat', 60], ['hill', 440, 130], ['flat', 60], ['hill', 380, -100], ['flat', 60], ['hill', 500, 160], ['flat', 150], ['curve', 320, -100], ['flat', 60], ['hill', 440, 150], ['flat', 200]] },
-      { id: 'h2', track: [['flat', 250], ['step', -80], ['flat', 220], ['step', -120], ['flat', 250], ['curve', 400, 170], ['flat', 120], ['step', -110], ['flat', 220], ['curve', 320, 130], ['step', -150], ['flat', 300]] },
-      { id: 'h3', track: [['flat', 250], ['slope', 140, 60], ['slope', 50, -60], ['slope', 140, 60], ['slope', 50, -60], ['flat', 80], ['slope', 140, 70], ['slope', 50, -70], ['slope', 140, 70], ['slope', 50, -70], ['flat', 120], ['slope', 130, 75], ['slope', 45, -75], ['flat', 250]] },
-      { id: 'h4', track: [['flat', 250], ['bumps', 400, 22, 5], ['slope', 180, 55], ['gap', 200, -75], ['slope', 160, -10], ['flat', 160], ['stairs', 5, 85, 12], ['flat', 120], ['curve', 300, -180], ['curve', 280, 200], ['flat', 120], ['step', -140], ['flat', 320], ['hill', 460, 130], ['slope', 170, 60], ['gap', 220, -90], ['slope', 200, -10], ['flat', 200]] },
+      { id: 'h1', par: [5.2, 7.8], track: [['flat', 200], ['hill', 460, 110], ['flat', 60], ['hill', 440, 130], ['flat', 60], ['hill', 380, -100], ['flat', 60], ['hill', 500, 160], ['flat', 150], ['curve', 320, -100], ['flat', 60], ['hill', 440, 150], ['flat', 200]] },
+      { id: 'h2', par: [3.6, 5.6], track: [['flat', 250], ['step', -80], ['flat', 220], ['step', -120], ['flat', 250], ['curve', 400, 170], ['flat', 120], ['step', -110], ['flat', 220], ['curve', 320, 130], ['step', -150], ['flat', 300]] },
+      { id: 'h3', par: [4.7, 7.1], track: [['flat', 250], ['slope', 140, 60], ['slope', 50, -60], ['slope', 140, 60], ['slope', 50, -60], ['flat', 80], ['slope', 140, 70], ['slope', 50, -70], ['slope', 140, 70], ['slope', 50, -70], ['flat', 120], ['slope', 130, 75], ['slope', 45, -75], ['flat', 250]] },
+      { id: 'h9', par: [5.9, 8.9], track: [['flat', 260], ['slope', 90, 45], ['slope', 45, -45], ['slope', 90, 55], ['slope', 45, -55], ['flat', 140], ['slope', 100, 65], ['slope', 40, -65], ['flat', 90], ['slope', 100, 70], ['slope', 40, -70], ['flat', 90], ['slope', 90, 70], ['slope', 40, -70], ['slope', 100, 65], ['slope', 50, -65], ['flat', 120], ['slope', 100, 80], ['slope', 40, -80], ['flat', 240]] },
+      { id: 'h7', par: [5.3, 8], track: [['flat', 240], ['hill', 380, -95], ['flat', 60], ['hill', 360, -100], ['flat', 50], ['hill', 340, -100], ['flat', 120], ['hill', 360, 120], ['hill', 360, -105], ['flat', 60], ['hill', 340, -110], ['flat', 80], ['hill', 320, -105], ['flat', 240]] },
+      { id: 'h5', par: [6.2, 9.2], track: [['flat', 350], ['gap', 60, 0], ['flat', 90], ['gap', 65, 0], ['flat', 90], ['gap', 70, 0], ['flat', 100], ['gap', 75, 10], ['flat', 110], ['gap', 75, 10], ['flat', 120], ['gap', 80, -10], ['flat', 200], ['curve', 240, 80], ['gap', 130, -50], ['flat', 160], ['gap', 80, 0], ['flat', 110], ['gap', 85, 0], ['flat', 110], ['gap', 90, -10], ['flat', 260]] },
+      { id: 'h10', par: [6.2, 9.2], track: [['flat', 300], ['curve', 360, -220], ['flat', 80], ['curve', 300, 190], ['gap', 130, -60], ['flat', 240], ['curve', 260, -160], ['curve', 260, 190], ['flat', 140], ['step', -160], ['flat', 300], ['slope', 170, 65], ['gap', 230, -90], ['slope', 220, -30], ['flat', 200], ['stairs', 6, 60, 14], ['flat', 140], ['curve', 500, -300], ['curve', 220, 70], ['gap', 260, -120], ['slope', 260, -50], ['flat', 260]] },
+      { id: 'h8', par: [8.7, 12.7], track: [['flat', 450], ['slope', 200, 65], ['gap', 220, -70], ['slope', 280, -50], ['flat', 340], ['slope', 200, 75], ['gap', 240, -80], ['slope', 300, -60], ['flat', 400], ['curve', 260, 90], ['gap', 260, -110], ['slope', 320, -70], ['flat', 420], ['slope', 180, 70], ['gap', 250, -100], ['slope', 300, -40], ['flat', 260]] },
+      { id: 'h6', par: [8.9, 13.1], track: [['flat', 260], ['stairs', 6, 60, 14], ['flat', 140], ['stairs', 6, 52, 15], ['flat', 160], ['step', -120], ['flat', 280], ['stairs', 8, 48, 14], ['flat', 120], ['stairs', 5, 80, -34], ['flat', 200], ['stairs', 7, 44, 15], ['flat', 160], ['step', -100], ['flat', 280]] },
+      { id: 'h4', par: [8.9, 13.1], track: [['flat', 250], ['bumps', 400, 22, 5], ['slope', 180, 55], ['gap', 200, -75], ['slope', 160, -10], ['flat', 160], ['stairs', 5, 85, 12], ['flat', 120], ['curve', 300, -180], ['curve', 280, 200], ['flat', 120], ['step', -140], ['flat', 320], ['hill', 460, 130], ['slope', 170, 60], ['gap', 220, -90], ['slope', 200, -10], ['flat', 200]] },
+    ],
+  },
+  {
+    key: 'extreme',
+    levels: [
+      { id: 'x2', par: [6.2, 9.2], track: [['flat', 420], ['slope', 140, 50], ['gap', 130, -20], ['flat', 190], ['gap', 95, -10], ['flat', 190], ['gap', 100, -10], ['flat', 200], ['gap', 110, -20], ['flat', 220], ['slope', 120, 40], ['gap', 140, -40], ['flat', 200], ['gap', 100, 0], ['flat', 200], ['gap', 110, -10], ['flat', 280]] },
+      { id: 'x1', par: [9.2, 13.4], track: [['flat', 300], ['curve', 240, 180], ['flat', 160], ['curve', 230, 185], ['flat', 160], ['curve', 220, 185], ['flat', 170], ['step', -150], ['flat', 300], ['curve', 220, 195], ['flat', 170], ['step', -190], ['flat', 320], ['curve', 210, 195], ['flat', 260]] },
+      { id: 'x4', par: [3.7, 5.7], track: [['flat', 260], ['step', -180], ['flat', 320], ['step', -220], ['flat', 340], ['curve', 280, 190], ['flat', 120], ['step', -240], ['flat', 360], ['curve', 260, 180], ['flat', 110], ['step', -200], ['slope', 200, -60], ['flat', 320], ['step', -250], ['flat', 360]] },
+      { id: 'x6', par: [7.1, 10.5], track: [['flat', 240], ['curve', 250, -190], ['curve', 250, 180], ['flat', 90], ['curve', 240, -190], ['curve', 240, 180], ['flat', 90], ['curve', 230, -190], ['curve', 240, 190], ['flat', 120], ['hill', 400, 150], ['flat', 60], ['hill', 380, -150], ['flat', 90], ['hill', 400, 160], ['flat', 60], ['hill', 360, -140], ['flat', 240]] },
+      { id: 'x8', par: [7.4, 11], track: [['flat', 260], ['slope', 80, 65], ['slope', 30, -65], ['flat', 110], ['slope', 80, 70], ['slope', 30, -70], ['flat', 100], ['slope', 80, 75], ['slope', 30, -75], ['slope', 90, 75], ['slope', 35, -75], ['flat', 120], ['slope', 80, 80], ['slope', 25, -80], ['flat', 100], ['slope', 80, 85], ['slope', 30, -85], ['slope', 80, 70], ['slope', 30, -70], ['flat', 120], ['slope', 85, 95], ['slope', 30, -95], ['flat', 260]] },
+      { id: 'x7', par: [8.6, 12.5], track: [['flat', 500], ['slope', 180, 80], ['gap', 280, -100], ['slope', 320, -80], ['flat', 460], ['slope', 180, 85], ['gap', 290, -110], ['slope', 320, -60], ['flat', 460], ['curve', 240, 100], ['gap', 310, -150], ['slope', 320, -80], ['flat', 480], ['slope', 170, 80], ['gap', 300, -130], ['slope', 320, -70], ['flat', 280]] },
+      { id: 'x9', par: [9.9, 14.5], track: [['flat', 260], ['curve', 240, 180], ['gap', 110, -40], ['flat', 200], ['step', -120], ['flat', 200], ['gap', 90, 0], ['flat', 120], ['gap', 100, -10], ['flat', 200], ['stairs', 7, 42, 15], ['flat', 120], ['gap', 130, -60], ['flat', 220], ['curve', 230, -180], ['curve', 220, 200], ['flat', 110], ['step', -180], ['flat', 300], ['slope', 90, 70], ['slope', 35, -70], ['flat', 110], ['slope', 90, 75], ['slope', 35, -75], ['flat', 260]] },
+      { id: 'x3', par: [4.7, 7.1], track: [['flat', 240], ['bumps', 720, 34, 7], ['flat', 120], ['bumps', 600, 40, 5], ['curve', 280, -120], ['bumps', 700, 28, 8], ['flat', 120], ['bumps', 520, 50, 4], ['curve', 280, 130], ['bumps', 500, 40, 4], ['flat', 240]] },
+      { id: 'x5', par: [14.2, 20.4], track: [['flat', 260], ['stairs', 7, 46, 14], ['flat', 140], ['stairs', 8, 42, 14], ['flat', 160], ['slope', 90, -70], ['flat', 220], ['stairs', 9, 44, 14], ['flat', 120], ['step', -160], ['flat', 280], ['stairs', 6, 54, 16], ['flat', 130], ['stairs', 6, 60, -38], ['flat', 260], ['stairs', 8, 42, 14], ['flat', 260]] },
+      { id: 'x10', par: [7.6, 11.2], track: [['flat', 320], ['slope', 160, 60], ['gap', 200, -70], ['slope', 260, -40], ['flat', 240], ['curve', 250, -190], ['curve', 240, 190], ['flat', 110], ['stairs', 7, 44, 14], ['flat', 140], ['step', -180], ['flat', 340], ['bumps', 480, 40, 4], ['flat', 140], ['curve', 240, 180], ['flat', 140], ['gap', 120, -60], ['flat', 180], ['gap', 110, 0], ['flat', 180], ['slope', 90, 75], ['slope', 30, -75], ['flat', 110], ['curve', 600, -380], ['curve', 220, 80], ['gap', 290, -140], ['slope', 320, -80], ['flat', 420], ['curve', 240, 190], ['flat', 280]] },
     ],
   },
 ];
 const MOTO_LEVELS = MOTO_TIERS.flatMap((t) => t.levels);
+
+const MOTO_PACK_GATE = 4;
+
+/** The track's own outline as a small pencil drawing for the menu. */
+function motoProfile(level) {
+  if (!level.outline) {
+    const pts = [];
+    const tr = buildTrack(level.track);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const line of tr.lines) for (const [x, y] of line) if (x > -60 && x < tr.finishX + 80) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const kx = 200 / (tr.finishX + 100);
+    // heights are exaggerated on flat tracks so that every outline can be told apart
+    const ky = Math.min(kx * 3.2, 40 / Math.max(1, hi - lo));
+    const X = (x) => (clamp(x, -50, tr.finishX + 50) + 50) * kx;
+    const Y = (y) => 30 + (y - (lo + hi) / 2) * ky;
+    for (const line of tr.lines) {
+      let d = '';
+      let last = null;
+      for (const [x, y] of line) {
+        const p = X(x).toFixed(1) + ' ' + Y(y).toFixed(1);
+        if (p !== last) d += (d ? 'L' : 'M') + p;
+        last = p;
+      }
+      pts.push(d);
+    }
+    level.outline = pts;
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 60');
+  svg.setAttribute('class', 'mg3-outline');
+  for (const [cls, dx, dy] of [['is-back', 3, -5], ['is-front', 0, 0]]) {
+    for (const d of level.outline) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', cls);
+      if (dx) p.setAttribute('transform', `translate(${dx} ${dy})`);
+      svg.appendChild(p);
+    }
+  }
+  return svg;
+}
+
+/* The best ride is kept as x, y and tilt ten times a second, delta coded. */
+const GHOST_DT = 0.1;
+
+function packGhost(rec) {
+  let px = 0;
+  let py = 0;
+  let pa = 0;
+  return rec.map(([x, y, a]) => {
+    const d = [x - px, y - py, a - pa].map((v) => v.toString(36)).join(',');
+    px = x;
+    py = y;
+    pa = a;
+    return d;
+  }).join(';');
+}
+
+function unpackGhost(str) {
+  let x = 0;
+  let y = 0;
+  let a = 0;
+  return String(str || '').split(';').filter(Boolean).map((p) => {
+    const d = p.split(',').map((v) => parseInt(v, 36) || 0);
+    x += d[0];
+    y += d[1];
+    a += d[2];
+    return [x, y, a];
+  });
+}
+
+const MOTO_INK = {
+  light: { paper: '#fbf7ea', grid: '#c9dcee', grid2: '#a9c8e4', margin: '#e79a9a', ink: '#27324a', soft: '#8b97ab', doodle: '#b9c3cf', track: '#3557b7', fill: 'rgba(53,87,183,0.09)', hatch: 'rgba(53,87,183,0.22)', red: '#d8402f', dust: '#b59f77', gold: '#e6a800' },
+  dark: { paper: '#16243a', grid: '#1f3350', grid2: '#2a4468', margin: '#5b4252', ink: '#e8eef8', soft: '#8ea2bf', doodle: '#3d567a', track: '#7fc4ff', fill: 'rgba(127,196,255,0.08)', hatch: 'rgba(127,196,255,0.2)', red: '#ff6b57', dust: '#9aa9bf', gold: '#ffc93c' },
+};
 
 class MotoGame {
   constructor(host, ctx) {
     this.ctx = ctx;
     const s = ctx.loadState();
     this.times = (s && s.times) || {};
+    this.ghosts = (s && s.ghosts) || {};
     this.keys = new Set();
     this.pad = {};
     this.raf = 0;
@@ -2743,35 +3099,90 @@ class MotoGame {
 
   /* ----- level select ----- */
 
+  packDone(tier) {
+    return tier.levels.filter((l) => this.times[l.id] != null).length;
+  }
+
+  /** A pack opens after four tracks of the previous one (or if the player has already been there). */
+  packOpen(k) {
+    return k === 0 || this.packDone(MOTO_TIERS[k]) > 0 || this.packDone(MOTO_TIERS[k - 1]) >= MOTO_PACK_GATE;
+  }
+
+  /** One hard track may be skipped: either of the two before it will do. */
+  isOpen(k, i) {
+    const L = MOTO_TIERS[k].levels;
+    const done = (j) => j >= 0 && this.times[L[j].id] != null;
+    return this.packOpen(k) && (i === 0 || done(i) || done(i - 1) || done(i - 2));
+  }
+
+  medal(level) {
+    const v = this.times[level.id];
+    if (v == null) return 0;
+    return v <= level.par[0] ? 3 : v <= level.par[1] ? 2 : 1;
+  }
+
   showLevels() {
     this.stopRide();
     this.level = null;
     this.wrap.classList.remove('is-riding');
+    if (this.pack == null) {
+      // open the pack where the player stopped
+      this.pack = 0;
+      MOTO_TIERS.forEach((tier, k) => {
+        if (this.packOpen(k) && (k === 0 || this.packDone(tier) > 0)) this.pack = k;
+      });
+    }
+    const tier = MOTO_TIERS[this.pack];
     this.wrap.replaceChildren();
     const box = el('div', 'mg3-levels', this.wrap);
-    mgMusic.toggleButton(el('div', 'mg-music-row', box));
-    let idx = 0;
-    for (const tier of MOTO_TIERS) {
-      el('div', 'mg3-tier', box, t('tier.' + tier.key));
-      const grid = el('div', 'mg3-grid', box);
-      for (const level of tier.levels) {
-        const i = idx++;
-        const unlocked = i === 0 || this.times[MOTO_LEVELS[i - 1].id] != null;
-        const time = this.times[level.id];
-        const b = el('button', 'mg3-level', grid);
-        if (time != null) b.classList.add('is-done');
-        el('div', 'mg3-level-num', b, String(i + 1));
-        el('div', 'mg3-level-name', b, t('lvl.' + level.id));
-        el('div', 'mg3-level-time', b, time != null ? t('moto.bestTime', { t: fmtTime(time) }) : unlocked ? t('moto.notDone') : t('moto.locked'));
-        if (unlocked) {
-          b.addEventListener('click', () => this.ride(i));
-        } else {
-          b.disabled = true;
-          b.classList.add('is-locked');
-          setIcon(el('span', 'mg3-lock', b), 'lock');
-        }
-      }
+    const head = el('div', 'mg3-head', box);
+    const title = el('div', 'mg3-head-title', head);
+    el('div', 'mg3-logo', title, t('moto.name'));
+    const sum = el('div', 'mg3-sum', title);
+    for (const m of [3, 2, 1]) {
+      const n = MOTO_LEVELS.filter((l) => this.medal(l) === m).length;
+      el('span', 'mg3-medal is-m' + m, sum);
+      el('span', 'mg3-sum-n', sum, String(n));
     }
+    mgMusic.toggleButton(head);
+
+    const tabs = el('div', 'mg3-tabs', box);
+    MOTO_TIERS.forEach((p, k) => {
+      const b = el('button', 'mg3-tab' + (k === this.pack ? ' is-active' : ''), tabs);
+      el('span', 'mg3-tab-name', b, t('tier.' + p.key));
+      const open = this.packOpen(k);
+      if (open) el('span', 'mg3-tab-n', b, this.packDone(p) + '/' + p.levels.length);
+      else setIcon(el('span', 'mg3-tab-n', b), 'lock');
+      b.addEventListener('click', () => {
+        this.pack = k;
+        this.showLevels();
+        this.wrap.focus({ preventScroll: true });
+      });
+    });
+    if (!this.packOpen(this.pack)) {
+      el('div', 'mg3-gate', box, t('moto.gate', { n: MOTO_PACK_GATE, name: t('tier.' + MOTO_TIERS[this.pack - 1].key) }));
+    }
+
+    const grid = el('div', 'mg3-grid', box);
+    const base = MOTO_LEVELS.indexOf(tier.levels[0]);
+    tier.levels.forEach((level, i) => {
+      const time = this.times[level.id];
+      const open = this.isOpen(this.pack, i);
+      const b = el('button', 'mg3-level' + (time != null ? ' is-done' : '') + (open ? '' : ' is-locked'), grid);
+      b.appendChild(motoProfile(level));
+      const row = el('div', 'mg3-level-row', b);
+      el('div', 'mg3-level-num', row, String(i + 1));
+      const txt = el('div', 'mg3-level-text', row);
+      el('div', 'mg3-level-name', txt, t('lvl.' + level.id));
+      el('div', 'mg3-level-time', txt, time != null ? fmtTime(time) : open ? t('moto.goal', { t: fmtTime(level.par[0]) }) : t('moto.locked'));
+      const m = this.medal(level);
+      if (m) el('span', 'mg3-medal is-big is-m' + m, b);
+      if (open) b.addEventListener('click', () => this.ride(base + i));
+      else {
+        b.disabled = true;
+        setIcon(el('span', 'mg3-lock', b), 'lock');
+      }
+    });
   }
 
   /* ----- riding ----- */
@@ -2793,9 +3204,19 @@ class MotoGame {
     this.time = 0;
     this.keys.clear();
     this.pad = {};
-    this.colors = this.ctx.colors();
+    this.colors = MOTO_INK[document.body.classList.contains('theme-dark') ? 'dark' : 'light'];
     const c = this.bike.center();
     this.cam = { x: c.x + 140, y: c.y - 40 };
+    this.rec = [];
+    this.ghost = unpackGhost(this.ghosts[this.level.id]);
+    this.dust = [];
+    this.dustT = 0;
+    this.shake = 0;
+    this.air = 0;
+    this.turned = 0;
+    this.lastAng = 0;
+    this.flips = 0;
+    this.note = null;
 
     this.wrap.classList.add('is-riding');
     this.wrap.replaceChildren();
@@ -2804,7 +3225,8 @@ class MotoGame {
     setIcon(el('span', 'mg-back-icon', back), 'chevron-left');
     el('span', null, back, t('moto.tracks'));
     back.addEventListener('click', () => this.showLevels());
-    el('div', 'mg3-bar-title', bar, index + 1 + '. ' + t('lvl.' + this.level.id));
+    const pack = MOTO_TIERS.find((tier) => tier.levels.includes(this.level));
+    el('div', 'mg3-bar-title', bar, t('tier.' + pack.key) + ' · ' + (pack.levels.indexOf(this.level) + 1) + '. ' + t('lvl.' + this.level.id));
     const again = el('button', 'mg3-btn', bar);
     setIcon(again, 'rotate-ccw');
     again.setAttribute('aria-label', t('moto.restart'));
@@ -2908,14 +3330,63 @@ class MotoGame {
     if (this.state === 'ready' && (input.gas || input.brake || input.lean)) this.state = 'riding';
     if (this.state === 'riding') this.time += dt;
     this.bike.step(dt, input, this.track);
+    this.effects(dt, input, live);
     if (!live) return;
 
     const P = this.bike.p;
+    if (this.state === 'riding' && this.time >= this.rec.length * GHOST_DT && this.rec.length < 1200) {
+      this.rec.push([Math.round(P[0].x), Math.round(P[0].y), Math.round((Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x) * 180) / Math.PI)]);
+    }
     if (this.bike.headHit || bikeLost(this.bike, this.track)) {
       this.crash();
     } else if (P[0].x >= this.track.finishX && P[1].x >= this.track.finishX) {
       this.finish();
     }
+  }
+
+  /** Dust, landings and somersaults. */
+  effects(dt, input, live) {
+    const P = this.bike.p;
+    const on = this.bike.onGround;
+    for (const d of this.dust) {
+      d.t += dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vy += d.g * dt;
+    }
+    if (this.dust.length) this.dust = this.dust.filter((d) => d.t < d.max);
+    this.shake = Math.max(0, this.shake - dt * 2.5);
+    if (this.note && (this.note.t += dt) > 1.3) this.note = null;
+    this.dustT -= dt;
+    if (live && input.gas && on[0] && this.dustT <= 0) {
+      this.dustT = 0.03;
+      this.puff(P[0].x - 6, P[0].y + M.R - 2, -60 - Math.random() * 90, 1);
+    }
+    const ang = Math.atan2(P[3].y - P[2].y, P[3].x - P[2].x);
+    let da = ang - this.lastAng;
+    if (da > Math.PI) da -= Math.PI * 2;
+    if (da < -Math.PI) da += Math.PI * 2;
+    this.lastAng = ang;
+    if (!on[0] && !on[1]) {
+      this.air += dt;
+      this.turned += da;
+    } else {
+      if (this.air > 0.35 && live) {
+        for (let i = 0; i < 7; i++) this.puff(P[i % 2].x, P[i % 2].y + M.R - 2, (Math.random() - 0.5) * 200, 1.3);
+        const n = Math.floor((Math.abs(this.turned) + 1.2) / (Math.PI * 2));
+        if (n > 0) {
+          this.flips += n;
+          this.note = { t: 0, text: t('moto.flip') + (n > 1 ? ' ×' + n : '') };
+        }
+      }
+      this.air = 0;
+      this.turned = 0;
+    }
+  }
+
+  puff(x, y, vx, k) {
+    if (this.dust.length > 90) return;
+    this.dust.push({ x, y, vx, vy: -30 - Math.random() * 60, g: 60, t: 0, max: 0.35 + Math.random() * 0.35, s: (2.5 + Math.random() * 4) * k });
   }
 
   pause() {
@@ -2930,6 +3401,9 @@ class MotoGame {
 
   crash() {
     this.state = 'crashed';
+    this.shake = 1;
+    const h = this.bike.p[4];
+    for (let i = 0; i < 16; i++) this.puff(h.x, h.y, (Math.random() - 0.5) * 320, 1.6);
     this.showOverlay(t('moto.crash'), t('moto.crashText'), [
       [t('moto.restartShort'), () => this.ride(this.levelIndex)],
       [t('moto.toTracks'), () => this.showLevels()],
@@ -2943,27 +3417,40 @@ class MotoGame {
     const record = prev == null || this.time < prev;
     if (record) {
       this.times[id] = this.time;
-      this.ctx.saveState({ times: this.times });
+      this.ghosts[id] = packGhost(this.rec);
+      this.ctx.saveState({ times: this.times, ghosts: this.ghosts });
       this.ctx.saveBest(this.doneCount());
     }
     const text = fmtTime(this.time) + (record ? (prev == null ? '' : t('moto.newRecord')) : t('moto.prevBest', { t: fmtTime(prev) }));
     const buttons = [];
+    this.pack = MOTO_TIERS.findIndex((tier) => tier.levels.includes(this.level));
     if (this.levelIndex + 1 < MOTO_LEVELS.length) {
       buttons.push([t('moto.next'), () => this.ride(this.levelIndex + 1)]);
     } else {
       buttons.push([t('moto.toTracks'), () => this.showLevels()]);
     }
     buttons.push([t('moto.restartShort'), () => this.ride(this.levelIndex)]);
-    this.showOverlay(this.levelIndex + 1 === MOTO_LEVELS.length ? t('moto.allDone') : t('moto.finish'), text, buttons);
+    const all = this.doneCount() === MOTO_LEVELS.length && this.levelIndex + 1 === MOTO_LEVELS.length;
+    this.showOverlay(all ? t('moto.allDone') : t('moto.finish'), text, buttons, (panel) => {
+      const got = this.time <= this.level.par[0] ? 3 : this.time <= this.level.par[1] ? 2 : 1;
+      const row = el('div', 'mg3-goals', panel);
+      for (const m of [1, 2, 3]) {
+        const cell = el('div', 'mg3-goal' + (got >= m ? ' is-got' : ''), row);
+        el('span', 'mg3-medal is-big is-m' + m, cell);
+        el('span', null, cell, m === 1 ? t('moto.finishShort') : fmtTime(this.level.par[m === 3 ? 0 : 1]));
+      }
+      if (this.flips) el('div', 'mg3-panel-text', panel, t('moto.flips', { n: this.flips }));
+    });
   }
 
-  showOverlay(title, text, buttons) {
+  showOverlay(title, text, buttons, extra) {
     const o = this.overlay;
     o.replaceChildren();
     o.classList.add('is-shown');
     const panel = el('div', 'mg3-panel', o);
     el('div', 'mg3-panel-title', panel, title);
     el('div', 'mg3-panel-text', panel, text);
+    if (extra) extra(panel);
     const row = el('div', 'mg3-panel-buttons', panel);
     buttons.forEach(([label, fn], i) => {
       const b = el('button', i === 0 ? 'mod-cta' : null, row, label);
@@ -2997,23 +3484,48 @@ class MotoGame {
     const top = this.cam.y - halfH;
     const bottom = this.cam.y + halfH;
 
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    g.fillStyle = c.paper;
-    g.fillRect(0, 0, this.cw, this.ch);
+    const jx = (Math.random() - 0.5) * 12 * this.shake;
+    const jy = (Math.random() - 0.5) * 12 * this.shake;
+    this.drawPaper(g, c, scale);
     const s = this.dpr * scale;
-    g.setTransform(s, 0, 0, s, this.dpr * (this.cw / 2 - this.cam.x * scale), this.dpr * (this.ch / 2 - this.cam.y * scale));
+    g.setTransform(s, 0, 0, s, this.dpr * (this.cw / 2 - this.cam.x * scale + jx), this.dpr * (this.ch / 2 - this.cam.y * scale + jy));
 
     // track: a wireframe ribbon — the riding edge in front, a second edge
     // set back in depth, and cross bars between them
     const DX = 16;
     const DY = -48;
-    g.strokeStyle = c.accent;
     g.lineJoin = 'round';
     g.lineCap = 'round';
     for (const line of this.track.lines) {
       const x0 = line[0][0];
       const x1 = line[line.length - 1][0];
       if (x1 < left - 80 || x0 > right + 80) continue;
+      // tinted body with pencil hatching under the riding edge
+      const deep = this.track.maxY + 900;
+      g.save();
+      g.beginPath();
+      g.moveTo(x0, deep);
+      for (const [x, y] of line) g.lineTo(x, y);
+      g.lineTo(x1, deep);
+      g.closePath();
+      g.fillStyle = c.fill;
+      g.fill();
+      g.clip();
+      g.strokeStyle = c.hatch;
+      g.lineWidth = 1 / scale;
+      g.beginPath();
+      const from = Math.max(x0, left) - 60;
+      const to = Math.min(x1, right) + 60;
+      for (let x = Math.floor(from / 13) * 13; x < to; x += 13) {
+        const y = groundAt(this.track, x);
+        if (y == null) continue;
+        const l = 16 + jetHash(x) * 20;
+        g.moveTo(x, y);
+        g.lineTo(x - l * 0.55, y + l);
+      }
+      g.stroke();
+      g.restore();
+      g.strokeStyle = c.track;
       g.lineWidth = 1.4 / scale;
       g.beginPath();
       g.moveTo(x0 + DX, line[0][1] + DY);
@@ -3030,7 +3542,7 @@ class MotoGame {
         }
       }
       g.stroke();
-      g.lineWidth = 2.2 / scale;
+      g.lineWidth = 3 / scale;
       g.beginPath();
       g.moveTo(x0, line[0][1]);
       for (const [x, y] of line) g.lineTo(x, y);
@@ -3038,26 +3550,196 @@ class MotoGame {
     }
 
     this.drawFinish();
+    this.drawGhost();
+    g.fillStyle = c.dust;
+    for (const d of this.dust) {
+      g.globalAlpha = 0.5 * (1 - d.t / d.max);
+      g.beginPath();
+      g.arc(d.x, d.y, d.s * (0.6 + d.t / d.max), 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
     this.drawBike();
     this.drawHud();
+  }
+
+  /** Squared exercise-book paper with pencil doodles that drift slowly behind the track. */
+  drawPaper(g, c, scale) {
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.fillStyle = c.paper;
+    g.fillRect(0, 0, this.cw, this.ch);
+    const q = 22;
+    const ox = -(this.cam.x * scale * 0.5) % q;
+    const oy = -(this.cam.y * scale * 0.5) % q;
+    g.strokeStyle = c.grid;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = ox - q; x < this.cw + q; x += q) {
+      g.moveTo(Math.round(x) + 0.5, 0);
+      g.lineTo(Math.round(x) + 0.5, this.ch);
+    }
+    for (let y = oy - q; y < this.ch + q; y += q) {
+      g.moveTo(0, Math.round(y) + 0.5);
+      g.lineTo(this.cw, Math.round(y) + 0.5);
+    }
+    g.stroke();
+
+    const seed = this.levelIndex * 31;
+    const off = this.cam.x * scale * 0.28;
+    const baseY = this.ch * 0.6 - (this.cam.y + 60) * scale * 0.12;
+    g.strokeStyle = c.doodle;
+    g.lineWidth = 1.6;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    // a mountain range in one pencil line
+    g.beginPath();
+    const W = 190;
+    const m0 = Math.floor(off / W) - 1;
+    for (let i = m0; i < m0 + this.cw / W + 3; i++) {
+      const x = i * W - off;
+      const h = 60 + jetHash(i + seed) * 90;
+      g.moveTo(x - 20, baseY);
+      g.lineTo(x + W * 0.45, baseY - h);
+      g.lineTo(x + W * 0.95, baseY + 6);
+      g.moveTo(x + W * 0.45 - 16, baseY - h + 26);
+      g.lineTo(x + W * 0.45 - 6, baseY - h + 20);
+      g.lineTo(x + W * 0.45 + 2, baseY - h + 28);
+      g.lineTo(x + W * 0.45 + 15, baseY - h + 24);
+    }
+    g.stroke();
+    // clouds, a sun and paper planes
+    const off2 = this.cam.x * scale * 0.14;
+    const c0 = Math.floor(off2 / 260) - 1;
+    for (let i = c0; i < c0 + this.cw / 260 + 3; i++) {
+      const x = i * 260 - off2 + jetHash(i * 3 + seed) * 120;
+      const y = this.ch * (0.1 + jetHash(i * 7 + seed) * 0.2);
+      const kind = jetHash(i * 5 + seed);
+      g.beginPath();
+      if (kind < 0.6) {
+        g.arc(x, y, 13, Math.PI * 0.6, Math.PI * 1.5);
+        g.arc(x + 18, y - 10, 16, Math.PI * 1.05, Math.PI * 1.9);
+        g.arc(x + 40, y - 2, 13, Math.PI * 1.4, Math.PI * 0.45);
+        g.closePath();
+      } else if (kind < 0.8) {
+        g.moveTo(x, y);
+        g.lineTo(x + 46, y - 16);
+        g.lineTo(x + 18, y + 14);
+        g.lineTo(x + 15, y + 3);
+        g.closePath();
+        g.moveTo(x + 15, y + 3);
+        g.lineTo(x + 46, y - 16);
+      } else {
+        g.arc(x, y, 15, 0, Math.PI * 2);
+        for (let k = 0; k < 9; k++) {
+          const a = (k / 9) * Math.PI * 2;
+          g.moveTo(x + Math.cos(a) * 20, y + Math.sin(a) * 20);
+          g.lineTo(x + Math.cos(a) * 28, y + Math.sin(a) * 28);
+        }
+      }
+      g.stroke();
+    }
+  }
+
+  drawGhost() {
+    if (!this.ghost.length || this.state === 'ready' || this.state === 'crashed') return;
+    const f = this.time / GHOST_DT;
+    const i = Math.floor(f);
+    if (i + 1 >= this.ghost.length) return;
+    const k = f - i;
+    const [x0, y0, a0] = this.ghost[i];
+    const [x1, y1, a1] = this.ghost[i + 1];
+    let da = a1 - a0;
+    if (da > 180) da -= 360;
+    if (da < -180) da += 360;
+    const g = this.g;
+    g.save();
+    g.globalAlpha = 0.38;
+    g.translate(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k);
+    g.rotate(((a0 + da * k) * Math.PI) / 180);
+    g.strokeStyle = this.colors.soft;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(0, 0, M.R - 2, 0, Math.PI * 2);
+    g.moveTo(68 + M.R - 2, 0);
+    g.arc(68, 0, M.R - 2, 0, Math.PI * 2);
+    g.moveTo(0, 0);
+    g.lineTo(10, -28);
+    g.lineTo(54, -30);
+    g.lineTo(68, 0);
+    g.moveTo(18, -36);
+    g.lineTo(22, -56);
+    g.lineTo(50, -40);
+    g.moveTo(30, -64);
+    g.arc(22, -64, M.HEAD_R - 1, 0, Math.PI * 2);
+    g.stroke();
+    g.restore();
   }
 
   drawHud() {
     const g = this.g;
     const c = this.colors;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    // progress along the track
-    const p = clamp((this.bike.p[0].x - 40) / (this.track.finishX - 40), 0, 1);
-    g.fillStyle = c.line;
-    g.fillRect(0, this.ch - 4, this.cw, 4);
-    g.fillStyle = c.text;
-    g.fillRect(0, this.ch - 4, this.cw * p, 4);
-    // timer
-    g.font = '500 24px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    g.textAlign = 'right';
+    // progress along the track, with the ghost's mark
+    const place = (x) => clamp((x - 40) / (this.track.finishX - 40), 0, 1);
+    const x0 = 18;
+    const w = this.cw - 36;
+    const y = 20;
+    g.lineCap = 'round';
+    g.lineWidth = 4;
+    g.strokeStyle = c.grid2;
+    g.beginPath();
+    g.moveTo(x0, y);
+    g.lineTo(x0 + w, y);
+    g.stroke();
+    const p = place(this.bike.p[0].x);
+    g.strokeStyle = c.track;
+    g.beginPath();
+    g.moveTo(x0, y);
+    g.lineTo(x0 + w * p, y);
+    g.stroke();
+    const gh = this.ghost[Math.min(this.ghost.length - 1, Math.floor(this.time / GHOST_DT))];
+    if (gh) {
+      g.strokeStyle = c.soft;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(x0 + w * place(gh[0]), y, 5, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.fillStyle = c.red;
+    g.beginPath();
+    g.arc(x0 + w * p, y, 6, 0, Math.PI * 2);
+    g.fill();
+    // timer and the time to beat
+    g.font = '700 26px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    g.textAlign = 'left';
     g.textBaseline = 'alphabetic';
-    g.fillStyle = c.text;
-    g.fillText(fmtTime(this.time), this.cw - 14, this.ch - 16);
+    g.fillStyle = c.ink;
+    g.fillText(fmtTime(this.time), 18, 56);
+    const [gold, silver] = this.level.par;
+    const next = this.time <= gold ? 3 : this.time <= silver ? 2 : 1;
+    g.fillStyle = next === 3 ? c.gold : next === 2 ? '#a9b4c2' : '#c07a42';
+    g.beginPath();
+    g.arc(26, 73, 6, 0, Math.PI * 2);
+    g.fill();
+    if (next > 1) {
+      g.font = '600 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      g.fillStyle = c.soft;
+      g.fillText(fmtTime(next === 3 ? gold : silver), 38, 78);
+    }
+    if (this.note) {
+      const k = this.note.t;
+      g.globalAlpha = Math.min(1, (1.3 - k) * 3);
+      g.font = '900 34px "Trebuchet MS", system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.lineWidth = 7;
+      g.lineJoin = 'round';
+      g.strokeStyle = c.paper;
+      const ny = this.ch * 0.3 - k * 24;
+      g.strokeText(this.note.text, this.cw / 2, ny);
+      g.fillStyle = c.red;
+      g.fillText(this.note.text, this.cw / 2, ny);
+      g.globalAlpha = 1;
+    }
   }
 
   drawFinish() {
@@ -3065,7 +3747,7 @@ class MotoGame {
     const c = this.colors;
     const x = this.track.finishX;
     const y = groundAt(this.track, x) || 0;
-    g.strokeStyle = c.text;
+    g.strokeStyle = c.ink;
     g.lineWidth = 3;
     g.beginPath();
     g.moveTo(x, y);
@@ -3074,7 +3756,7 @@ class MotoGame {
     const sq = 8;
     for (let i = 0; i < 5; i++) {
       for (let j = 0; j < 3; j++) {
-        g.fillStyle = (i + j) % 2 ? c.paper : c.text;
+        g.fillStyle = (i + j) % 2 ? c.paper : c.ink;
         g.fillRect(x + i * sq, y - 110 + j * sq, sq, sq);
       }
     }
@@ -3108,7 +3790,7 @@ class MotoGame {
 
     // wheels
     [w0, w1].forEach((w, i) => {
-      g.strokeStyle = c.text;
+      g.strokeStyle = c.ink;
       g.lineWidth = 4;
       g.beginPath();
       g.arc(w.x, w.y, M.R - 2, 0, Math.PI * 2);
@@ -3136,8 +3818,8 @@ class MotoGame {
     g.globalAlpha = 1;
     line([w0, b0, b1], c.red, 4);
     line([b0, engine, b1], c.red, 3);
-    line([w1, at(b1, 0, 6)], c.muted, 3.5); // fork
-    line([at(b0, -6, 2), at(b0, 14, 4)], c.text, 5); // seat
+    line([w1, at(b1, 0, 6)], c.soft, 3.5); // fork
+    line([at(b0, -6, 2), at(b0, 14, 4)], c.ink, 5); // seat
 
     // rider
     const hip = at(b0, 8, 8);
@@ -3145,17 +3827,17 @@ class MotoGame {
     const hands = at(b1, -2, 12);
     const foot = at(mid(b0, b1, 0.5), 0, -6);
     const knee = at(mid(hip, foot, 0.5), 12, 6);
-    line([hip, knee, foot], c.text, 4);
-    line([hip, shoulder], c.text, 5);
-    line([shoulder, at(mid(shoulder, hands, 0.5), 0, -3), hands], c.text, 3);
+    line([hip, knee, foot], c.ink, 4);
+    line([hip, shoulder], c.ink, 5);
+    line([shoulder, at(mid(shoulder, hands, 0.5), 0, -3), hands], c.ink, 3);
     g.fillStyle = c.paper;
-    g.strokeStyle = c.text;
+    g.strokeStyle = c.ink;
     g.lineWidth = 2.5;
     g.beginPath();
     g.arc(h.x, h.y, M.HEAD_R - 1, 0, Math.PI * 2);
     g.fill();
     g.stroke();
-    g.fillStyle = c.accent;
+    g.fillStyle = c.track;
     g.beginPath();
     g.arc(h.x, h.y, M.HEAD_R - 1, Math.atan2(upy, upx) - 1.4, Math.atan2(upy, upx) + 1.4);
     g.closePath();
@@ -3823,35 +4505,98 @@ class SweetsGame {
     this.wrap.classList.remove('is-playing');
     this.wrap.replaceChildren();
     const box = el('div', 'mg4-levels', this.wrap);
-    mgMusic.toggleButton(el('div', 'mg-music-row', box));
-    let idx = 0;
+    const head = el('div', 'mg4-head', box);
+    el('div', 'mg4-logo', head, t('sweets.name'));
+    el('div', 'mg4-total', head, '★ ' + this.totalStars() + ' / ' + SWEET_LEVELS.length * 3);
+    mgMusic.toggleButton(head);
+    const map = el('div', 'mg4-map', box);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'mg4-road');
+    map.appendChild(svg);
+    const paths = ['is-edge', 'is-base', 'is-dash'].map((cls) => {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', cls);
+      svg.appendChild(p);
+      return p;
+    });
+    const starts = new Map();
+    let k = 0;
     for (const tier of SWEET_TIERS) {
-      el('div', 'mg3-tier', box, t('tier.' + tier.key));
-      const grid = el('div', 'mg4-level-grid', box);
-      for (const level of tier.levels) {
-        const i = idx++;
-        const prev = i > 0 && this.progress[SWEET_LEVELS[i - 1].id];
-        const unlocked = i === 0 || (prev && prev.stars > 0);
-        const mine = this.progress[level.id];
-        const b = el('button', 'mg4-level', grid);
-        el('div', 'mg4-level-num', b, String(i + 1));
-        const stars = el('div', 'mg4-level-stars', b);
-        for (let k = 0; k < 3; k++) el('span', mine && mine.stars > k ? 'is-on' : null, stars, '★');
-        el('div', 'mg4-level-name', b, t('lvl.' + level.id));
-        if (unlocked) {
-          b.addEventListener('click', () => this.play(i));
-        } else {
-          b.disabled = true;
-          b.classList.add('is-locked');
-          setIcon(el('span', 'mg3-lock', b), 'lock');
-        }
-      }
+      starts.set(k, tier.key);
+      k += tier.levels.length;
     }
+    let current = null;
+    const nodes = SWEET_LEVELS.map((level, i) => {
+      const prev = i > 0 && this.progress[SWEET_LEVELS[i - 1].id];
+      const unlocked = i === 0 || !!(prev && prev.stars > 0);
+      const mine = this.progress[level.id];
+      const n = (mine && mine.stars) || 0;
+      const node = el('button', 'mg4-node is-c' + (i % 5), map);
+      if (starts.has(i)) el('span', 'mg4-node-tier', node, t('tier.' + starts.get(i)));
+      const ball = el('span', 'mg4-node-ball', node);
+      if (unlocked) ball.textContent = String(i + 1);
+      else setIcon(ball, 'lock');
+      const stars = el('span', 'mg4-node-stars', node);
+      for (let q = 0; q < 3; q++) el('span', q < n ? 'is-on' : null, stars, '★');
+      el('span', 'mg4-node-name', node, t('lvl.' + level.id));
+      if (unlocked) {
+        if (!n) {
+          node.classList.add('is-current');
+          current = node;
+        }
+        node.addEventListener('click', () => this.play(i));
+      } else {
+        node.disabled = true;
+        node.classList.add('is-locked');
+      }
+      return node;
+    });
+    // the road snakes over the whole width: left to right, then back
+    const layout = () => {
+      const w = map.clientWidth;
+      if (!w) return;
+      const cols = w >= 560 ? 5 : 3;
+      const rows = Math.ceil(nodes.length / cols);
+      const rowH = Math.max(148, Math.min(200, (this.wrap.clientHeight - head.offsetHeight - 40) / rows));
+      const step = w / cols;
+      const at = nodes.map((_, i) => {
+        const r = Math.floor(i / cols);
+        const c = r % 2 ? cols - 1 - (i % cols) : i % cols;
+        return [step * (c + 0.5), rowH * r + 62 + (c % 2 ? 22 : 0)];
+      });
+      map.style.height = rowH * rows + 'px';
+      svg.setAttribute('viewBox', `0 0 ${w} ${rowH * rows}`);
+      let d = `M${at[0][0]} ${at[0][1]}`;
+      for (let i = 1; i < at.length; i++) {
+        const [px, py] = at[i - 1];
+        const [x, y] = at[i];
+        if (i % cols === 0) {
+          const side = px > w / 2 ? 1 : -1;
+          const bx = px + side * step * 0.54;
+          d += ` C${bx} ${py + 6} ${bx} ${y - 6} ${x} ${y}`;
+        } else {
+          const mx = (px + x) / 2;
+          d += ` C${mx} ${py} ${mx} ${y} ${x} ${y}`;
+        }
+        nodes[i].style.left = x + 'px';
+        nodes[i].style.top = y + 'px';
+      }
+      nodes[0].style.left = at[0][0] + 'px';
+      nodes[0].style.top = at[0][1] + 'px';
+      for (const p of paths) p.setAttribute('d', d);
+    };
+    layout();
+    this.mapRo = new ResizeObserver(layout);
+    this.mapRo.observe(map);
+    if (current && current.scrollIntoView) setTimeout(() => current.isConnected && current.scrollIntoView({ block: 'center' }), 0);
   }
 
   /* ----- playing ----- */
 
   stopPlay() {
+    if (this.mapRo) this.mapRo.disconnect();
+    this.mapRo = null;
     this.token++;
     clearTimeout(this.hintTimer);
     if (this.ro) this.ro.disconnect();
@@ -4773,6 +5518,7 @@ class QuizGame {
     const q = this.questions[this.step];
     this.remember(q);
     this.wrap.replaceChildren();
+    el('div', 'mg5-beams', this.wrap);
     const stage = el('div', 'mg5-main', this.wrap);
 
     const life = el('div', 'mg5-lifelines', stage);
@@ -4803,7 +5549,7 @@ class QuizGame {
     const grid = el('div', 'mg5-answers', stage);
     this.answerEls = q.opts.map((o, i) => {
       const b = el('button', 'mg5-answer', grid);
-      el('span', 'mg5-letter', b, 'ABCD'[i] + ':');
+      el('span', 'mg5-letter', b, 'ABCD'[i]);
       el('span', 'mg5-answer-text', b, o.text);
       if (this.hidden.has(i)) {
         b.classList.add('is-hidden');
@@ -5392,6 +6138,7 @@ class FlagsGame {
   menu() {
     this.clear('menu');
     const box = el('div', 'mg6-menu', this.wrap);
+    el('div', 'mg6-logo', box, t('flags.name'));
     const chips = el('div', 'mg6-chips', box);
     const chip = (icon, text) => {
       const c = el('div', 'mg6-chip', chips);
@@ -5409,6 +6156,7 @@ class FlagsGame {
       el('span', 'mg6-mode-title', tx, title);
       el('span', 'mg6-mode-desc', tx, desc);
       if (extra) el('span', 'mg6-mode-extra', tx, extra);
+      el('span', 'mg6-barcode', b);
       b.addEventListener('click', fn);
     };
     const done = this.dailyDone();
@@ -5826,6 +6574,7 @@ const JET_UPGRADES = [
 const JET_MAGNET = [8, 11, 14, 18];
 const JET_LUCK = [1, 0.82, 0.68, 0.56];
 const JET_RIDE = [15, 20, 26, 34];
+const JET_RIDE_HP = { jeep: 5, heli: 3 };
 const JET_START = [0, 250, 500, 1000];
 const JET_MISSIONS = [
   { k: 'dist', run: true, n: [500, 1000, 1500, 2500, 4000] },
@@ -5839,13 +6588,14 @@ const JET_MISSIONS = [
   { k: 'lasers', run: true, n: [10, 25, 50, 80] },
   { k: 'noStars', run: true, n: [300, 600, 1000] },
   { k: 'shields', run: false, n: [2, 5, 10] },
+  { k: 'smash', run: false, n: [5, 15, 40] },
 ];
 const JET_RANKS = 10;
 const JET_REWARD = 50;
 
 const JET_THEMES = {
-  jungle: { sky: ['#ff9f5a', '#ffe2a8'], sun: '#fff0c2', far: '#a8c48f', far2: '#7fa86a', mid: '#2f5a28', ground: '#8a7350', top: '#5f8f4a', mark: '#6b5636' },
-  camp: { sky: ['#5fb2f0', '#d6f0ff'], sun: '#fffbe0', far: '#b3cfa2', far2: '#88ae74', mid: '#4e5a3a', ground: '#c9a56b', top: '#9e7f4c', mark: '#b08d56' },
+  jungle: { sky: ['#ff9f5a', '#ffe2a8'], sun: '#fff0c2', far: '#d8b27c', far2: '#a49a5c', back: '#5f7a42', cloud: 'rgba(255,236,206,0.6)', mid: '#2f5a28', ground: '#8a7350', top: '#5f8f4a', mark: '#6b5636' },
+  camp: { sky: ['#5fb2f0', '#d6f0ff'], sun: '#fffbe0', far: '#a9cdd6', far2: '#86b39a', back: '#5d8f5f', cloud: 'rgba(255,255,255,0.85)', mid: '#4e5a3a', ground: '#c9a56b', top: '#9e7f4c', mark: '#b08d56' },
   hangar: { sky: ['#262d37', '#46505e'], far: '#323b47', far2: '#3d4755', mid: '#252b33', ground: '#6c727a', top: '#4b5058', mark: '#f2c230', indoor: true },
   night: { sky: ['#0b1230', '#2d3d70'], moon: '#e8ecff', far: '#1b2645', far2: '#24315a', mid: '#10172e', ground: '#3a3f4a', top: '#262a33', mark: '#555b68', stars: true },
 };
@@ -6041,6 +6791,7 @@ class JetGame {
       case 'lasers': return r.lasers;
       case 'noStars': return Math.floor(r.noStars);
       case 'shields': return ms.p + r.shields;
+      case 'smash': return ms.p + r.smash;
       default: return 0;
     }
   }
@@ -6086,7 +6837,10 @@ class JetGame {
     this.newBest = false;
     this.flameT = 0;
     this.tracerT = 0;
-    this.run = { stars: 0, dodge: 0, low: 0, high: 0, walk: 0, walking: true, lasers: 0, noStars: 0, rides: 0, shields: 0 };
+    this.run = { stars: 0, dodge: 0, low: 0, high: 0, walk: 0, walking: true, lasers: 0, noStars: 0, rides: 0, shields: 0, smash: 0 };
+    this.bullets = [];
+    this.gunT = 0;
+    this.fuel = 1;
   }
 
   startRun() {
@@ -6378,6 +7132,7 @@ class JetGame {
     this.spawn();
     this.updateObstacles(dt);
     this.updateMissiles(dt);
+    this.updateBullets(dt);
     this.collect(dt);
     if (this.state === 'play') this.collide();
     for (const ms of this.save.missions) {
@@ -6393,14 +7148,24 @@ class JetGame {
     const floor = J_FLOOR - J_HALF;
     const kind = this.ride && this.ride.kind;
     if (kind === 'jeep') {
-      this.vy += 1900 * dt;
+      // a tap jumps; holding fires the boosters while they have fuel
       if (this.jump && this.grounded) {
-        this.vy = -720;
+        this.vy = -560;
         this.grounded = false;
       }
+      if (this.grounded) this.fuel = Math.min(1, this.fuel + dt * 2.5);
+      if (this.hold && !this.grounded && this.fuel > 0) {
+        this.fuel -= dt / 1.5;
+        this.vy += (-250 - this.vy) * Math.min(1, dt * 7);
+        this.emitFlame(dt, true);
+      } else this.vy += 1500 * dt;
     } else if (kind === 'heli') {
-      this.vy += (this.hold ? -1300 : 650) * dt;
-      this.vy = clamp(this.vy, -230, 260);
+      this.vy += ((this.hold ? J_CLIMB : J_SINK * 0.85) - this.vy) * Math.min(1, dt * (this.hold ? 6.5 : 5));
+      this.gunT -= dt;
+      if (this.gunT <= 0) {
+        this.gunT = 0.09;
+        this.bullets.push({ x: J_HX + 40, y: this.y + 17 });
+      }
     } else {
       // the speed eases toward a steady climb or a slow sink, so flight stays smooth
       this.vy += ((this.hold ? J_CLIMB : J_SINK) - this.vy) * Math.min(1, dt * (this.hold ? 6 : 4.2));
@@ -6466,6 +7231,53 @@ class JetGame {
     this.missiles = this.missiles.filter((ms) => !ms.gone && ms.x > -90);
   }
 
+  /** The copter's gun: shoots down lasers, mines and missiles ahead. */
+  updateBullets(dt) {
+    for (const b of this.bullets) {
+      b.x += 950 * dt;
+      const wx = b.x + this.cam;
+      for (const o of this.obs) {
+        if (o.gone || (o.type !== 'laser' && o.type !== 'mine') || o.x - this.cam > JW + 20) continue;
+        let near;
+        if (o.type === 'laser') {
+          const [ax, ay, bx, by] = this.laserEnds(o);
+          near = segDist(wx, b.y, ax, ay, bx, by) < 13;
+        } else near = Math.hypot(wx - o.x, b.y - o.y) < 18;
+        if (!near) continue;
+        b.gone = true;
+        o.dmg = (o.dmg || 0) + 1;
+        this.burst(wx, b.y, 2, 'spark', '#ffe08a');
+        if (o.dmg >= (o.type === 'laser' ? 4 : 2)) this.smash(o, 5);
+        break;
+      }
+      for (const ms of this.missiles) {
+        if (b.gone || ms.gone || ms.phase !== 'fly') continue;
+        if (Math.abs(b.x - ms.x - 14) < 30 && Math.abs(b.y - ms.y) < 16) {
+          b.gone = true;
+          this.smash(ms, 5);
+        }
+      }
+    }
+    this.bullets = this.bullets.filter((b) => !b.gone && b.x < JW + 20);
+  }
+
+  /** Breaks an obstacle and pays stars for it. */
+  smash(o, pay) {
+    const wx = o.phase ? this.cam + o.x : o.x;
+    if (o.type === 'laser') {
+      const [ax, ay, bx, by] = this.laserEnds(o);
+      for (const [x, y] of [[ax, ay], [bx, by]]) {
+        this.part({ kind: 'boom', x, y, life: 0.3, size: 24 });
+        this.burst(x, y, 7, 'spark', '#ff9a8a');
+      }
+      this.shake = Math.max(this.shake, 0.2);
+    } else this.explode(wx, o.y);
+    o.gone = true;
+    this.run.smash++;
+    this.run.stars += pay;
+    if (pay) this.part({ kind: 'pay', x: wx, y: clamp(o.y - 14, 50, J_FLOOR - 30), vy: -40, vx: this.speed * 0.7, life: 0.9, text: '+' + pay });
+  }
+
   heroCircles() {
     const x = J_HX;
     const kind = this.ride && this.ride.kind;
@@ -6511,7 +7323,9 @@ class JetGame {
     } else if (kind === 'magnet') {
       this.magnetT = JET_MAGNET[this.save.upg.magnet];
     } else {
-      this.ride = { kind };
+      this.ride = { kind, hp: JET_RIDE_HP[kind] };
+      this.fuel = 1;
+      this.bullets = [];
       this.rideT = JET_RIDE[this.save.upg.ride];
       this.run.rides++;
       this.vy = 0;
@@ -6546,16 +7360,24 @@ class JetGame {
   }
 
   hit(src) {
+    if (this.ride) {
+      // the jeep rams things for stars, the copter just takes the knock
+      const jeep = this.ride.kind === 'jeep';
+      if (!(jeep && src.type === 'mine')) this.ride.hp--;
+      this.smash(src, jeep ? 10 : 0);
+      if (this.ride.hp > 0) {
+        if (!jeep) this.invT = 0.8;
+        return;
+      }
+      this.explode(this.cam + J_HX, this.y);
+      this.ride = null;
+      this.invT = 1.8;
+      this.vy = -380;
+      return;
+    }
     if (src.type === 'mine' || src.phase) {
       src.gone = true;
       this.explode(src.phase ? this.cam + src.x : src.x, src.y);
-    }
-    if (this.ride) {
-      this.explode(this.cam + J_HX, this.y);
-      this.ride = null;
-      this.invT = 1.6;
-      this.vy = -380;
-      return;
     }
     if (this.shield) {
       this.shield = false;
@@ -6786,9 +7608,11 @@ class JetGame {
     }
     this.drawBestMark(g);
     this.drawThings(g);
+    this.drawBullets(g);
     this.drawHeroAll(g);
     this.drawMissiles(g);
     this.drawParts(g);
+    this.drawFront(g, JET_ZONES[zone % 4]);
     g.restore();
 
     g.fillStyle = this.grad('vignette', (c) => {
@@ -6884,6 +7708,7 @@ class JetGame {
         }
       }
     } else {
+      this.drawClouds(g, th);
       layer(0.08, 230, 70, 20, 120, 47, th.far);
       g.fillStyle = this.grad('haze', (c) => {
         const h = c.createLinearGradient(0, 160, 0, J_FLOOR);
@@ -6892,7 +7717,106 @@ class JetGame {
         return h;
       });
       g.fillRect(0, 160, JW, J_FLOOR - 160);
-      layer(0.2, 268, 40, 14, 80, 31, th.far2);
+      this.drawTreeline(g, 0.14, 262, 34, th.far2, 11);
+      layer(0.2, 290, 30, 12, 80, 31, th.far2);
+      this.drawTreeline(g, 0.3, 306, 46, th.back, 5);
+      g.fillStyle = this.grad('haze2', (c) => {
+        const h = c.createLinearGradient(0, 230, 0, J_FLOOR);
+        h.addColorStop(0, 'rgba(255,240,200,0)');
+        h.addColorStop(1, 'rgba(255,240,200,0.28)');
+        return h;
+      });
+      g.fillRect(0, 230, JW, J_FLOOR - 230);
+    }
+  }
+
+  /** A ragged forest edge: round crowns and palm tops against the haze. */
+  drawTreeline(g, k, base, h, color, seed) {
+    const off = this.cam * k;
+    const step = 34;
+    const i0 = Math.floor(off / step) - 2;
+    g.fillStyle = color;
+    g.fillRect(0, base, JW, J_FLOOR - base);
+    g.beginPath();
+    for (let i = i0; i < i0 + JW / step + 5; i++) {
+      const x = i * step - off;
+      const r = 15 + jetHash(i * 3 + seed) * 13;
+      const y = base - jetHash(i * 7 + seed) * h * 0.5;
+      g.moveTo(x + r, y);
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.rect(x - r, y, r * 2, base - y + 2);
+      if (jetHash(i * 11 + seed) < 0.24) {
+        // a palm standing out of the crowns
+        const ty = y - h - r * 0.4;
+        g.rect(x - 1.5, ty, 3, h + r);
+        for (let q = 0; q < 6; q++) {
+          const a = Math.PI + (q / 5) * Math.PI;
+          const ex = x + Math.cos(a) * 21;
+          const ey = ty + Math.sin(a) * 11 + 7;
+          g.moveTo(x, ty - 2);
+          g.quadraticCurveTo((x + ex) / 2, ty + Math.sin(a) * 15 - 3, ex, ey);
+          g.quadraticCurveTo((x + ex) / 2, ty + Math.sin(a) * 9 + 1, x, ty + 3);
+        }
+      }
+    }
+    g.fill();
+  }
+
+  drawClouds(g, th) {
+    const off = this.cam * 0.03 + this.t * 3;
+    for (let i = 0; i < 6; i++) {
+      const w = JW + 260;
+      const x = ((((i * 173 + jetHash(i) * 90 - off) % w) + w) % w) - 130;
+      const y = 40 + jetHash(i + 20) * 90;
+      const s = 0.6 + jetHash(i + 40) * 0.7;
+      g.fillStyle = th.cloud;
+      g.beginPath();
+      g.ellipse(x, y, 58 * s, 7 * s, 0, 0, Math.PI * 2);
+      g.ellipse(x - 16 * s, y - 6 * s, 24 * s, 10 * s, 0, 0, Math.PI * 2);
+      g.ellipse(x + 14 * s, y - 9 * s, 20 * s, 12 * s, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    // a flock far away
+    g.strokeStyle = 'rgba(40,40,30,0.55)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const x = ((this.t * 14 - this.cam * 0.02 + 4000) % (JW + 200)) - 100 + [0, 14, 26, -13, -27][i];
+      const y = 74 + [0, 6, 13, 7, 12][i];
+      const f = 3 + Math.sin(this.t * 7 + i) * 2.5;
+      g.moveTo(x - 6, y - f);
+      g.quadraticCurveTo(x - 2, y - 1, x, y);
+      g.quadraticCurveTo(x + 2, y - 1, x + 6, y - f);
+    }
+    g.stroke();
+  }
+
+  /** Dark leaves and wires that rush past the camera. */
+  drawFront(g, key) {
+    const off = this.cam * 1.35;
+    const i0 = Math.floor(off / 260) - 1;
+    for (let i = i0; i < i0 + 5; i++) {
+      const x = i * 260 - off + jetHash(i * 17) * 120;
+      const leaf = key === 'jungle' || (key === 'camp' && i % 2);
+      g.fillStyle = leaf ? 'rgba(16,34,18,0.92)' : 'rgba(12,14,20,0.9)';
+      if (leaf) {
+        g.beginPath();
+        for (let q = 0; q < 7; q++) {
+          const a = -Math.PI * (0.12 + (q / 6) * 0.76) + Math.sin(this.t * 2 + q + i) * 0.03;
+          const l = 34 + jetHash(i * 5 + q) * 22;
+          const ex = x + Math.cos(a) * l;
+          const ey = JH + 6 + Math.sin(a) * l * 0.8;
+          g.moveTo(x - 4, JH + 8);
+          g.quadraticCurveTo(x + Math.cos(a - 0.25) * l * 0.6, JH + Math.sin(a - 0.25) * l * 0.7, ex, ey);
+          g.quadraticCurveTo(x + Math.cos(a + 0.25) * l * 0.6, JH + Math.sin(a + 0.25) * l * 0.7, x + 4, JH + 8);
+        }
+        g.fill();
+      } else if (i % 2) {
+        g.fillRect(x, JH - 24, 5, 26);
+        g.fillRect(x + 90, JH - 24, 5, 26);
+        g.fillRect(x, JH - 20, 95, 3);
+        g.fillRect(x, JH - 11, 95, 3);
+      }
     }
   }
 
@@ -7704,8 +8628,35 @@ class JetGame {
     g.lineTo(x + 10, y - 18);
     g.stroke();
     this.drawStar(g, x - 12, y + 11, 5, 0);
-    g.fillStyle = '#ffe9a0';
-    g.fillRect(x + 42, y + 4, 5, 5);
+    // ram plough with hazard stripes and a booster at the back
+    g.save();
+    g.translate(x + 46, y);
+    g.beginPath();
+    g.moveTo(0, -8);
+    g.lineTo(9, -8);
+    g.lineTo(20, 24);
+    g.lineTo(2, 24);
+    g.closePath();
+    g.fillStyle = '#f2b632';
+    g.fill();
+    g.strokeStyle = '#2b2410';
+    g.lineWidth = 2;
+    g.stroke();
+    g.clip();
+    g.lineWidth = 4;
+    g.beginPath();
+    for (let k = 0; k < 4; k++) {
+      g.moveTo(-6, 2 + k * 10);
+      g.lineTo(24, -10 + k * 10);
+    }
+    g.stroke();
+    g.restore();
+    g.fillStyle = '#6d747c';
+    g.strokeStyle = '#2b3036';
+    g.lineWidth = 2;
+    jetRound(g, x - 54, y + 2, 14, 11, 3);
+    g.fill();
+    g.stroke();
   }
 
   drawHeli(g, x, y) {
@@ -7760,6 +8711,15 @@ class JetGame {
     g.moveTo(x, y - 12);
     g.lineTo(x, y - 22);
     g.stroke();
+    // nose gun
+    g.fillStyle = '#3a3f45';
+    g.fillRect(x + 14, y + 14, 26, 5);
+    g.fillRect(x + 10, y + 11, 12, 10);
+    if (this.ride && this.gunT > 0.045) {
+      g.fillStyle = '#fff2b0';
+      jetStarPath(g, x + 45, y + 16.5, 9, 3, this.t * 30);
+      g.fill();
+    }
     const rr = Math.abs(Math.cos(this.t * 30));
     g.fillStyle = 'rgba(30,30,30,0.55)';
     g.beginPath();
@@ -7769,6 +8729,18 @@ class JetGame {
     g.beginPath();
     g.ellipse(x, y - 23, 54, 4, 0, 0, Math.PI * 2);
     g.fill();
+  }
+
+  drawBullets(g) {
+    g.strokeStyle = '#ffe58a';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.beginPath();
+    for (const b of this.bullets) {
+      g.moveTo(b.x - 14, b.y);
+      g.lineTo(b.x, b.y);
+    }
+    g.stroke();
   }
 
   drawMissiles(g) {
@@ -7842,7 +8814,11 @@ class JetGame {
       const x = p.x - this.cam;
       if (x < -60 || x > JW + 60) continue;
       const k = p.age / p.life;
-      if (p.kind === 'flame') {
+      if (p.kind === 'pay') {
+        g.globalAlpha = Math.min(1, (1 - k) * 2);
+        this.label(g, p.text, p.x - this.cam, p.y, 17, '#ffd65a', '#3a2a00');
+        g.globalAlpha = 1;
+      } else if (p.kind === 'flame') {
         g.fillStyle = k < 0.3 ? '#ffe58a' : k < 0.6 ? '#ff9a3c' : 'rgba(200,70,30,0.6)';
         g.beginPath();
         g.arc(x, p.y, p.size * (1 - k * 0.7), 0, Math.PI * 2);
@@ -7966,6 +8942,12 @@ class JetGame {
     }
     if (this.ride) {
       icon((x, y) => this.drawStar(g, x, y, 7, 0), this.rideT / JET_RIDE[this.save.upg.ride]);
+      const n = JET_RIDE_HP[this.ride.kind];
+      for (let i = 0; i < n; i++) {
+        g.fillStyle = i < this.ride.hp ? '#8fe36b' : 'rgba(0,0,0,0.4)';
+        jetRound(g, JW - 16 - (n - i) * 13, 50, 10, 6, 2);
+        g.fill();
+      }
     }
 
     if (this.banner > 0 && this.state === 'play') {
@@ -8004,7 +8986,8 @@ const JET_I18N = {
     'jetpack.over': 'Run over', 'jetpack.newBest': 'New best!', 'jetpack.record': 'Best',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Jungle', 'jetpack.z.camp': 'Camp', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Night base',
     'jetpack.pause': 'Paused', 'jetpack.resume': 'Tap to continue',
-    'jetpack.pick.shield': 'Shield!', 'jetpack.pick.magnet': 'Star magnet!', 'jetpack.pick.jeep': 'Jeep! Tap to jump', 'jetpack.pick.heli': 'Mini copter!',
+    'jetpack.pick.shield': 'Shield!', 'jetpack.pick.magnet': 'Star magnet!', 'jetpack.pick.jeep': 'Battle jeep! Ram everything, hold to fly up', 'jetpack.pick.heli': 'Gunship! It shoots down whatever is ahead',
+    'jetpack.ms.smash': 'Smash obstacles with vehicles: {n}',
     'jetpack.u.magnet': 'Magnet', 'jetpack.u.luck': 'Supplies', 'jetpack.u.ride': 'Vehicles', 'jetpack.u.start': 'Head start', 'jetpack.u.armor': 'Body armour',
     'jetpack.ud.magnet': 'Pulls stars in for longer', 'jetpack.ud.luck': 'Bonus crates come more often', 'jetpack.ud.ride': 'The jeep and copter last longer', 'jetpack.ud.start': 'Each run starts with a dash forward', 'jetpack.ud.armor': 'Each run starts with a shield',
     'jetpack.now': 'now: {v}', 'jetpack.max': 'Max',
@@ -8028,7 +9011,8 @@ const JET_I18N = {
     'jetpack.over': 'Забег окончен', 'jetpack.newBest': 'Новый рекорд!', 'jetpack.record': 'Рекорд',
     'jetpack.zone': 'Зона {n} · {name}', 'jetpack.z.jungle': 'Джунгли', 'jetpack.z.camp': 'Лагерь', 'jetpack.z.hangar': 'Ангар', 'jetpack.z.night': 'Ночная база',
     'jetpack.pause': 'Пауза', 'jetpack.resume': 'Нажми, чтобы продолжить',
-    'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магнит для звёзд!', 'jetpack.pick.jeep': 'Джип! Нажимай — прыжок', 'jetpack.pick.heli': 'Мини-вертолёт!',
+    'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магнит для звёзд!', 'jetpack.pick.jeep': 'Боевой джип! Тарань всё, держи — взлёт', 'jetpack.pick.heli': 'Боевой вертолёт! Сбивает всё впереди',
+    'jetpack.ms.smash': 'Разбей техникой препятствий: {n}',
     'jetpack.u.magnet': 'Магнит', 'jetpack.u.luck': 'Снабжение', 'jetpack.u.ride': 'Техника', 'jetpack.u.start': 'Стартовый рывок', 'jetpack.u.armor': 'Бронежилет',
     'jetpack.ud.magnet': 'Дольше притягивает звёзды', 'jetpack.ud.luck': 'Ящики с бонусами чаще', 'jetpack.ud.ride': 'Джип и вертолёт служат дольше', 'jetpack.ud.start': 'Забег начинается с рывка вперёд', 'jetpack.ud.armor': 'Каждый забег начинается со щитом',
     'jetpack.now': 'сейчас: {v}', 'jetpack.max': 'Макс.',
@@ -8052,7 +9036,8 @@ const JET_I18N = {
     'jetpack.over': 'Забіг завершено', 'jetpack.newBest': 'Новий рекорд!', 'jetpack.record': 'Рекорд',
     'jetpack.zone': 'Зона {n} · {name}', 'jetpack.z.jungle': 'Джунглі', 'jetpack.z.camp': 'Табір', 'jetpack.z.hangar': 'Ангар', 'jetpack.z.night': 'Нічна база',
     'jetpack.pause': 'Пауза', 'jetpack.resume': 'Натисни, щоб продовжити',
-    'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магніт для зірок!', 'jetpack.pick.jeep': 'Джип! Натискай — стрибок', 'jetpack.pick.heli': 'Міні-гелікоптер!',
+    'jetpack.pick.shield': 'Щит!', 'jetpack.pick.magnet': 'Магніт для зірок!', 'jetpack.pick.jeep': 'Бойовий джип! Тарань усе, тримай — зліт', 'jetpack.pick.heli': 'Бойовий вертоліт! Збиває все попереду',
+    'jetpack.ms.smash': 'Розбий технікою перешкод: {n}',
     'jetpack.u.magnet': 'Магніт', 'jetpack.u.luck': 'Постачання', 'jetpack.u.ride': 'Техніка', 'jetpack.u.start': 'Стартовий ривок', 'jetpack.u.armor': 'Бронежилет',
     'jetpack.ud.magnet': 'Довше притягує зірки', 'jetpack.ud.luck': 'Ящики з бонусами частіше', 'jetpack.ud.ride': 'Джип і гелікоптер служать довше', 'jetpack.ud.start': 'Забіг починається з ривка вперед', 'jetpack.ud.armor': 'Кожен забіг починається зі щитом',
     'jetpack.now': 'зараз: {v}', 'jetpack.max': 'Макс.',
@@ -8076,7 +9061,8 @@ const JET_I18N = {
     'jetpack.over': 'Lauf beendet', 'jetpack.newBest': 'Neuer Rekord!', 'jetpack.record': 'Rekord',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Dschungel', 'jetpack.z.camp': 'Lager', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Nachtbasis',
     'jetpack.pause': 'Pause', 'jetpack.resume': 'Tippen zum Weiterspielen',
-    'jetpack.pick.shield': 'Schild!', 'jetpack.pick.magnet': 'Sternmagnet!', 'jetpack.pick.jeep': 'Jeep! Tippen zum Springen', 'jetpack.pick.heli': 'Mini-Hubschrauber!',
+    'jetpack.pick.shield': 'Schild!', 'jetpack.pick.magnet': 'Sternmagnet!', 'jetpack.pick.jeep': 'Kampf-Jeep! Ramme alles, halten = abheben', 'jetpack.pick.heli': 'Kampfhubschrauber! Schießt den Weg frei',
+    'jetpack.ms.smash': 'Zerstöre Hindernisse mit Fahrzeugen: {n}',
     'jetpack.u.magnet': 'Magnet', 'jetpack.u.luck': 'Nachschub', 'jetpack.u.ride': 'Fahrzeuge', 'jetpack.u.start': 'Startschub', 'jetpack.u.armor': 'Schutzweste',
     'jetpack.ud.magnet': 'Zieht Sterne länger an', 'jetpack.ud.luck': 'Bonuskisten kommen öfter', 'jetpack.ud.ride': 'Jeep und Hubschrauber halten länger', 'jetpack.ud.start': 'Jeder Lauf beginnt mit einem Schub nach vorn', 'jetpack.ud.armor': 'Jeder Lauf beginnt mit Schild',
     'jetpack.now': 'jetzt: {v}', 'jetpack.max': 'Max.',
@@ -8100,7 +9086,8 @@ const JET_I18N = {
     'jetpack.over': 'Course terminée', 'jetpack.newBest': 'Nouveau record !', 'jetpack.record': 'Record',
     'jetpack.zone': 'Zone {n} · {name}', 'jetpack.z.jungle': 'Jungle', 'jetpack.z.camp': 'Camp', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Base de nuit',
     'jetpack.pause': 'Pause', 'jetpack.resume': 'Touche pour continuer',
-    'jetpack.pick.shield': 'Bouclier !', 'jetpack.pick.magnet': 'Aimant à étoiles !', 'jetpack.pick.jeep': 'Jeep ! Touche pour sauter', 'jetpack.pick.heli': 'Mini-hélico !',
+    'jetpack.pick.shield': 'Bouclier !', 'jetpack.pick.magnet': 'Aimant à étoiles !', 'jetpack.pick.jeep': 'Jeep de combat ! Percute tout, maintiens pour décoller', 'jetpack.pick.heli': 'Hélico armé ! Il détruit tout devant',
+    'jetpack.ms.smash': 'Détruis des obstacles en véhicule : {n}',
     'jetpack.u.magnet': 'Aimant', 'jetpack.u.luck': 'Ravitaillement', 'jetpack.u.ride': 'Véhicules', 'jetpack.u.start': 'Départ lancé', 'jetpack.u.armor': 'Gilet pare-balles',
     'jetpack.ud.magnet': 'Attire les étoiles plus longtemps', 'jetpack.ud.luck': 'Les caisses bonus arrivent plus souvent', 'jetpack.ud.ride': 'La jeep et l’hélico durent plus longtemps', 'jetpack.ud.start': 'Chaque course commence par un bond en avant', 'jetpack.ud.armor': 'Chaque course commence avec un bouclier',
     'jetpack.now': 'actuel : {v}', 'jetpack.max': 'Max.',
@@ -8124,7 +9111,8 @@ const JET_I18N = {
     'jetpack.over': 'Carrera terminada', 'jetpack.newBest': '¡Nuevo récord!', 'jetpack.record': 'Récord',
     'jetpack.zone': 'Zona {n} · {name}', 'jetpack.z.jungle': 'Selva', 'jetpack.z.camp': 'Campamento', 'jetpack.z.hangar': 'Hangar', 'jetpack.z.night': 'Base nocturna',
     'jetpack.pause': 'Pausa', 'jetpack.resume': 'Toca para seguir',
-    'jetpack.pick.shield': '¡Escudo!', 'jetpack.pick.magnet': '¡Imán de estrellas!', 'jetpack.pick.jeep': '¡Jeep! Toca para saltar', 'jetpack.pick.heli': '¡Mini helicóptero!',
+    'jetpack.pick.shield': '¡Escudo!', 'jetpack.pick.magnet': '¡Imán de estrellas!', 'jetpack.pick.jeep': '¡Jeep de combate! Embiste todo, mantén para volar', 'jetpack.pick.heli': '¡Helicóptero armado! Destruye lo que hay delante',
+    'jetpack.ms.smash': 'Destruye obstáculos con vehículos: {n}',
     'jetpack.u.magnet': 'Imán', 'jetpack.u.luck': 'Suministros', 'jetpack.u.ride': 'Vehículos', 'jetpack.u.start': 'Salida rápida', 'jetpack.u.armor': 'Chaleco antibalas',
     'jetpack.ud.magnet': 'Atrae estrellas durante más tiempo', 'jetpack.ud.luck': 'Las cajas de bonus salen más a menudo', 'jetpack.ud.ride': 'El jeep y el helicóptero duran más', 'jetpack.ud.start': 'Cada carrera empieza con un impulso', 'jetpack.ud.armor': 'Cada carrera empieza con escudo',
     'jetpack.now': 'ahora: {v}', 'jetpack.max': 'Máx.',
@@ -13674,34 +14662,49 @@ function tpWave(x0, x1, y, amp, per, ph) {
   return pts;
 }
 
+/** Adds points along the straight runs, so that a displacement can bend them. */
+function tpDense(pts) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 5));
+    for (let k = 1; k <= n; k++) out.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]);
+  }
+  return out;
+}
+
 function tpMirror(pts) {
   return pts.map(([x, y]) => [TP_W - x, y]);
 }
 
 /*
  * Levels: th theme, n colours, total balls, v roll speed (px/s), pw chance of a power ball,
- * owl position, tracks: raw paths, each from its gate to its pit.
+ * rush: how far the chain rolls in at once, owl position, tracks: raw paths, each from its gate to its pit.
  */
 const TEMPLE_LEVELS = [
-  { id: 'court', th: 0, n: 4, total: 55, v: 26, pw: 0, owl: [320, 200], tracks: () => [tpSpiral(320, 200, 282, 172, 196, 108, 0.82, Math.PI, 1)] },
-  { id: 'colonnade', th: 0, n: 4, total: 75, v: 28, pw: 0.03, owl: [320, 318], tracks: () => [tpPoly([[30, 48], [606, 48], [606, 128], [34, 128], [34, 208], [450, 208]], 40)] },
-  { id: 'scroll', th: 1, n: 4, total: 85, v: 30, pw: 0.03, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 290, 178, 112, 70, 1.4, -Math.PI / 2, 1)] },
+  { id: 'court', th: 0, n: 4, total: 50, v: 22, pw: 0.03, owl: [320, 200], tracks: () => [tpSpiral(320, 200, 282, 172, 196, 108, 0.82, Math.PI, 1)] },
+  { id: 'colonnade', th: 0, n: 4, total: 70, v: 24, pw: 0.04, owl: [320, 318], tracks: () => [tpPoly([[30, 48], [606, 48], [606, 128], [34, 128], [34, 208], [450, 208]], 40)] },
+  { id: 'scroll', th: 1, n: 4, total: 80, v: 26, pw: 0.04, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 290, 178, 112, 70, 1.4, -Math.PI / 2, 1)] },
   {
-    id: 'rivers', th: 1, n: 5, total: 66, v: 22, pw: 0.03, owl: [320, 190],
+    id: 'rivers', th: 1, n: 4, total: 64, v: 13, pw: 0.05, rush: 0.2, owl: [320, 190],
     tracks: () => {
-      const a = tpSmooth([[24, 40], [150, 36], [250, 80], [232, 150], [120, 190], [80, 262], [140, 332], [255, 348]]);
+      const a = tpSmooth([[24, 36], [130, 32], [236, 52], [250, 112], [160, 140], [60, 160], [36, 230], [96, 268], [176, 280], [160, 346], [60, 352]]);
       return [a, tpMirror(a)];
     },
   },
-  { id: 'maze', th: 0, n: 5, total: 110, v: 32, pw: 0.03, owl: [320, 235], tracks: () => [tpPoly([[28, 30], [612, 30], [612, 370], [28, 370], [28, 100], [542, 100], [542, 300], [108, 300], [108, 170], [430, 170]], 34)] },
-  { id: 'serpent', th: 1, n: 5, total: 100, v: 32, pw: 0.035, owl: [520, 200], tracks: () => [tpPoly([[50, 30], [50, 372], [130, 372], [130, 30], [210, 30], [210, 372], [290, 372], [290, 30], [370, 30], [370, 300]], 40)] },
-  { id: 'eye', th: 2, n: 5, total: 115, v: 33, pw: 0.035, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 300, 184, 112, 80, 1.75, 0, -1)] },
+  { id: 'maze', th: 0, n: 5, total: 105, v: 30, pw: 0.045, owl: [320, 235], tracks: () => [tpPoly([[28, 30], [612, 30], [612, 370], [28, 370], [28, 100], [542, 100], [542, 300], [108, 300], [108, 170], [430, 170]], 34)] },
+  { id: 'serpent', th: 1, n: 4, total: 95, v: 23, pw: 0.05, owl: [520, 200], tracks: () => [tpPoly([[50, 30], [50, 372], [130, 372], [130, 30], [210, 30], [210, 372], [290, 372], [290, 30], [370, 30], [370, 300]], 40)] },
+  { id: 'eye', th: 2, n: 5, total: 105, v: 26, pw: 0.05, owl: [320, 205], tracks: () => [tpSpiral(320, 205, 300, 184, 112, 80, 1.75, 0, -1)] },
   {
-    id: 'waves', th: 2, n: 5, total: 96, v: 30, pw: 0.035, owl: [320, 200],
-    tracks: () => [tpSmooth(tpWave(26, 560, 70, 30, 55, 0).concat([[592, 120]]).filter((p, i) => i % 6 === 0 || p[0] > 555)), tpSmooth(tpWave(614, 80, 330, 30, 55, 0).concat([[48, 280]]).filter((p, i) => i % 6 === 0 || p[0] < 85))],
+    id: 'waves', th: 2, n: 5, total: 90, v: 13, pw: 0.05, rush: 0.2, owl: [320, 200],
+    tracks: () => {
+      const swell = (pts) => tpDense(pts).map(([x, y]) => [x, y + 7 * Math.sin(x / 34)]);
+      return [swell(tpPoly([[26, 40], [598, 40], [598, 112], [110, 112]], 36)), swell(tpPoly([[614, 360], [42, 360], [42, 288], [530, 288]], 36))];
+    },
   },
-  { id: 'stairs', th: 1, n: 6, total: 90, v: 31, pw: 0.04, owl: [320, 318], tracks: () => [tpPoly([[30, 30], [170, 332], [320, 100], [470, 332], [600, 70]], 40)] },
-  { id: 'heart', th: 2, n: 6, total: 140, v: 34, pw: 0.04, owl: [320, 206], tracks: () => [tpSpiral(320, 206, 300, 186, 116, 82, 2.0, -Math.PI / 2, 1)] },
+  { id: 'stairs', th: 1, n: 5, total: 80, v: 18, pw: 0.055, rush: 0.22, owl: [320, 318], tracks: () => [tpPoly([[30, 30], [170, 332], [320, 100], [470, 332], [600, 70]], 40)] },
+  { id: 'heart', th: 2, n: 5, total: 130, v: 28, pw: 0.05, owl: [320, 206], tracks: () => [tpSpiral(320, 206, 300, 186, 116, 82, 2.0, -Math.PI / 2, 1)] },
 ];
 
 /* ----- music: an old temple, D minor with a Phrygian turn ----- */
@@ -14218,6 +15221,8 @@ class TempleGame {
     this.chain = 0;
     this.streak = 0;
     this.maxProg = 0;
+    this.guard = 1;
+    this.guardT = 0;
     this.cool = 0;
     this.failing = false;
     this.cur = this.pickColor();
@@ -14238,8 +15243,15 @@ class TempleGame {
 
   pickColor() {
     const p = this.present();
-    if (p.length) return p[Math.floor(Math.random() * p.length)];
-    return Math.floor(Math.random() * this.lv.n);
+    if (!p.length) return Math.floor(Math.random() * this.lv.n);
+    // half of the time hand out a colour that already has a pair waiting
+    const pairs = [];
+    for (const tr of this.tracks) {
+      const B = tr.balls;
+      for (let i = 1; i < B.length; i++) if (B[i].s > 10 && B[i].c === B[i - 1].c) pairs.push(B[i].c);
+    }
+    if (pairs.length && Math.random() < 0.5) return pairs[Math.floor(Math.random() * pairs.length)];
+    return p[Math.floor(Math.random() * p.length)];
   }
 
   fixAmmo() {
@@ -14299,6 +15311,15 @@ class TempleGame {
     this.panelTimer = setTimeout(() => {
       if (this.state === 'win') this.showWin(stars, bonus, newBest);
     }, 900);
+  }
+
+  /** Once per level the owl throws the chains back instead of losing. */
+  useGuard() {
+    this.guard--;
+    this.guardT = 1.1;
+    this.shots = [];
+    for (let i = 0; i < 3; i++) this.rings.push({ x: this.owl.x, y: this.owl.y, t: -i * 0.12, col: '#ffd66b', big: true, r: 260 });
+    this.addText(this.owl.x, this.owl.y - 56, t('temple.guard'), '#ffd66b', 20);
   }
 
   startFail() {
@@ -14437,6 +15458,7 @@ class TempleGame {
       if (this.failT > 0.4 && (!left || this.failT > 3)) this.showFail();
       return;
     }
+    this.guardT = Math.max(0, this.guardT - dt);
     this.slowT = Math.max(0, this.slowT - dt);
     this.backT = Math.max(0, this.backT - dt);
     this.sightT = Math.max(0, this.sightT - dt);
@@ -14458,6 +15480,11 @@ class TempleGame {
     }
     const n = B.length;
     if (!n) return;
+    if (this.guardT > 0) {
+      const k = ((P.len * 0.42) / 1.1) * dt;
+      for (const b of B) b.s -= k;
+      return;
+    }
     B[0].sep = false;
     for (let i = 1; i < n; i++) B[i].sep = B[i].s - B[i - 1].s > tpGap(B[i - 1], B[i]) + 1;
 
@@ -14470,7 +15497,7 @@ class TempleGame {
     if (this.slowT > 0) v *= 0.35;
     if (tr.rush) {
       v = 230;
-      if (B[n - 1].s > P.len * 0.3 || tr.spawned >= tr.total) tr.rush = false;
+      if (B[n - 1].s > P.len * (lv.rush || 0.26) || tr.spawned >= tr.total) tr.rush = false;
     }
     if (this.backT > 0) v = B[0].s > -TP_D ? -80 : 0;
     for (let i = 0; i <= e0; i++) B[i].s += v * dt;
@@ -14519,7 +15546,10 @@ class TempleGame {
     if (B.length) {
       tr.front = B[B.length - 1].s / P.len;
       this.maxProg = Math.max(this.maxProg, tr.front);
-      if (B[B.length - 1].s >= P.len) this.startFail();
+      if (B[B.length - 1].s >= P.len) {
+        if (this.guard > 0) this.useGuard();
+        else this.startFail();
+      }
     } else tr.front = 0;
   }
 
@@ -15003,13 +16033,25 @@ class TempleGame {
       g.restore();
       return;
     }
-    for (let i = 1; i <= 6; i++) {
-      const d = 8 + i * 12;
-      g.fillStyle = nRgbaTp(col.hi, 0.5 - i * 0.07);
+    const near = [];
+    for (const tr of this.tracks) for (const b of tr.balls) if (b.s > 4) near.push(tpAt(tr.P, b.s));
+    g.fillStyle = col.hi;
+    for (let i = 1; i < 60; i++) {
+      const x = x0 + ca * i * 13;
+      const y = y0 + sa * i * 13;
+      if (x < 0 || x > TP_W || y < 0 || y > TP_FH || near.some((p) => (p.x - x) ** 2 + (p.y - y) ** 2 < (TP_D * 0.8) ** 2)) break;
+      const r = Math.max(1.7, 2.8 - i * 0.1);
+      g.globalAlpha = Math.max(0.4, 0.95 - i * 0.05);
+      g.fillStyle = 'rgba(25,15,5,0.55)';
       g.beginPath();
-      g.arc(x0 + ca * d, y0 + sa * d, 2.2 - i * 0.2, 0, Math.PI * 2);
+      g.arc(x, y, r + 1.1, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = col.hi;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
       g.fill();
     }
+    g.globalAlpha = 1;
   }
 
   drawOwl(g) {
@@ -15050,6 +16092,7 @@ class TempleGame {
     }
     g.globalAlpha = 1;
     for (const r of this.rings) {
+      if (r.t < 0) continue;
       const k = r.t / 0.45;
       g.strokeStyle = nRgbaTp(r.col.length === 7 ? r.col : '#ffffff', 1 - k);
       g.lineWidth = r.big ? 3 : 2;
@@ -15107,8 +16150,24 @@ class TempleGame {
     g.strokeStyle = '#c9a24a';
     g.lineWidth = 1;
     g.strokeRect(bx - 0.5, y - 4.5, bw + 1, 9);
+    // the owl's shield: one rescue per level
+    const sx = TP_W - 82;
+    g.globalAlpha = this.guard > 0 ? 1 : 0.3;
+    g.fillStyle = '#ffd66b';
+    g.strokeStyle = '#5a3a08';
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(sx - 6, y - 6);
+    g.lineTo(sx + 6, y - 6);
+    g.lineTo(sx + 6, y);
+    g.quadraticCurveTo(sx + 5, y + 5, sx, y + 7);
+    g.quadraticCurveTo(sx - 5, y + 5, sx - 6, y);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.globalAlpha = 1;
     // active powers
-    let px = TP_W - 92;
+    let px = TP_W - 122;
     for (const [k, v] of [['slow', this.slowT], ['back', this.backT], ['sight', this.sightT]]) {
       if (!(v > 0)) continue;
       g.drawImage(this.powIcon[k], px - 8, y - 8, 16, 16);
@@ -15121,11 +16180,12 @@ class TempleGame {
 
 const TEMPLE_I18N = {
   en: {
+    'temple.guard': "Owl's shield!",
     'temple.name': 'Owl Temple',
     'temple.desc': 'A stone owl guards an ancient temple. Shoot glossy stone balls into the rolling chain, match three of a colour and stop it before it reaches the abyss. 10 levels.',
     'temple.hint': 'Mouse — aim, click — shoot · right-click or tap the owl — swap · keys ← → aim, ↑ shoot, ↓ swap · P pause · Esc back to games',
     'temple.stars': 'Stars: {n} of {m}',
-    'temple.controls': 'Aim with the mouse and click to shoot. Right-click or tap the owl to swap balls. Three of a colour break; gaps with matching colours pull back for chains. Glowing balls hold powers.',
+    'temple.controls': 'Aim with the mouse and click to shoot. Right-click or tap the owl to swap balls. Three of a colour break; gaps with matching colours pull back for chains. Glowing balls hold powers. The gold shield saves you once per level.',
     'temple.pause': 'Pause',
     'temple.resume': 'Resume',
     'temple.restart': 'Restart',
@@ -15157,11 +16217,12 @@ const TEMPLE_I18N = {
     'temple.lv.heart': 'Heart of the Temple',
   },
   ru: {
+    'temple.guard': 'Щит совы!',
     'temple.name': 'Храм совы',
     'temple.desc': 'Каменная сова охраняет древний храм. Стреляй глянцевыми каменными шарами в катящуюся цепочку, собирай по три одного цвета и не дай ей докатиться до бездны. 10 уровней.',
     'temple.hint': 'Мышь — прицел, клик — выстрел · правый клик или касание совы — смена шара · клавиши ← → прицел, ↑ выстрел, ↓ смена · P пауза · Esc к играм',
     'temple.stars': 'Звёзды: {n} из {m}',
-    'temple.controls': 'Целься мышью и кликай для выстрела. Правый клик или касание совы меняют шары. Три одного цвета разбиваются; если по краям разрыва один цвет, цепь откатывается назад и даёт цепную реакцию. Светящиеся шары дают силы.',
+    'temple.controls': 'Целься мышью и кликай для выстрела. Правый клик или касание совы меняют шары. Три одного цвета разбиваются; если по краям разрыва один цвет, цепь откатывается назад и даёт цепную реакцию. Светящиеся шары дают силы. Золотой щит спасает один раз за уровень.',
     'temple.pause': 'Пауза',
     'temple.resume': 'Продолжить',
     'temple.restart': 'Заново',
@@ -15193,11 +16254,12 @@ const TEMPLE_I18N = {
     'temple.lv.heart': 'Сердце храма',
   },
   uk: {
+    'temple.guard': 'Щит сови!',
     'temple.name': 'Храм сови',
     'temple.desc': "Кам'яна сова охороняє стародавній храм. Стріляй глянсовими кам'яними кулями в ланцюжок, що котиться, збирай по три одного кольору й не дай йому докотитися до безодні. 10 рівнів.",
     'temple.hint': 'Миша — приціл, клік — постріл · правий клік або дотик до сови — зміна кулі · клавіші ← → приціл, ↑ постріл, ↓ зміна · P пауза · Esc до ігор',
     'temple.stars': 'Зірки: {n} з {m}',
-    'temple.controls': 'Цілься мишею і клікай, щоб стріляти. Правий клік або дотик до сови міняють кулі. Три одного кольору розбиваються; якщо по краях розриву один колір, ланцюжок відкочується назад і дає ланцюгову реакцію. Кулі, що світяться, дають сили.',
+    'temple.controls': 'Цілься мишею і клікай, щоб стріляти. Правий клік або дотик до сови міняють кулі. Три одного кольору розбиваються; якщо по краях розриву один колір, ланцюжок відкочується назад і дає ланцюгову реакцію. Кулі, що світяться, дають сили. Золотий щит рятує один раз за рівень.',
     'temple.pause': 'Пауза',
     'temple.resume': 'Продовжити',
     'temple.restart': 'Заново',
@@ -15229,11 +16291,12 @@ const TEMPLE_I18N = {
     'temple.lv.heart': 'Серце храму',
   },
   de: {
+    'temple.guard': 'Eulenschild!',
     'temple.name': 'Eulentempel',
     'temple.desc': 'Eine steinerne Eule bewacht einen uralten Tempel. Schieß glänzende Steinkugeln in die rollende Kette, bilde Dreiergruppen einer Farbe und halte sie auf, bevor sie den Abgrund erreicht. 10 Level.',
     'temple.hint': 'Maus — zielen, Klick — schießen · Rechtsklick oder Eule antippen — tauschen · Tasten ← → zielen, ↑ schießen, ↓ tauschen · P Pause · Esc zurück zu den Spielen',
     'temple.stars': 'Sterne: {n} von {m}',
-    'temple.controls': 'Mit der Maus zielen, mit Klick schießen. Rechtsklick oder die Eule antippen tauscht die Kugeln. Drei gleiche Farben zerspringen; passen die Farben an einer Lücke, rollt die Kette zurück und löst Kettenreaktionen aus. Leuchtende Kugeln tragen Kräfte.',
+    'temple.controls': 'Mit der Maus zielen, mit Klick schießen. Rechtsklick oder die Eule antippen tauscht die Kugeln. Drei gleiche Farben zerspringen; passen die Farben an einer Lücke, rollt die Kette zurück und löst Kettenreaktionen aus. Leuchtende Kugeln tragen Kräfte. Der goldene Schild rettet dich einmal pro Level.',
     'temple.pause': 'Pause',
     'temple.resume': 'Weiter',
     'temple.restart': 'Neu starten',
@@ -15265,11 +16328,12 @@ const TEMPLE_I18N = {
     'temple.lv.heart': 'Herz des Tempels',
   },
   fr: {
+    'temple.guard': 'Bouclier du hibou !',
     'temple.name': 'Temple du hibou',
     'temple.desc': 'Un hibou de pierre garde un temple antique. Tire des boules de pierre brillantes dans la chaîne qui roule, aligne trois boules d’une couleur et arrête-la avant l’abîme. 10 niveaux.',
     'temple.hint': 'Souris — viser, clic — tirer · clic droit ou toucher le hibou — échanger · touches ← → viser, ↑ tirer, ↓ échanger · P pause · Échap retour aux jeux',
     'temple.stars': 'Étoiles : {n} sur {m}',
-    'temple.controls': 'Vise avec la souris et clique pour tirer. Clic droit ou toucher le hibou échange les boules. Trois d’une couleur se brisent ; si les couleurs d’un trou correspondent, la chaîne recule et enchaîne les combos. Les boules lumineuses donnent des pouvoirs.',
+    'temple.controls': 'Vise avec la souris et clique pour tirer. Clic droit ou toucher le hibou échange les boules. Trois d’une couleur se brisent ; si les couleurs d’un trou correspondent, la chaîne recule et enchaîne les combos. Les boules lumineuses donnent des pouvoirs. Le bouclier doré te sauve une fois par niveau.',
     'temple.pause': 'Pause',
     'temple.resume': 'Reprendre',
     'temple.restart': 'Recommencer',
@@ -15301,11 +16365,12 @@ const TEMPLE_I18N = {
     'temple.lv.heart': 'Cœur du temple',
   },
   es: {
+    'temple.guard': '¡Escudo del búho!',
     'temple.name': 'Templo del búho',
     'temple.desc': 'Un búho de piedra guarda un templo antiguo. Dispara bolas de piedra brillantes a la cadena que rueda, junta tres del mismo color y detenla antes de que llegue al abismo. 10 niveles.',
     'temple.hint': 'Ratón — apuntar, clic — disparar · clic derecho o tocar el búho — cambiar · teclas ← → apuntar, ↑ disparar, ↓ cambiar · P pausa · Esc volver a los juegos',
     'temple.stars': 'Estrellas: {n} de {m}',
-    'temple.controls': 'Apunta con el ratón y haz clic para disparar. El clic derecho o tocar el búho cambia las bolas. Tres del mismo color se rompen; si los colores de un hueco coinciden, la cadena retrocede y encadena combos. Las bolas brillantes dan poderes.',
+    'temple.controls': 'Apunta con el ratón y haz clic para disparar. El clic derecho o tocar el búho cambia las bolas. Tres del mismo color se rompen; si los colores de un hueco coinciden, la cadena retrocede y encadena combos. Las bolas brillantes dan poderes. El escudo dorado te salva una vez por nivel.',
     'temple.pause': 'Pausa',
     'temple.resume': 'Seguir',
     'temple.restart': 'Reiniciar',
@@ -15338,6 +16403,32 @@ const TEMPLE_I18N = {
   },
 };
 for (const l in TEMPLE_I18N) Object.assign(I18N[l], TEMPLE_I18N[l]);
+
+/** Pixel sprite rows as SVG squares, for the posters. */
+function pixelSvg(rows, pal, x, y, k) {
+  let out = '';
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      if (!pal[row[i]]) continue;
+      let n = 1;
+      while (row[i + n] === row[i]) n++;
+      out += `<rect x="${x + i * k}" y="${y + j * k}" width="${n * k}" height="${k}" fill="${pal[row[i]]}"/>`;
+      i += n - 1;
+    }
+  });
+  return out;
+}
+
+/** A bamboo gate for the bird's poster. */
+function bambooSvg(x, y, h, cap) {
+  let out = '';
+  for (let i = 0; i < 3; i++) {
+    const u = x + i * 20;
+    out += `<rect x="${u}" y="${y}" width="20" height="${h}" fill="#2f5622"/><rect x="${u + 2.5}" y="${y}" width="15" height="${h}" fill="#7dbb38"/><rect x="${u + 2.5}" y="${y}" width="5" height="${h}" fill="#c8e86a"/><rect x="${u + 12.5}" y="${y}" width="5" height="${h}" fill="#5b9a2e"/>`;
+    for (let k = y + 8 + i * 12; k < y + h; k += 36) out += `<rect x="${u}" y="${k}" width="20" height="2.5" fill="#2f5622"/><rect x="${u + 2.5}" y="${k + 2.5}" width="15" height="2.5" fill="#e2f3a0"/>`;
+  }
+  return out + `<rect x="${x - 7.5}" y="${cap}" width="75" height="22.5" fill="#4a2c17"/><rect x="${x - 5}" y="${cap + 2.5}" width="70" height="17.5" fill="#dba656"/><rect x="${x - 5}" y="${cap + 7.5}" width="70" height="2.5" fill="#9a6230"/><rect x="${x - 5}" y="${cap + 15}" width="70" height="2.5" fill="#9a6230"/>`;
+}
 
 const POSTERS = {
   temple: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
@@ -15584,78 +16675,39 @@ const POSTERS = {
     <path d="M12 -16 Q20 -12 26 -17" fill="none" stroke="#7a4a2c" stroke-width="2" stroke-linecap="round"/>
   </g>
 </svg>`,
-  plane: (() => {
-    const px = (rows, pal, ox, oy) => rows.map((row, y) => [...row].map((ch, x) => (pal[ch] ? `<rect x="${ox + x}" y="${oy + y}" width="1" height="1" fill="${pal[ch]}"/>` : '')).join('')).join('');
-    const bird = BIRD_BODY.map((row, y) => {
-      const w = BIRD_WINGS[1][y - 3];
-      return w ? row.slice(0, 1) + [...w].map((c, i) => (c === '.' ? row[1 + i] : c)).join('') + row.slice(1 + w.length) : row;
-    });
-    const sky = BIRD_THEMES.day.sky.map((c, i) => `<rect x="0" y="${i * 5}" width="80" height="5" fill="${c}"/>`).join('');
-    const tower = (x, top, bottom) => `<rect x="${x}" y="0" width="10" height="${top}" fill="url(#pp-brick)"/><rect x="${x - 1}" y="${top}" width="12" height="3" fill="#a3b0bf" stroke="#3d4652" stroke-width=".4"/><rect x="${x - 1}" y="${top}" width="12" height="1" fill="#cfd8e3"/>` +
-      `<rect x="${x - 1}" y="${bottom - 3}" width="12" height="3" fill="#a3b0bf" stroke="#3d4652" stroke-width=".4"/><rect x="${x - 1}" y="${bottom - 3}" width="12" height="1" fill="#cfd8e3"/><rect x="${x}" y="${bottom}" width="10" height="${37 - bottom}" fill="url(#pp-brick)"/>`;
-    const digit = (d, ox, oy, col) => PIXEL_DIGITS[d].map((row, y) => [...row].map((c, x) => (c === '#' ? `<rect x="${ox + x}" y="${oy + y}" width="1" height="1" fill="${col}"/>` : '')).join('')).join('');
-    return `<svg viewBox="0 0 80 45" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-  <defs><pattern id="pp-brick" width="6" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#c85f3d"/><rect y="1.5" width="6" height=".5" fill="#8f3a24"/><rect y="3.5" width="6" height=".5" fill="#8f3a24"/><rect x="2" width=".5" height="1.5" fill="#8f3a24"/><rect x="5" y="2" width=".5" height="1.5" fill="#8f3a24"/></pattern></defs>
-  ${sky}
-  <circle cx="66" cy="9" r="4" fill="#fff3b0"/>
-  <g fill="#fff"><rect x="8" y="7" width="12" height="2"/><rect x="10" y="5" width="7" height="2"/><rect x="40" y="10" width="10" height="2"/><rect x="42" y="8" width="5" height="2"/></g>
-  <path d="M0 30 L6 26 L14 28 L22 24 L30 27 L38 25 L48 28 L58 23 L68 27 L80 25 V37 H0Z" fill="#b8e3d0"/>
-  <path d="M0 33 L8 31 L18 32 L28 30 L38 32 L50 31 L62 32 L72 30 L80 31 V37 H0Z" fill="#86c97a"/>
-  <g fill="#3f8f45"><rect x="12" y="28" width="3" height="3"/><rect x="33" y="27" width="3" height="4"/><rect x="66" y="27" width="3" height="3"/></g>
-  ${tower(46, 10, 27)}${tower(72, 16, 31)}
-  <rect x="0" y="37" width="80" height="8" fill="#ded08a"/><rect x="0" y="37" width="80" height="2" fill="#6cc644"/><rect x="0" y="37" width="80" height=".5" fill="#9be36b"/><rect x="0" y="39" width="80" height=".5" fill="#3a7d25"/>
-  <g fill="#4fa832">${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 6}" y="38" width="3" height=".6"/>`).join('')}</g>
-  <g transform="translate(17 13) rotate(-12 8 6)">${px(bird, BIRD_PAL, 0, 0)}</g>
-  <g fill="none" stroke="#fff" stroke-width=".6" opacity=".8"><path d="M10 22 h4 M8 25 h5 M11 28 h3"/></g>
-  <g transform="translate(29 2)">${digit(1, 1, 1, '#3b2b20')}${digit(2, 6, 1, '#3b2b20')}${digit(1, 0, 0, '#fff')}${digit(2, 5, 0, '#fff')}</g>
-</svg>`;
-  })(),
+  plane: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+  <rect width="320" height="180" fill="#66c7ea"/><rect y="46" width="320" height="50" fill="#8ad9f0"/><rect y="96" width="320" height="84" fill="#b9ecf2"/>
+  <path d="M10 156 L66 66 L122 156z M90 156 L166 48 L242 156z M214 156 L268 80 L322 156z" fill="#8fb9d6"/>
+  <path d="M10 156 L66 66 L74 156z M90 156 L166 48 L176 156z M214 156 L268 80 L276 156z" fill="#b3d3e6"/>
+  <path d="M66 66 l-14 22 8 -5 6 8 7 -7 8 5z M166 48 l-19 27 10 -6 9 10 9 -9 10 6z M268 80 l-12 17 7 -4 6 6 5 -6 7 4z" fill="#f4fbff"/>
+  <g fill="#fff"><path d="M20 40h50v-8h-10v-8h-24v8h-16z M196 30h40v-7h-9v-7h-19v7h-12z"/></g>
+  <g fill="#3f8a6a"><path d="M-3 156l11 -44 11 44z"/><path d="M16 156l14 -58 14 58z"/><path d="M44 156l10 -40 10 40z"/><path d="M61 156l15 -62 15 62z"/><path d="M89 156l11 -46 11 46z"/><path d="M108 156l14 -56 14 56z"/><path d="M136 156l10 -40 10 40z"/><path d="M153 156l15 -60 15 60z"/><path d="M178 156l12 -48 12 48z"/><path d="M200 156l14 -58 14 58z"/><path d="M230 156l10 -42 10 42z"/><path d="M247 156l15 -60 15 60z"/><path d="M275 156l11 -46 11 46z"/><path d="M294 156l14 -58 14 58z"/></g>
+  ${bambooSvg(222, -4, 40, 34)}${bambooSvg(222, 124, 40, 112)}
+  <rect y="154" width="320" height="26" fill="#a9713f"/><rect y="154" width="320" height="9" fill="#5fae3c"/><rect y="154" width="320" height="5" fill="#c4ea6b"/>
+  <g fill="#8f5c33"><rect x="30" y="168" width="14" height="5"/><rect x="104" y="172" width="18" height="5"/><rect x="190" y="167" width="12" height="5"/><rect x="286" y="171" width="16" height="5"/></g>
+  ${pixelSvg(BIRD_BODY, BIRD_PAL, 84, 52, 5)}${pixelSvg(BIRD_WINGS[0], BIRD_PAL, 89, 82, 5)}
+</svg>`,
 
   merge: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="pm-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f3dc4"/><stop offset="1" stop-color="#e64980"/></linearGradient>
-    <radialGradient id="pm-glow"><stop offset="0" stop-color="#fff3bf"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="320" height="180" fill="url(#pm-bg)"/>
-  <g opacity=".15" fill="#fff"><rect x="10" y="12" width="36" height="36" rx="8"/><rect x="270" y="120" width="40" height="40" rx="8"/><rect x="240" y="14" width="24" height="24" rx="6"/></g>
-  <g font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" text-anchor="middle" stroke="#2b2b40" stroke-width="3">
-    <g transform="translate(58 112) rotate(-14)"><rect x="-26" y="-26" width="52" height="52" rx="12" fill="#ffffff"/><text y="12" font-size="32" fill="#495057" stroke="none">2</text></g>
-    <g transform="translate(104 58) rotate(10)"><rect x="-26" y="-26" width="52" height="52" rx="12" fill="#74c0fc"/><text y="12" font-size="32" fill="#fff" stroke="none">4</text></g>
-    <g transform="translate(250 66) rotate(-8)"><rect x="-26" y="-26" width="52" height="52" rx="12" fill="#ffa94d"/><text y="12" font-size="32" fill="#fff" stroke="none">8</text></g>
-    <g transform="translate(262 132) rotate(12)"><rect x="-24" y="-24" width="48" height="48" rx="12" fill="#63e6be"/><text y="10" font-size="24" fill="#fff" stroke="none">16</text></g>
-    <circle cx="170" cy="98" r="70" fill="url(#pm-glow)" stroke="none"/>
-    <g transform="translate(170 96) rotate(-4)"><rect x="-58" y="-40" width="116" height="80" rx="18" fill="#ffd43b"/><rect x="-50" y="-34" width="100" height="22" rx="10" fill="#fff" opacity=".35" stroke="none"/><text y="16" font-size="40" fill="#fff" stroke="#e67700" stroke-width="2">2048</text></g>
+  <rect width="320" height="180" fill="#2f5d57"/>
+  <rect x="34" y="-30" width="252" height="240" rx="12" fill="#3d2412"/><rect x="38" y="-30" width="244" height="240" rx="10" fill="#7d5030"/>
+  <g fill="#3a2010"><rect x="50" y="-6" width="70" height="70" rx="6"/><rect x="126" y="-6" width="70" height="70" rx="6"/><rect x="202" y="-6" width="70" height="70" rx="6"/><rect x="50" y="122" width="70" height="70" rx="6"/><rect x="126" y="122" width="70" height="70" rx="6"/><rect x="202" y="122" width="70" height="70" rx="6"/></g>
+  <g font-family="Palatino, Palatino Linotype, serif" font-weight="700" text-anchor="middle">
+    <g transform="translate(85 30) rotate(0)"><clipPath id="pm-4"><rect x="-34" y="-34" width="68" height="68" rx="5.44"/></clipPath><rect x="-32" y="-29" width="68" height="68" rx="5.44" fill="#000" opacity=".35"/><g clip-path="url(#pm-4)"><rect x="-34" y="-34" width="68" height="68" fill="#f0d9a8"/><circle cx="-34" cy="-34" r="10.2" fill="#b98235"/><circle cx="-34" cy="-34" r="17.34" fill="none" stroke="#b98235" stroke-width="2"/><circle cx="-34" cy="34" r="10.2" fill="#b98235"/><circle cx="-34" cy="34" r="17.34" fill="none" stroke="#b98235" stroke-width="2"/><circle cx="34" cy="-34" r="10.2" fill="#b98235"/><circle cx="34" cy="-34" r="17.34" fill="none" stroke="#b98235" stroke-width="2"/><circle cx="34" cy="34" r="10.2" fill="#b98235"/><circle cx="34" cy="34" r="17.34" fill="none" stroke="#b98235" stroke-width="2"/><path d="M-34 -34 H20.4 L-34 20.4z" fill="#fff" opacity=".22"/></g><text y="12.6" font-size="36" fill="#69400f">4</text></g><g transform="translate(161 28) rotate(0)"><clipPath id="pm-256"><rect x="-34" y="-34" width="68" height="68" rx="5.44"/></clipPath><rect x="-32" y="-29" width="68" height="68" rx="5.44" fill="#000" opacity=".35"/><g clip-path="url(#pm-256)"><rect x="-34" y="-34" width="68" height="68" fill="#1f7a7a"/><circle cx="-34" cy="-34" r="10.2" fill="#a5e6d4"/><circle cx="-34" cy="-34" r="17.34" fill="none" stroke="#a5e6d4" stroke-width="2"/><circle cx="-34" cy="34" r="10.2" fill="#a5e6d4"/><circle cx="-34" cy="34" r="17.34" fill="none" stroke="#a5e6d4" stroke-width="2"/><circle cx="34" cy="-34" r="10.2" fill="#a5e6d4"/><circle cx="34" cy="-34" r="17.34" fill="none" stroke="#a5e6d4" stroke-width="2"/><circle cx="34" cy="34" r="10.2" fill="#a5e6d4"/><circle cx="34" cy="34" r="17.34" fill="none" stroke="#a5e6d4" stroke-width="2"/><path d="M-34 -34 H20.4 L-34 20.4z" fill="#fff" opacity=".22"/></g><text y="10.5" font-size="30" fill="#effffb">256</text></g><g transform="translate(237 30) rotate(0)"><clipPath id="pm-32"><rect x="-34" y="-34" width="68" height="68" rx="5.44"/></clipPath><rect x="-32" y="-29" width="68" height="68" rx="5.44" fill="#000" opacity=".35"/><g clip-path="url(#pm-32)"><rect x="-34" y="-34" width="68" height="68" fill="#b9402f"/><circle cx="-34" cy="-34" r="10.2" fill="#ffc9a0"/><circle cx="-34" cy="-34" r="17.34" fill="none" stroke="#ffc9a0" stroke-width="2"/><circle cx="-34" cy="34" r="10.2" fill="#ffc9a0"/><circle cx="-34" cy="34" r="17.34" fill="none" stroke="#ffc9a0" stroke-width="2"/><circle cx="34" cy="-34" r="10.2" fill="#ffc9a0"/><circle cx="34" cy="-34" r="17.34" fill="none" stroke="#ffc9a0" stroke-width="2"/><circle cx="34" cy="34" r="10.2" fill="#ffc9a0"/><circle cx="34" cy="34" r="17.34" fill="none" stroke="#ffc9a0" stroke-width="2"/><path d="M-34 -34 H20.4 L-34 20.4z" fill="#fff" opacity=".22"/></g><text y="11.9" font-size="34" fill="#fff1df">32</text></g><g transform="translate(85 156) rotate(0)"><clipPath id="pm-512"><rect x="-34" y="-34" width="68" height="68" rx="5.44"/></clipPath><rect x="-32" y="-29" width="68" height="68" rx="5.44" fill="#000" opacity=".35"/><g clip-path="url(#pm-512)"><rect x="-34" y="-34" width="68" height="68" fill="#2563a8"/><circle cx="-34" cy="-34" r="10.2" fill="#b1d8fb"/><circle cx="-34" cy="-34" r="17.34" fill="none" stroke="#b1d8fb" stroke-width="2"/><circle cx="-34" cy="34" r="10.2" fill="#b1d8fb"/><circle cx="-34" cy="34" r="17.34" fill="none" stroke="#b1d8fb" stroke-width="2"/><circle cx="34" cy="-34" r="10.2" fill="#b1d8fb"/><circle cx="34" cy="-34" r="17.34" fill="none" stroke="#b1d8fb" stroke-width="2"/><circle cx="34" cy="34" r="10.2" fill="#b1d8fb"/><circle cx="34" cy="34" r="17.34" fill="none" stroke="#b1d8fb" stroke-width="2"/><path d="M-34 -34 H20.4 L-34 20.4z" fill="#fff" opacity=".22"/></g><text y="10.5" font-size="30" fill="#f1f8ff">512</text></g><g transform="translate(237 156) rotate(0)"><clipPath id="pm-8"><rect x="-34" y="-34" width="68" height="68" rx="5.44"/></clipPath><rect x="-32" y="-29" width="68" height="68" rx="5.44" fill="#000" opacity=".35"/><g clip-path="url(#pm-8)"><rect x="-34" y="-34" width="68" height="68" fill="#e9a25b"/><circle cx="-34" cy="-34" r="10.2" fill="#fbe3bd"/><circle cx="-34" cy="-34" r="17.34" fill="none" stroke="#fbe3bd" stroke-width="2"/><circle cx="-34" cy="34" r="10.2" fill="#fbe3bd"/><circle cx="-34" cy="34" r="17.34" fill="none" stroke="#fbe3bd" stroke-width="2"/><circle cx="34" cy="-34" r="10.2" fill="#fbe3bd"/><circle cx="34" cy="-34" r="17.34" fill="none" stroke="#fbe3bd" stroke-width="2"/><circle cx="34" cy="34" r="10.2" fill="#fbe3bd"/><circle cx="34" cy="34" r="17.34" fill="none" stroke="#fbe3bd" stroke-width="2"/><path d="M-34 -34 H20.4 L-34 20.4z" fill="#fff" opacity=".22"/></g><text y="12.6" font-size="36" fill="#fff7e6">8</text></g><g transform="translate(161 98) rotate(-5)"><clipPath id="pm-2048"><rect x="-48" y="-48" width="96" height="96" rx="7.68"/></clipPath><rect x="-46" y="-43" width="96" height="96" rx="7.68" fill="#000" opacity=".35"/><g clip-path="url(#pm-2048)"><rect x="-48" y="-48" width="96" height="96" fill="#e0a92e"/><circle cx="-48" cy="-48" r="14.4" fill="#fff3bf"/><circle cx="-48" cy="-48" r="24.48" fill="none" stroke="#fff3bf" stroke-width="2"/><circle cx="-48" cy="48" r="14.4" fill="#fff3bf"/><circle cx="-48" cy="48" r="24.48" fill="none" stroke="#fff3bf" stroke-width="2"/><circle cx="48" cy="-48" r="14.4" fill="#fff3bf"/><circle cx="48" cy="-48" r="24.48" fill="none" stroke="#fff3bf" stroke-width="2"/><circle cx="48" cy="48" r="14.4" fill="#fff3bf"/><circle cx="48" cy="48" r="24.48" fill="none" stroke="#fff3bf" stroke-width="2"/><path d="M-48 -48 H28.8 L-48 28.8z" fill="#fff" opacity=".22"/></g><text y="13.3" font-size="38" fill="#5a3405">2048</text></g>
   </g>
-  <g fill="#fff"><path d="M138 30 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/><path d="M226 150 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M30 40 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>
 </svg>`,
 
   moto: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="po-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff922b"/><stop offset=".6" stop-color="#ffc9c9"/><stop offset="1" stop-color="#fff4e6"/></linearGradient></defs>
-  <rect width="320" height="180" fill="url(#po-sky)"/>
-  <circle cx="232" cy="74" r="30" fill="#fff3bf" opacity=".9"/>
-  <path d="M0 120 L60 104 L110 120 L160 96 L220 124 L320 98 L320 180 L0 180 Z" fill="#ffd8a8" opacity=".6"/>
-  <g fill="none" stroke="#2b2b40" stroke-width="3" stroke-linejoin="round">
-    <path d="M0 150 C40 146 70 122 110 128 C140 132 150 158 190 156 C230 154 250 120 320 116"/>
-    <path d="M14 134 C54 130 84 106 124 112 C154 116 164 142 204 140 C244 138 264 104 334 100" stroke-width="2"/>
-    <path d="M0 150 l14 -16 M40 144 l14 -16 M80 130 l14 -16 M120 128 l14 -16 M160 146 l14 -16 M200 155 l14 -16 M240 140 l14 -16 M280 122 l14 -16" stroke-width="2"/>
+  <rect width="320" height="180" fill="#fbf7ea"/><g stroke="#c9dcee" stroke-width="1"><path d="M14 0V180"/><path d="M30 0V180"/><path d="M46 0V180"/><path d="M62 0V180"/><path d="M78 0V180"/><path d="M94 0V180"/><path d="M110 0V180"/><path d="M126 0V180"/><path d="M142 0V180"/><path d="M158 0V180"/><path d="M174 0V180"/><path d="M190 0V180"/><path d="M206 0V180"/><path d="M222 0V180"/><path d="M238 0V180"/><path d="M254 0V180"/><path d="M270 0V180"/><path d="M286 0V180"/><path d="M302 0V180"/><path d="M318 0V180"/><path d="M0 10H320"/><path d="M0 26H320"/><path d="M0 42H320"/><path d="M0 58H320"/><path d="M0 74H320"/><path d="M0 90H320"/><path d="M0 106H320"/><path d="M0 122H320"/><path d="M0 138H320"/><path d="M0 154H320"/><path d="M0 170H320"/></g><path d="M26 0V180" stroke="#e79a9a" stroke-width="1.6"/>
+  <g fill="none" stroke="#b3bfcd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M176 96 L214 48 L246 90 M206 60l5-4 5 5 6-3"/><circle cx="274" cy="34" r="12"/><path d="M274 14v-6M274 54v6M254 34h-6M294 34h6M260 20l-4-4M288 20l4-4M260 48l-4 4M288 48l4 4"/><path d="M52 40 l34 -13 -20 24 -4 -9z M62 42 L86 27"/></g>
+  <path d="M0 150 C50 148 70 138 104 118 C120 108 130 104 142 100 L142 180 L0 180z M206 142 C240 140 262 112 320 116 L320 180 L206 180z" fill="#3557b7" opacity=".1"/>
+  <g fill="none" stroke="#3557b7" stroke-linecap="round" stroke-linejoin="round"><path d="M0 150 C50 148 70 138 104 118 C120 108 130 104 142 100 M206 142 C240 140 262 112 320 116" stroke-width="4"/><path d="M8 130 C58 128 78 118 112 98 C128 88 138 84 150 80 M214 122 C248 120 270 92 328 96 M142 100l8-20M100 120l8-20M52 142l8-20M206 142l8-20M250 128l8-20M292 115l8-19" stroke-width="1.6"/>
+  <path d="M12 150l-8 14M36 147l-9 16M60 141l-9 16M84 130l-9 16M108 117l-9 16M132 105l-9 16M220 141l-8 14M244 132l-9 16M268 121l-9 16M292 116l-9 16" stroke-width="1.3" opacity=".5"/></g>
+  <g transform="translate(168 62) rotate(-20)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#27324a" stroke-width="5"><circle cx="-28" cy="16" r="14"/><circle cx="32" cy="16" r="14"/></g><g stroke="#27324a" stroke-width="1.6"><path d="M-40 16h24M-28 4v24M20 16h24M32 4v24"/></g>
+    <path d="M-28 16 L-19 -9 L20 -11 L2 2 L-19 -9" stroke="#d8402f" stroke-width="5" fill="#d8402f" fill-opacity=".3"/><path d="M32 16 L20 -13" stroke="#8b97ab" stroke-width="4.5"/>
+    <path d="M-14 -16 L6 -8 L2 4 M-14 -16 L-6 -36 L16 -20" stroke="#27324a" stroke-width="5"/><circle cx="-4" cy="-46" r="9.5" fill="#3557b7" stroke="#27324a" stroke-width="3"/><path d="M-1 -48h8" stroke="#fbf7ea" stroke-width="4"/>
   </g>
-  <g fill="#fff" opacity=".85"><circle cx="96" cy="112" r="8"/><circle cx="84" cy="116" r="6"/><circle cx="106" cy="118" r="5"/></g>
-  <g transform="translate(150 70) rotate(-16)">
-    <circle cx="-30" cy="20" r="15" fill="#fff" stroke="#2b2b40" stroke-width="5"/><circle cx="34" cy="20" r="15" fill="#fff" stroke="#2b2b40" stroke-width="5"/>
-    <path d="M-30 20 L-18 -2 L22 -4 L34 20" fill="none" stroke="#e03131" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M-18 -2 L0 12 L22 -4 Z" fill="#ff6b6b" stroke="#2b2b40" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M22 -4 L26 -16" stroke="#2b2b40" stroke-width="4" stroke-linecap="round"/>
-    <path d="M-10 -6 L4 -34" stroke="#1c7ed6" stroke-width="9" stroke-linecap="round"/>
-    <path d="M-10 -6 L2 6 L8 12" fill="none" stroke="#1c7ed6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M2 -28 L24 -16" stroke="#1c7ed6" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="8" cy="-44" r="12" fill="#f03e3e" stroke="#2b2b40" stroke-width="3"/>
-    <path d="M-3 -50 q11 -6 22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <path d="M9 -45 h11 q2 6 -2 9 h-9 z" fill="#2b2b40"/><path d="M12 -43 h5" stroke="#74c0fc" stroke-width="2" stroke-linecap="round"/>
-  </g>
-  <g transform="translate(286 52)"><path d="M0 0 V64" stroke="#2b2b40" stroke-width="3"/>
-    <path d="M0 0 h24 v16 h-24z" fill="#fff" stroke="#2b2b40" stroke-width="2"/>
-    <path d="M0 0 h8 v8 h-8z M16 0 h8 v8 h-8z M8 8 h8 v8 h-8z" fill="#2b2b40"/></g>
-  <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M84 56 h-22"/><path d="M90 68 h-30"/><path d="M82 80 h-18"/></g>
 </svg>`,
 
   sweets: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
