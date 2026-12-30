@@ -2815,8 +2815,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-l);
-  box-shadow: 0 0 0 1px rgba(255, 79, 216, 0.25), 0 12px 40px rgba(40, 0, 70, 0.35);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px #0a0708, 0 10px 28px rgba(20, 10, 4, 0.4);
   touch-action: none;
   cursor: pointer;
 }
@@ -2827,68 +2827,72 @@
   align-items: center;
   justify-content: center;
   padding: 3cqh 3cqw;
-  border-radius: var(--radius-l);
-  background: radial-gradient(ellipse at 50% 30%, rgba(60, 10, 90, 0.35), rgba(5, 2, 12, 0.6));
+  border-radius: 6px;
+  background: rgba(10, 7, 8, 0.62);
 }
 .mg8-ui.is-shown {
   display: flex;
   animation: mg8-in 0.3s ease-out;
 }
 @keyframes mg8-in {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .mg8-panel {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2cqh;
-  width: min(80cqw, 440px);
+  width: min(88cqw, 420px);
   max-height: 100%;
   overflow-y: auto;
-  padding: 4cqh 3.5cqw;
-  border: 1.5px solid rgba(255, 79, 216, 0.85);
-  border-radius: 18px;
-  background: linear-gradient(160deg, rgba(34, 10, 62, 0.94), rgba(12, 4, 26, 0.96));
-  box-shadow: 0 0 22px rgba(255, 79, 216, 0.35), inset 0 0 18px rgba(52, 230, 255, 0.08);
-  color: #f6ecff;
-  font-size: clamp(11px, 3.4cqh, 15px);
+  padding: 3.5cqh 4cqw;
+  border: 2px solid #dba32a;
+  border-radius: 3px;
+  outline: 2px solid #7c2a18;
+  outline-offset: 2px;
+  background: #15100f;
+  color: #f0e2c8;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: clamp(11px, 2.3cqh, 15px);
   text-align: center;
 }
 .mg8-title {
-  font-size: 2.2em;
+  color: #f3cd6d;
+  font-size: 2em;
   font-weight: 900;
   letter-spacing: 1px;
-  background: linear-gradient(90deg, #ff4fd8, #ffd23a 50%, #34e6ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 8px rgba(255, 79, 216, 0.55));
+  line-height: 1.15;
+  text-shadow: 2px 2px 0 #d36c25, 4px 4px 0 #c23f2e, 6px 6px 0 #6e1c17;
+  text-transform: uppercase;
 }
 .mg8-sub {
-  color: #cbb6ea;
+  margin-top: 6px;
+  color: #b9a68a;
 }
 .mg8-best {
-  color: #ffd23a;
-  font-weight: 800;
+  color: #e9b04a;
+  font-weight: 700;
 }
 .mg8-score {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  font-size: 2.6em;
+  margin-top: 8px;
+  color: #ff4a2e;
+  font-size: 2.4em;
   font-weight: 900;
-  color: #fff;
-  text-shadow: 0 0 14px rgba(52, 230, 255, 0.8);
+  font-variant-numeric: tabular-nums;
 }
 .mg8-badge {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #ff4fd8, #ff9330);
-  color: #fff;
-  font-size: 0.32em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: #2f9e94;
+  color: #0d0b10;
+  font-size: 0.34em;
   letter-spacing: 0.5px;
-  text-shadow: none;
   text-transform: uppercase;
 }
 .mg8-stats {
@@ -2896,18 +2900,18 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 16px;
-  color: #cbb6ea;
+  color: #b9a68a;
 }
 .mg8-level {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #cbb6ea;
+  color: #b9a68a;
 }
 .mg8-level-val {
   min-width: 2ch;
-  color: #fff;
-  font-size: 1.3em;
+  color: #ff4a2e;
+  font-size: 1.4em;
   font-weight: 900;
 }
 .mg8-buttons {
@@ -2919,29 +2923,33 @@
 .mg8-panel .mg8-btn {
   height: auto;
   padding: 0.6em 1.4em;
-  border: 1.5px solid #34e6ff;
-  border-radius: 999px;
-  background: rgba(52, 230, 255, 0.08);
-  box-shadow: 0 0 10px rgba(52, 230, 255, 0.25);
-  color: #dffbff;
+  border: 2px solid #5a4a38;
+  border-radius: 3px;
+  background: #2b2320;
+  box-shadow: 0 3px 0 #0a0708;
+  color: #f0e2c8;
+  font-family: inherit;
   font-size: 1em;
-  font-weight: 800;
+  font-weight: 700;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
 }
 .mg8-panel .mg8-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 16px rgba(52, 230, 255, 0.55);
+  border-color: #dba32a;
 }
 .mg8-panel .mg8-btn.is-cta {
-  border-color: transparent;
-  background: linear-gradient(90deg, #ff4fd8, #b26bff);
-  box-shadow: 0 0 16px rgba(255, 79, 216, 0.6);
-  color: #fff;
-  font-size: 1.15em;
+  border-color: #f3cd6d;
+  background: #dba32a;
+  box-shadow: 0 3px 0 #7c3810;
+  color: #1b120c;
+  font-size: 1.1em;
 }
 .mg8-panel .mg8-btn.is-cta:hover {
-  box-shadow: 0 0 24px rgba(255, 79, 216, 0.85);
+  background: #f3cd6d;
+}
+.mg8-panel .mg8-btn:active {
+  box-shadow: none;
+  transform: translateY(3px);
 }
 .mg8-panel .mg8-btn.is-round {
   width: 2em;
@@ -2951,7 +2959,7 @@
 }
 .mg8-help {
   max-width: 34em;
-  color: #a796c4;
+  color: #96866f;
   font-size: 0.82em;
   line-height: 1.4;
 }
