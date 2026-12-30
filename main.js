@@ -12102,37 +12102,41 @@ const DASH_I18N = {
 };
 for (const l in DASH_I18N) Object.assign(I18N[l], DASH_I18N[l]);
 
-/* ---------- game: Неоновый луна-парк (pinball) ---------- */
+/* ---------- game: Пинбол «Луна-парк» (pinball) ---------- */
 
-// The table lives in its own 400×720 coordinate space (y grows downwards); the side
+// The table lives in its own 460×640 coordinate space (y grows downwards); the side
 // display sits to the right of it on wide views and above it on narrow ones.
-const PB_W = 400;
-const PB_H = 720;
+const PB_W = 460;
+const PB_H = 640;
 const PB_SIDE = 204;
 const PB_GAP = 10;
 const PB_STRIP = 96;
 const PB_STEP = 1 / 120;
-const PB_G = 1050;
-const PB_R = 10;
-const PB_VMAX = 2700;
-const PB_LANE_X = 352;
-const PB_PLUNGE_Y = 684;
+const PB_G = 900;
+const PB_R = 12;
+const PB_VMAX = 2300;
+const PB_MID = 212; // the playfield is symmetric about this line, the shooter lane is to the right
+const PB_LANE_X = 410;
+const PB_LANE_C = 428;
+const PB_PLUNGE_Y = 604;
 const PB_BALLS = 3;
-const PB_SAVE = 8;
-const PB_FLIP = { len: 60, r0: 9, r1: 5, rest: 0.52, up: -0.44, wUp: 26, wDown: 16 };
-const PB_BUMPERS = [[156, 178], [244, 170], [200, 240]];
-const PB_BUMPER_R = 19;
-const PB_BUMPER_COL = ['#ff4fa3', '#33e1ff', '#ffd23f'];
-const PB_SAUCER = [120, 330];
-const PB_DROPS = [262, 292, 322];
+const PB_SAVE = 12;
+const PB_NET_Y = 612;
+const PB_FLIP = { len: 66, r0: 11, r1: 7, rest: 0.5, up: -0.46, wUp: 23, wDown: 15 };
+const PB_BUMPERS = [[158, 164], [266, 164], [212, 238]];
+const PB_BUMPER_R = 25;
+const PB_BUMPER_COL = ['#e8413c', '#12a594', '#ffb52e'];
+const PB_SAUCER = [110, 324];
+const PB_HATS = 3; // visits to the hat that start a multiball
+const PB_DROPS = [214, 250, 286];
 const PB_DROP_X = 62;
-const PB_TARGETS = [424, 452, 480];
-const PB_TARGET_X = 346;
-const PB_LANES = [158, 198, 238];
-const PB_WHEEL = [184, 430, 76];
+const PB_LANES = [168, 212, 256];
+const PB_WHEEL = [212, 372, 58];
+const PB_SLING = [[58, 398], [58, 460], [104, 484]];
+const PB_APRON = [[14, 487], [127, 549], [134, 572], [158, 640], [14, 640]];
 const PB_RANKS = 10;
 const PB_MULTS = [1, 2, 3, 5];
-const PB_RAMP = [[293, 374], [296, 260], [286, 164], [252, 132], [186, 125], [126, 136], [98, 182], [90, 290], [72, 400], [61, 482]];
+const PB_RAMP = [[339, 336], [339, 290], [342, 240], [364, 212], [386, 238], [389, 290], [389, 340], [389, 396]];
 const PB_DMD_C = 112;
 const PB_DMD_R = 44;
 const PB_DMD_P = 1.64;
@@ -12142,14 +12146,13 @@ const PB_MISSIONS = [
   { k: 'orbit', n: 2, step: 1 },
   { k: 'drops', n: 1, step: 1 },
   { k: 'lanes', n: 1, step: 1 },
-  { k: 'targets', n: 1, step: 1 },
   { k: 'saucer', n: 2, step: 1 },
   { k: 'spinner', n: 10, step: 5 },
   { k: 'slings', n: 8, step: 4 },
 ];
 
 function pbMirror(pts) {
-  return pts.map(([x, y]) => [368 - x, y]);
+  return pts.map(([x, y]) => [2 * PB_MID - x, y]);
 }
 
 function pbArc(cx, cy, rx, ry, a0, a1, n) {
@@ -12209,25 +12212,27 @@ function pbTable() {
       walls.push(w);
     }
   };
-  add([[16, 760], ...pbArc(200, 160, 184, 142, Math.PI, 2 * Math.PI, 44), [384, 760]], { kind: 'rail', r: 4, e: 0.38 });
-  add([[PB_LANE_X, 760], [PB_LANE_X, 240]], { kind: 'rail', r: 3 });
-  add([[384, 208], [PB_LANE_X, 240]], { kind: 'flap', r: 2.5, e: 0.25, front: [360, 200] });
-  add([[56, 214], [56, 392]], { kind: 'guide' });
-  add([[16, 176], [56, 212]], { kind: 'flap', r: 2.5, e: 0.3, front: [30, 150] });
-  add([[16, 392], [62, 436]], { kind: 'flap', r: 2.5, e: 0.3, front: [30, 380] });
-  const divider = [[46, 512], [46, 588], [104, 619]];
-  add(divider, { kind: 'guide' });
-  add(pbMirror(divider), { kind: 'guide' });
+  add([[14, 700], ...pbArc(230, 150, 216, 132, Math.PI, 2 * Math.PI, 44), [446, 700]], { kind: 'rail', r: 4, e: 0.38 });
+  add([[PB_LANE_X, 700], [PB_LANE_X, 215]], { kind: 'rail', r: 3 });
+  add([[446, 183], [PB_LANE_X, 215]], { kind: 'flap', r: 2.5, e: 0.25, front: [425, 150] });
+  add([[56, 196], [56, 310]], { kind: 'guide' });
+  add([[14, 158], [56, 194]], { kind: 'flap', r: 2.5, e: 0.3, front: [28, 130] });
+  // both sides funnel the ball onto a flipper: the only way out is between the flippers
+  const funnel = [[14, 483], [128, 545]];
+  add(funnel, { kind: 'guide' });
+  add(pbMirror(funnel), { kind: 'guide' });
+  const lip = [PB_APRON[2], [168, 668]];
+  add(lip, { kind: 'lip' });
+  add(pbMirror(lip), { kind: 'lip' });
   for (const side of [0, 1]) {
-    const tri = [[76, 494], [76, 566], [108, 585]];
-    const [A, B, C] = side ? pbMirror(tri) : tri;
+    const [A, B, C] = side ? pbMirror(PB_SLING) : PB_SLING;
     add([A, B, C], { kind: 'slingBody', e: 0.5 });
     add([A, C], { kind: 'sling', side, e: 0.55 });
   }
-  add([[272, 356], [272, 306]], { kind: 'guide' });
-  add([[268, 307], [314, 286], [PB_LANE_X, 256]], { kind: 'guide' });
-  add([[314, 286], [314, 356], [330, 398], [PB_LANE_X, 404]], { kind: 'guide' });
-  for (const x of [138, 178, 218, 258]) add([[x, 66], [x, 100]], { kind: 'post', r: 3.5, e: 0.5 });
+  add([[318, 340], [318, 290]], { kind: 'guide' });
+  add([[314, 290], [360, 262], [PB_LANE_X, 234]], { kind: 'guide' });
+  add([[360, 262], [360, 340], [PB_LANE_X, 362]], { kind: 'guide' });
+  for (const x of [146, 190, 234, 278]) add([[x, 70], [x, 102]], { kind: 'post', r: 4, e: 0.5 });
   return { walls, shapes };
 }
 
@@ -12254,8 +12259,8 @@ class PinballGame {
     this.shapes = tb.shapes;
     this.ramp = pbSpline(PB_RAMP, 5);
     this.flips = [
-      { px: 112, py: 626, rest: PB_FLIP.rest, up: PB_FLIP.up, a: PB_FLIP.rest, w: 0, held: false },
-      { px: 256, py: 626, rest: Math.PI - PB_FLIP.rest, up: Math.PI - PB_FLIP.up, a: Math.PI - PB_FLIP.rest, w: 0, held: false },
+      { px: 131, py: 556, rest: PB_FLIP.rest, up: PB_FLIP.up, a: PB_FLIP.rest, w: 0, held: false },
+      { px: 293, py: 556, rest: Math.PI - PB_FLIP.rest, up: Math.PI - PB_FLIP.up, a: Math.PI - PB_FLIP.rest, w: 0, held: false },
     ];
     this.inserts = this.makeInserts();
     this.scale = 1;
@@ -12311,6 +12316,19 @@ class PinballGame {
     this.raf = requestAnimationFrame(this.loop);
     mgMusic.play('pinball');
     setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+  }
+
+  /** The first ball in play; more than one only during a multiball. */
+  get ball() {
+    return this.balls[0] || null;
+  }
+
+  set ball(b) {
+    this.balls = b ? [b] : [];
+  }
+
+  laneBall() {
+    return { x: PB_LANE_C, y: PB_PLUNGE_Y - PB_R, vx: 0, vy: 0, mode: 'free', inLane: true, trail: [], stuckT: 0, hop: 0 };
   }
 
   destroy() {
@@ -12428,7 +12446,7 @@ class PinballGame {
       this.nudge();
       return;
     }
-    let side = p.x - L.tx < 184 ? 'l' : 'r';
+    let side = p.x - L.tx < PB_MID ? 'l' : 'r';
     if (side === 'r' && this.ballOnPlunger()) side = 'p';
     this.pointers.set(e.pointerId, side);
     this.syncInput();
@@ -12445,6 +12463,7 @@ class PinballGame {
       f.held = h;
     }
     this.plungeHeld = held.p && this.state === 'play' && !this.paused;
+    if (this.plungeHeld) this.pull = Math.max(this.pull, 0.02); // the shortest tap still launches
   }
 
   /* ----- game flow ----- */
@@ -12458,9 +12477,8 @@ class PinballGame {
     this.rank = 0;
     this.lanes = [0, 0, 0];
     this.drops = [1, 1, 1];
-    this.targets = [0, 0, 0];
     this.dropResetT = 0;
-    this.targetResetT = 0;
+    this.hats = 0;
     this.lastMission = '';
     this.pickMission();
     this.ball = null;
@@ -12471,7 +12489,8 @@ class PinballGame {
     this.newBest = false;
     this.bumpFlash = [0, 0, 0];
     this.slingFlash = [0, 0];
-    this.targetFlash = [0, 0, 0];
+    this.netFlash = 0;
+    this.netX = PB_MID;
     this.spinA = 0;
     this.spinW = 0;
     this.spinHalf = 0;
@@ -12496,7 +12515,9 @@ class PinballGame {
     this.lastShot = -9;
     this.comboT = 0;
     this.saucerCool = 0;
-    this.stuckT = 0;
+    this.net = 1;
+    this.multi = false;
+    this.spawnQ = [];
     this.drainT = 0;
   }
 
@@ -12512,7 +12533,7 @@ class PinballGame {
 
   newBall() {
     this.resetBallState();
-    this.ball = { x: 368, y: PB_PLUNGE_Y - PB_R, vx: 0, vy: 0, mode: 'free', inLane: true, trail: [] };
+    this.ball = this.laneBall();
     this.skillOn = true;
     this.skillLane = Math.floor(Math.random() * 3);
     this.state = 'play';
@@ -12537,6 +12558,7 @@ class PinballGame {
     this.add(reward);
     this.say(t('pinball.m.mission'), up ? t('pinball.r' + this.rank) : '+' + nf(reward), 2.6);
     this.flashT = 1.2;
+    this.chargeNet();
     this.confetti(PB_WHEEL[0], PB_WHEEL[1], 60);
     if (this.done % 3 === 0) {
       this.extraLit = true;
@@ -12558,17 +12580,46 @@ class PinballGame {
     if (x != null) this.pops.push({ x, y, text: nf(n), t: 0, col: col || '#fff' });
   }
 
-  drain() {
-    this.ball = null;
-    if (this.saveT > 0 && !this.tilted) {
-      this.say(t('pinball.m.save'), '', 1.8);
-      const keep = { lanes: this.lanes };
-      this.resetBallState();
-      this.lanes = keep.lanes;
-      this.saveArmed = false;
-      this.ball = { x: 368, y: PB_PLUNGE_Y - PB_R, vx: 0, vy: 0, mode: 'free', inLane: true, trail: [] };
+  /** The safety net under the flippers holds one ball; good play charges it again. */
+  chargeNet() {
+    if (this.net || this.tilted) return;
+    this.net = 1;
+    this.pops.push({ x: PB_MID, y: PB_NET_Y - 14, text: t('pinball.m.net'), t: -0.6, col: '#8dffd9' });
+  }
+
+  netOn() {
+    return !this.tilted && this.state === 'play' && (this.net > 0 || this.saveT > 0);
+  }
+
+  netCatch(b) {
+    if (this.saveT <= 0) this.net = 0;
+    this.netFlash = 1;
+    this.netX = b.x;
+    b.y = PB_NET_Y - PB_R;
+    b.vy = -800;
+    b.vx = (PB_MID - b.x) * 1.5 + (Math.random() - 0.5) * 90;
+    b.hop = 1;
+    this.say(t('pinball.m.save'), '', 1.3);
+    this.sparks(b.x, PB_NET_Y, '#8dffd9', 16, 260);
+  }
+
+  startMulti() {
+    this.multi = true;
+    this.saveT = Math.max(this.saveT, 10);
+    this.spawnQ = [0.45, 0.9];
+    this.saucerCool = 2.2;
+    this.flashT = 1.2;
+    this.say(t('pinball.m.multi'), '', 2.4);
+    this.confetti(PB_SAUCER[0], PB_SAUCER[1], 50);
+  }
+
+  drain(b) {
+    this.balls = this.balls.filter((x) => x !== b);
+    if (this.balls.length + this.spawnQ.length > 0) {
+      if (this.balls.length + this.spawnQ.length === 1) this.multi = false;
       return;
     }
+    this.multi = false;
     this.state = 'drain';
     this.drainT = 0;
     this.endBonus = this.tilted ? 0 : this.bonus * this.mult;
@@ -12717,11 +12768,18 @@ class PinballGame {
     }
     if (this.plRet > 0) this.plRet = Math.max(0, this.plRet - dt * 9);
     this.tiltMeter = Math.max(0, this.tiltMeter - dt * 0.55);
-    if (this.ball && !this.ball.inLane && this.saveT > 0) this.saveT -= dt;
+    if (this.balls.some((b) => !b.inLane) && this.saveT > 0) this.saveT -= dt;
     if (this.comboT > 0) this.comboT -= dt;
     if (this.saucerCool > 0) this.saucerCool -= dt;
     if (this.dropResetT > 0 && (this.dropResetT -= dt) <= 0) this.drops = [1, 1, 1];
-    if (this.targetResetT > 0 && (this.targetResetT -= dt) <= 0) this.targets = [0, 0, 0];
+    for (let i = this.spawnQ.length - 1; i >= 0; i--) {
+      if ((this.spawnQ[i] -= dt) > 0) continue;
+      this.spawnQ.splice(i, 1);
+      const nb = this.laneBall();
+      Object.assign(nb, { x: PB_SAUCER[0], y: PB_SAUCER[1], inLane: false });
+      this.balls.push(nb);
+      this.kickOut(nb);
+    }
 
     if (this.state === 'drain') {
       this.moveFlippers(dt);
@@ -12729,46 +12787,36 @@ class PinballGame {
       if (this.drainT > 2.4) this.afterDrain();
       return;
     }
-    const b = this.ball;
-    if (!b) {
-      this.moveFlippers(dt);
-      return;
-    }
-    if (b.mode === 'ramp') {
-      this.moveFlippers(dt);
-      this.stepRamp(b, dt);
-    } else if (b.mode === 'saucer') {
-      this.moveFlippers(dt);
-      this.stepSaucer(b, dt);
-    } else {
-      this.stepBall(b, dt);
-    }
-    if (this.ball && b.mode === 'free') {
+    this.stepBalls(dt);
+    for (const b of this.balls) {
+      if (b.mode === 'ramp') this.stepRamp(b, dt);
+      else if (b.mode === 'saucer') this.stepSaucer(b, dt);
+      if (b.mode !== 'free') {
+        b.trail.length = 0;
+        continue;
+      }
       b.trail.push(b.x, b.y);
       if (b.trail.length > 16) b.trail.splice(0, 2);
-      const sp = Math.hypot(b.vx, b.vy);
-      const cradled = b.y > 560 && this.flips.some((f) => f.held);
-      if (sp < 8 && !b.inLane && !cradled) {
-        this.stuckT += dt;
+      const cradled = b.y > 490 && this.flips.some((f) => f.held);
+      if (Math.hypot(b.vx, b.vy) < 8 && !b.inLane && !cradled) {
+        b.stuckT += dt;
         // a ball balanced on a post tip: tip it over like a real one would
-        if (this.stuckT > 0.5 && this.stuckT - dt <= 0.5) b.vx += Math.random() < 0.5 ? -40 : 40;
-        if (this.stuckT > 3) {
-          this.stuckT = 0;
-          b.vy = -520;
+        if (b.stuckT > 0.5 && b.stuckT - dt <= 0.5) b.vx += Math.random() < 0.5 ? -40 : 40;
+        if (b.stuckT > 2.5) {
+          b.stuckT = 0;
+          b.vy = -480;
           b.vx = (Math.random() - 0.5) * 400;
         }
       } else {
-        this.stuckT = 0;
+        b.stuckT = 0;
       }
-    } else if (this.ball) {
-      b.trail.length = 0;
     }
   }
 
   effects(dt) {
     for (let i = 0; i < 3; i++) this.bumpFlash[i] = Math.max(0, this.bumpFlash[i] - dt * 6);
     for (let i = 0; i < 2; i++) this.slingFlash[i] = Math.max(0, this.slingFlash[i] - dt * 7);
-    for (let i = 0; i < 3; i++) this.targetFlash[i] = Math.max(0, this.targetFlash[i] - dt * 4);
+    this.netFlash = Math.max(0, this.netFlash - dt * 2.5);
     if (this.flashT > 0) this.flashT -= dt;
     if (this.shake > 0) {
       this.shake = Math.max(0, this.shake - dt);
@@ -12826,8 +12874,7 @@ class PinballGame {
   }
 
   ballOnPlunger() {
-    const b = this.ball;
-    return !!b && b.mode === 'free' && b.x > PB_LANE_X && b.y > PB_PLUNGE_Y - PB_R - 4;
+    return this.balls.find((b) => b.mode === 'free' && b.x > PB_LANE_X && b.y > PB_PLUNGE_Y - PB_R - 4) || null;
   }
 
   plungerY() {
@@ -12835,9 +12882,9 @@ class PinballGame {
   }
 
   launch(power) {
-    if (!this.ballOnPlunger()) return;
-    const b = this.ball;
-    b.vy = -(560 + 880 * power);
+    const b = this.ballOnPlunger();
+    if (!b) return;
+    b.vy = -(1110 + 420 * power); // even a short tap clears the lane
     b.vx = 0;
     b.launched = true;
   }
@@ -12846,8 +12893,8 @@ class PinballGame {
     if (this.state !== 'play' || this.tilted || this.paused) return;
     this.shake = 0.22;
     this.shakeDir = Math.random() < 0.5 ? -1 : 1;
-    const b = this.ball;
-    if (b && b.mode === 'free' && !b.inLane) {
+    for (const b of this.balls) {
+      if (b.mode !== 'free' || b.inLane) continue;
       b.vx += -this.shakeDir * (70 + Math.random() * 60);
       b.vy -= 150;
     }
@@ -12869,35 +12916,72 @@ class PinballGame {
 
   /* ----- physics ----- */
 
-  stepBall(b, dt) {
-    let flip = 0;
-    for (const f of this.flips) if (f.a !== (f.held ? f.up : f.rest)) flip = PB_FLIP.wUp * PB_FLIP.len;
-    const sp = Math.hypot(b.vx, b.vy);
-    const n = clamp(Math.ceil((Math.max(sp, flip) * dt) / 4), 2, 16);
+  stepBalls(dt) {
+    let top = 0;
+    for (const f of this.flips) if (f.a !== (f.held ? f.up : f.rest)) top = PB_FLIP.wUp * PB_FLIP.len;
+    for (const b of this.balls) if (b.mode === 'free') top = Math.max(top, Math.hypot(b.vx, b.vy));
+    const n = clamp(Math.ceil((top * dt) / 4), 2, 16);
     const h = dt / n;
     for (let i = 0; i < n; i++) {
       this.moveFlippers(h);
-      const px = b.x;
-      const py = b.y;
-      b.vy += PB_G * h;
-      b.x += b.vx * h;
-      b.y += b.vy * h;
-      this.collide(b);
-      this.sensors(b, px, py);
-      if (b.mode !== 'free' || !this.ball) return;
+      for (const b of this.balls) {
+        if (b.mode !== 'free') continue;
+        const px = b.x;
+        const py = b.y;
+        b.vy += PB_G * h;
+        b.x += b.vx * h;
+        b.y += b.vy * h;
+        if (b.hop) {
+          // thrown back by the net: flies over the flippers
+          if (b.y < 480 || b.vy > 0) b.hop = 0;
+          continue;
+        }
+        this.collide(b);
+        this.sensors(b, px, py);
+      }
+      if (this.balls.length > 1) this.ballHits();
     }
-    const v = Math.hypot(b.vx, b.vy);
-    if (v > PB_VMAX) {
-      b.vx *= PB_VMAX / v;
-      b.vy *= PB_VMAX / v;
+    for (const b of this.balls.slice()) {
+      if (b.mode !== 'free') continue;
+      const v = Math.hypot(b.vx, b.vy);
+      if (v > PB_VMAX) {
+        b.vx *= PB_VMAX / v;
+        b.vy *= PB_VMAX / v;
+      }
+      if (b.y > PB_NET_Y - PB_R && b.vy > 0 && b.x < PB_LANE_X && this.netOn()) this.netCatch(b);
+      else if (b.y > PB_H + 30) this.drain(b);
+      else if (b.x < 0 || b.x > PB_W || b.y < -60 || !Number.isFinite(b.x + b.y)) {
+        // should never happen, but never lose a ball to a physics glitch
+        Object.assign(b, { x: PB_LANE_C, y: PB_PLUNGE_Y - PB_R, vx: 0, vy: 0, inLane: true });
+      }
     }
-    if (b.y > PB_H + 30) this.drain();
-    else if (b.x < 0 || b.x > PB_W || b.y < -60 || !Number.isFinite(b.x + b.y)) {
-      // should never happen, but never lose a ball to a physics glitch
-      b.x = 368;
-      b.y = PB_PLUNGE_Y - PB_R;
-      b.vx = b.vy = 0;
-      b.inLane = true;
+  }
+
+  ballHits() {
+    const B = this.balls.filter((b) => b.mode === 'free' && !b.hop);
+    for (let i = 0; i < B.length; i++) {
+      for (let j = i + 1; j < B.length; j++) {
+        const p = B[i];
+        const q = B[j];
+        const dx = q.x - p.x;
+        const dy = q.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d >= PB_R * 2 || d < 1e-6) continue;
+        const nx = dx / d;
+        const ny = dy / d;
+        const o = (PB_R * 2 - d) / 2;
+        p.x -= nx * o;
+        p.y -= ny * o;
+        q.x += nx * o;
+        q.y += ny * o;
+        const vn = (p.vx - q.vx) * nx + (p.vy - q.vy) * ny;
+        if (vn <= 0) continue;
+        const k = vn * 0.95;
+        p.vx -= nx * k;
+        p.vy -= ny * k;
+        q.vx += nx * k;
+        q.vy += ny * k;
+      }
     }
   }
 
@@ -12984,13 +13068,13 @@ class PinballGame {
       this.bounce(b, nx, ny, 0.45);
       if (!this.tilted) {
         const vn = b.vx * nx + b.vy * ny;
-        if (vn < 780) {
-          b.vx += (780 - vn) * nx;
-          b.vy += (780 - vn) * ny;
+        if (vn < 640) {
+          b.vx += (640 - vn) * nx;
+          b.vy += (640 - vn) * ny;
         }
         if (this.bumpFlash[i] < 0.5) {
           this.bumpFlash[i] = 1;
-          this.add(1000, cx, cy - 26, PB_BUMPER_COL[i]);
+          this.add(1000, cx, cy - 34, PB_BUMPER_COL[i]);
           this.bonus += 100;
           this.sparks(cx + nx * PB_BUMPER_R, cy + ny * PB_BUMPER_R, PB_BUMPER_COL[i], 10, 260);
           this.missionAdd('bumpers');
@@ -13001,20 +13085,11 @@ class PinballGame {
     for (let i = 0; i < 3; i++) {
       if (!this.drops[i]) continue;
       const y = PB_DROPS[i];
-      if (!this.capsule(b, PB_DROP_X, y - 11, PB_DROP_X, y + 11, 4)) continue;
+      if (!this.capsule(b, PB_DROP_X, y - 12, PB_DROP_X, y + 12, 5)) continue;
       b.x += H.nx * H.d;
       b.y += H.ny * H.d;
       const imp = this.bounce(b, H.nx, H.ny, 0.3);
       if (imp > 60 && !this.tilted) this.dropHit(i);
-    }
-    // bell targets
-    for (let i = 0; i < 3; i++) {
-      const y = PB_TARGETS[i];
-      if (!this.capsule(b, PB_TARGET_X, y - 10, PB_TARGET_X, y + 10, 3)) continue;
-      b.x += H.nx * H.d;
-      b.y += H.ny * H.d;
-      const imp = this.bounce(b, H.nx, H.ny, 0.35);
-      if (imp > 60 && !this.tilted) this.targetHit(i);
     }
     // flippers: tapered capsules turning around their pivots
     for (const f of this.flips) {
@@ -13062,7 +13137,7 @@ class PinballGame {
   sensors(b, px, py) {
     const cross = (y, down) => (down ? py < y && b.y >= y : py > y && b.y <= y);
     // shooter lane exit: the ball save starts once the ball is really in play
-    if (b.inLane && b.x > PB_LANE_X && cross(222, false)) {
+    if (b.inLane && b.x > PB_LANE_X && cross(190, false)) {
       b.inLane = false;
       if (this.saveArmed) {
         this.saveArmed = false;
@@ -13071,27 +13146,23 @@ class PinballGame {
     }
     if (b.inLane && b.x < PB_LANE_X - 2) b.inLane = false;
     // top star lanes
-    if (cross(84, true)) {
-      for (let i = 0; i < 3; i++) if (Math.abs(b.x - PB_LANES[i]) < 16) this.laneHit(i);
+    if (cross(88, true)) {
+      for (let i = 0; i < 3; i++) if (Math.abs(b.x - PB_LANES[i]) < 18) this.laneHit(i);
     }
-    // in- and outlanes
-    if (cross(540, true)) {
-      if (b.x < 46) this.outlane(31);
-      else if (b.x < 76) this.inlane(61);
-      else if (b.x > 322 && b.x < PB_LANE_X) this.outlane(337);
-      else if (b.x > 292 && b.x < 322) this.inlane(307);
+    // inlanes feed the flippers
+    if (cross(440, true)) {
+      if (b.x < 56) this.inlane(36);
+      else if (b.x > 368 && b.x < PB_LANE_X) this.inlane(388);
     }
-    // ferris-wheel loop: up the left lane, round the top, down the right side
-    if (b.x < 76 && cross(214, false)) this.orbitArm = this.time;
-    if (b.x < 56) {
-      if (cross(330, false) || cross(330, true)) this.spin(Math.abs(b.vy));
-    }
-    if (b.x > PB_LANE_X && cross(196, true) && this.time - this.orbitArm < 3) {
+    // carousel loop: up the left lane, round the top, down the right side
+    if (b.x < 76 && cross(196, false)) this.orbitArm = this.time;
+    if (b.x < 56 && (cross(256, false) || cross(256, true))) this.spin(Math.abs(b.vy));
+    if (b.x > PB_LANE_X - 14 && cross(150, true) && this.time - this.orbitArm < 3) {
       this.orbitArm = -9;
       this.orbitDone();
     }
     // roller-coaster ramp mouth
-    if (b.x > 262 && b.x < 324 && cross(374, false) && b.vy < -300) {
+    if (b.x > 319 && b.x < 359 && cross(336, false) && b.vy < -260) {
       b.mode = 'ramp';
       b.s = 0;
       b.ri = 0;
@@ -13104,7 +13175,7 @@ class PinballGame {
     // magic hat saucer
     const dx = b.x - PB_SAUCER[0];
     const dy = b.y - PB_SAUCER[1];
-    if (this.saucerCool <= 0 && dx * dx + dy * dy < 81 && Math.hypot(b.vx, b.vy) < 640) {
+    if (this.saucerCool <= 0 && dx * dx + dy * dy < 130 && Math.hypot(b.vx, b.vy) < 700) {
       b.mode = 'saucer';
       b.t = 0;
       b.vx = b.vy = 0;
@@ -13144,12 +13215,20 @@ class PinballGame {
     b.x += (PB_SAUCER[0] - b.x) * Math.min(1, dt * 14);
     b.y += (PB_SAUCER[1] - b.y) * Math.min(1, dt * 14);
     if (b.t > 1.1) {
-      b.mode = 'free';
-      b.vx = 150 + Math.random() * 60;
-      b.vy = -330;
-      this.saucerCool = 0.7;
-      this.sparks(b.x, b.y, '#ff9b3d', 12, 240);
+      this.saucerCool = Math.max(this.saucerCool, 0.8);
+      this.kickOut(b);
+      if (this.hats >= PB_HATS) {
+        this.hats = 0;
+        this.startMulti();
+      }
     }
+  }
+
+  kickOut(b) {
+    b.mode = 'free';
+    b.vx = 150 + Math.random() * 80;
+    b.vy = -330 - Math.random() * 60;
+    this.sparks(b.x, b.y, '#ffb52e', 12, 240);
   }
 
   /* ----- scoring events ----- */
@@ -13167,9 +13246,13 @@ class PinballGame {
       ny = -ny;
     }
     const vn = b.vx * nx + b.vy * ny;
-    if (vn < 620) {
-      b.vx += (620 - vn) * nx;
-      b.vy += (620 - vn) * ny;
+    // each quick repeat kicks softer, or a ball could bounce between the two slings forever
+    b.slings = this.time - (b.slingT || -9) < 1.4 ? b.slings + 1 : 0;
+    b.slingT = this.time;
+    const kick = (480 - 90 * Math.min(4, b.slings)) * (0.9 + Math.random() * 0.2);
+    if (vn < kick) {
+      b.vx += (kick - vn) * nx;
+      b.vy += (kick - vn) * ny;
     }
     this.slingFlash[w.side] = 1;
     this.add(250, b.x, b.y - 18, '#ffd23f');
@@ -13191,39 +13274,21 @@ class PinballGame {
     }
   }
 
-  targetHit(i) {
-    this.targetFlash[i] = 1;
-    this.skillOn = false;
-    if (this.targets[i]) {
-      this.add(500, PB_TARGET_X - 24, PB_TARGETS[i]);
-      return;
-    }
-    this.targets[i] = 1;
-    this.bonus += 1000;
-    this.add(1500, PB_TARGET_X - 24, PB_TARGETS[i], '#ff6b6b');
-    if (this.targets.every(Boolean)) {
-      this.add(15000);
-      this.say(t('pinball.m.bells'), '+' + nf(15000));
-      this.missionAdd('targets');
-      this.targetResetT = 1.2;
-    }
-  }
-
   laneHit(i) {
     if (this.skillOn) {
       this.skillOn = false;
       if (i === this.skillLane) {
-        this.add(30000, PB_LANES[i], 110, '#33e1ff');
+        this.add(30000, PB_LANES[i], 116, '#ffd76a');
         this.say(t('pinball.m.skill'), '+' + nf(30000));
       }
     }
     if (this.lanes[i]) {
-      this.add(300, PB_LANES[i], 110);
+      this.add(300, PB_LANES[i], 116);
       return;
     }
     this.lanes[i] = 1;
     this.bonus += 500;
-    this.add(1000, PB_LANES[i], 110, '#ffd23f');
+    this.add(1000, PB_LANES[i], 116, '#ffd23f');
     if (this.lanes.every(Boolean)) {
       this.lanes = [0, 0, 0];
       const k = PB_MULTS.indexOf(this.mult);
@@ -13231,16 +13296,13 @@ class PinballGame {
       this.add(10000);
       this.say(t('pinball.m.stars'), t('pinball.mult', { n: this.mult }));
       this.missionAdd('lanes');
+      this.chargeNet();
     }
   }
 
   inlane(x) {
     this.bonus += 500;
-    this.add(500, x, 530);
-  }
-
-  outlane(x) {
-    this.add(5000, x, 530, '#ff6b6b');
+    this.add(500, x, 430);
   }
 
   spin(v) {
@@ -13258,17 +13320,17 @@ class PinballGame {
   rampDone() {
     const c = this.combo();
     const pts = c ? 30000 : 15000;
-    this.add(pts, 70, 470, '#33e1ff');
+    this.add(pts, 372, 420, '#ffd76a');
     this.bonus += 3000;
     this.say(c ? t('pinball.m.combo') : t('pinball.m.ramp'), '+' + nf(pts), 1.4);
-    this.sparks(61, 482, '#33e1ff', 14, 260);
+    this.sparks(389, 396, '#ffd76a', 14, 260);
     this.missionAdd('ramp');
   }
 
   orbitDone() {
     const c = this.combo();
     const pts = c ? 20000 : 10000;
-    this.add(pts, 300, 230, '#7dff6a');
+    this.add(pts, 360, 150, '#ffd76a');
     this.bonus += 3000;
     this.say(c ? t('pinball.m.combo') : t('pinball.m.orbit'), '+' + nf(pts), 1.4);
     this.missionAdd('orbit');
@@ -13287,6 +13349,7 @@ class PinballGame {
     } else {
       this.say(t('pinball.m.hat'), '+' + nf(7500), 1.2);
     }
+    if (!this.multi && !this.tilted) this.hats = Math.min(PB_HATS, this.hats + 1);
     this.missionAdd('saucer');
   }
 
@@ -13299,7 +13362,7 @@ class PinballGame {
   }
 
   confetti(x, y, n) {
-    const cols = ['#ff4fa3', '#33e1ff', '#ffd23f', '#7dff6a', '#c77dff'];
+    const cols = ['#ff4fa3', '#ffd76a', '#ffd23f', '#7dff6a', '#c77dff'];
     for (let i = 0; i < n && this.parts.length < 360; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = 120 + Math.random() * 320;
@@ -13313,21 +13376,25 @@ class PinballGame {
     const I = [];
     const blink = (hz) => Math.sin(this.time * Math.PI * 2 * hz) > 0;
     const ms = (k) => this.state === 'play' && this.mission.k === k && blink(1.6);
-    PB_LANES.forEach((x, i) => I.push({ x, y: 84, r: 6.5, col: '#ffd23f', on: () => this.lanes[i] || (this.skillOn && this.skillLane === i && blink(4)) || ms('lanes') }));
-    PB_DROPS.forEach((y, i) => I.push({ x: 114, y, r: 6, col: '#ffe14d', shape: 'arrow', rot: Math.PI, on: () => !this.drops[i] || ms('drops') }));
-    PB_TARGETS.forEach((y, i) => I.push({ x: 326, y, r: 5, col: '#ff5a6e', on: () => this.targets[i] || ms('targets') }));
-    I.push({ x: 293, y: 404, r: 11, col: '#33e1ff', shape: 'arrow', rot: -Math.PI / 2, on: () => ms('ramp') || (this.comboT > 0 && blink(6)) });
-    I.push({ x: 72, y: 458, r: 11, col: '#7dff6a', shape: 'arrow', rot: -Math.PI * 0.62, on: () => ms('orbit') || (this.comboT > 0 && blink(6)) });
-    I.push({ x: 36, y: 296, r: 5, col: '#7dff6a', on: () => ms('spinner') || this.spinW > 4 });
-    I.push({ x: PB_SAUCER[0], y: PB_SAUCER[1], r: 16, col: '#ff9b3d', shape: 'ring', on: () => (this.extraLit && blink(3)) || ms('saucer') });
-    I.push({ x: PB_SAUCER[0], y: PB_SAUCER[1] + 27, r: 7, w: 40, col: '#ff9b3d', shape: 'pill', label: 'EXTRA', on: () => this.extraLit });
-    [2, 3, 5].forEach((m, i) => I.push({ x: 152 + i * 32, y: i === 1 ? 540 : 532, r: 9, col: '#c77dff', label: m + '×', on: () => this.mult >= m }));
-    I.push({ x: 184, y: 570, r: 9, col: '#ff4fa3', label: '+1', on: () => this.extra > 0 });
-    I.push({ x: 184, y: 598, r: 6.5, w: 40, col: '#33e1ff', shape: 'pill', label: 'SAVE', on: () => this.saveT > 0 && (this.saveT > 2 || blink(5)) });
+    const combo = () => this.comboT > 0 && blink(6);
+    PB_LANES.forEach((x, i) => I.push({ x, y: 88, r: 10, col: '#ffcf3f', shape: 'star', on: () => this.lanes[i] || (this.skillOn && this.skillLane === i && blink(4)) || ms('lanes') }));
+    PB_DROPS.forEach((y, i) => I.push({ x: 92, y, r: 8, col: '#ffcf3f', shape: 'arrow', rot: Math.PI, on: () => !this.drops[i] || ms('drops') }));
+    I.push({ x: 339, y: 368, r: 14, col: '#ff6b4a', shape: 'arrow', rot: -Math.PI / 2, on: () => ms('ramp') || combo() });
+    I.push({ x: 37, y: 352, r: 14, col: '#4be08a', shape: 'arrow', rot: -Math.PI / 2, on: () => ms('orbit') || ms('spinner') || combo() });
+    I.push({ x: PB_SAUCER[0], y: PB_SAUCER[1], r: 19, col: '#ffb52e', shape: 'ring', on: () => (this.extraLit && blink(3)) || (this.hats === PB_HATS - 1 && blink(2)) || ms('saucer') });
+    for (let i = 0; i < PB_HATS; i++) I.push({ x: PB_SAUCER[0] - 15 + i * 15, y: PB_SAUCER[1] + 30, r: 5, col: '#ff6b4a', on: () => this.multi ? blink(5) : this.hats > i });
+    [2, 3, 5].forEach((m, i) => I.push({ x: PB_MID - 38 + i * 38, y: 478, r: 14, col: ['#4be08a', '#5cc8ff', '#ff6b4a'][i], label: m + '×', on: () => this.mult >= m }));
+    I.push({ x: PB_MID, y: 516, r: 10, w: 64, col: '#ffcf3f', shape: 'pill', label: 'EXTRA', on: () => this.extra > 0 || (this.extraLit && blink(3)) });
     for (let i = 0; i < PB_RANKS; i++) {
       const a = -Math.PI / 2 + (i * Math.PI * 2) / PB_RANKS;
-      const col = ['#ff4fa3', '#ff9b3d', '#ffd23f', '#7dff6a', '#33e1ff', '#5b8cff', '#c77dff', '#ff4fa3', '#ff9b3d', '#ffd23f'][i];
-      I.push({ x: PB_WHEEL[0] + Math.cos(a) * PB_WHEEL[2], y: PB_WHEEL[1] + Math.sin(a) * PB_WHEEL[2], r: 7, col, shape: 'gondola', on: () => this.rank > i || (this.rank === i && this.state === 'play' && blink(1)) });
+      I.push({ x: PB_WHEEL[0] + Math.cos(a) * (PB_WHEEL[2] + 9), y: PB_WHEEL[1] + Math.sin(a) * (PB_WHEEL[2] + 9), r: 6, col: '#ffcf3f', on: () => this.rank > i || (this.rank === i && this.state === 'play' && blink(1)) });
+    }
+    // bulbs round the arch of the cabinet
+    for (let i = 0; i < 16; i++) {
+      const a = Math.PI * (1.1 + (0.8 * i) / 15);
+      const x = 230 + 227 * Math.cos(a);
+      const y = 150 + 143 * Math.sin(a);
+      if (y > 6) I.push({ x, y, r: 3.6, col: '#ffe08a', on: () => (i + Math.floor(this.time * 5)) % 4 !== 0 });
     }
     return I;
   }
@@ -13367,9 +13434,9 @@ class PinballGame {
     const dw = PB_DMD_C * PB_DMD_P;
     const dh = PB_DMD_R * PB_DMD_P;
     const base = this.layer(dw, dh);
-    base.g.fillStyle = '#07030f';
+    base.g.fillStyle = '#140803';
     base.g.fillRect(0, 0, dw, dh);
-    base.g.fillStyle = 'rgba(120,60,190,0.22)';
+    base.g.fillStyle = 'rgba(255,150,50,0.13)';
     for (let y = 0; y < PB_DMD_R; y++) {
       for (let x = 0; x < PB_DMD_C; x++) base.g.fillRect(x * PB_DMD_P + PB_DMD_P * 0.2, y * PB_DMD_P + PB_DMD_P * 0.2, PB_DMD_P * 0.6, PB_DMD_P * 0.6);
     }
@@ -13382,268 +13449,323 @@ class PinballGame {
 
   shellPath(g) {
     g.beginPath();
-    g.moveTo(16, 720);
-    g.lineTo(16, 160);
-    g.ellipse(200, 160, 184, 142, 0, Math.PI, Math.PI * 2);
-    g.lineTo(384, 720);
+    g.moveTo(14, PB_H);
+    g.lineTo(14, 150);
+    g.ellipse(230, 150, 216, 132, 0, Math.PI, Math.PI * 2);
+    g.lineTo(446, PB_H);
+    g.closePath();
+  }
+
+  /** Striped tent canvas inside the current clip. */
+  stripes(g, x0, x1, y0, y1, w) {
+    for (let i = 0, x = x0; x < x1; i++, x += w) {
+      g.fillStyle = i % 2 ? '#fff1d0' : '#d8353a';
+      g.fillRect(x, y0, w + 0.3, y1 - y0);
+    }
+  }
+
+  /** Chrome tube or rail with a dark outline and a highlight. */
+  chrome(g, path, w) {
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.save();
+    g.translate(2.5, 4);
+    path();
+    g.strokeStyle = 'rgba(4,10,30,0.35)';
+    g.lineWidth = w + 2;
+    g.stroke();
+    g.restore();
+    for (const [col, lw, d] of [['#26344f', w + 2.4, 0], ['#8b9ab8', w, 0], ['#dfe7f5', w * 0.55, -0.5], ['#ffffff', w * 0.22, -0.9]]) {
+      g.save();
+      g.translate(d, d);
+      path();
+      g.strokeStyle = col;
+      g.lineWidth = lw;
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  star(g, x, y, r, rot = -Math.PI / 2) {
+    g.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? r * 0.46 : r;
+      const a = rot + (k * Math.PI) / 5;
+      g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
     g.closePath();
   }
 
   renderTable() {
     const { c, g } = this.layer(PB_W, PB_H);
-    // cabinet
-    const cab = g.createLinearGradient(0, 0, PB_W, 0);
-    cab.addColorStop(0, '#1b0b33');
-    cab.addColorStop(0.5, '#2a0f4a');
-    cab.addColorStop(1, '#1b0b33');
-    g.fillStyle = cab;
-    g.fillRect(0, 0, PB_W, PB_H);
-    // playfield
-    g.save();
-    this.shellPath(g);
-    g.clip();
-    const bg = g.createLinearGradient(0, 0, 0, PB_H);
-    bg.addColorStop(0, '#2a0a5e');
-    bg.addColorStop(0.45, '#180a45');
-    bg.addColorStop(1, '#0b0d33');
-    g.fillStyle = bg;
-    g.fillRect(0, 0, PB_W, PB_H);
-    // circus-tent rays from the top
-    g.save();
-    g.translate(184, -60);
-    for (let i = 0; i < 18; i++) {
-      g.rotate(Math.PI / 18);
-      g.fillStyle = i % 2 ? 'rgba(255,79,163,0.07)' : 'rgba(51,225,255,0.05)';
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.lineTo(900, -40);
-      g.lineTo(900, 40);
-      g.closePath();
-      g.fill();
-    }
-    g.restore();
-    // spotlights
-    for (const [x, y, r, col] of [[90, 200, 160, 'rgba(255,79,163,0.18)'], [300, 120, 150, 'rgba(51,225,255,0.16)'], [184, 450, 190, 'rgba(199,125,255,0.16)'], [184, 690, 140, 'rgba(255,155,61,0.12)']]) {
-      const sp = g.createRadialGradient(x, y, 0, x, y, r);
-      sp.addColorStop(0, col);
-      sp.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = sp;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    // stars
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 90; i++) {
-      const x = 20 + rnd() * 330;
-      const y = 20 + rnd() * 640;
-      g.fillStyle = `rgba(255,255,255,${(0.15 + rnd() * 0.45).toFixed(2)})`;
-      g.beginPath();
-      g.arc(x, y, 0.5 + rnd() * 1.1, 0, Math.PI * 2);
-      g.fill();
-    }
-    // the ferris wheel painted under the rank lights
-    const [wx, wy, wr] = PB_WHEEL;
-    g.strokeStyle = 'rgba(199,125,255,0.45)';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(wx - 46, wy + wr + 46);
-    g.lineTo(wx, wy);
-    g.lineTo(wx + 46, wy + wr + 46);
-    g.stroke();
-    g.lineWidth = 1.5;
-    for (let i = 0; i < 20; i++) {
-      const a = (i * Math.PI) / 10;
-      g.strokeStyle = i % 2 ? 'rgba(255,79,163,0.35)' : 'rgba(51,225,255,0.35)';
-      g.beginPath();
-      g.moveTo(wx, wy);
-      g.lineTo(wx + Math.cos(a) * wr, wy + Math.sin(a) * wr);
-      g.stroke();
-    }
-    g.lineWidth = 3;
-    g.strokeStyle = 'rgba(255,79,163,0.6)';
-    g.beginPath();
-    g.arc(wx, wy, wr, 0, Math.PI * 2);
-    g.stroke();
-    g.strokeStyle = 'rgba(51,225,255,0.4)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.arc(wx, wy, wr - 10, 0, Math.PI * 2);
-    g.stroke();
-    g.fillStyle = '#2a0f4a';
-    g.strokeStyle = 'rgba(255,210,63,0.8)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(wx, wy, 15, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-    // shooter lane
-    g.fillStyle = 'rgba(5,3,15,0.55)';
-    g.fillRect(PB_LANE_X, 240, 32, 480);
-    for (let y = 300; y < 660; y += 34) {
-      g.strokeStyle = 'rgba(51,225,255,0.3)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(360, y + 6);
-      g.lineTo(368, y);
-      g.lineTo(376, y + 6);
-      g.stroke();
-    }
-    // aprons and drain
-    const apron = (pts) => {
-      const ag = g.createLinearGradient(0, 600, 0, 720);
-      ag.addColorStop(0, '#3a1a66');
-      ag.addColorStop(1, '#170a33');
-      g.fillStyle = ag;
+    const poly = (pts) => {
       g.beginPath();
       pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
       g.closePath();
-      g.fill();
-      g.strokeStyle = 'rgba(255,79,163,0.55)';
-      g.lineWidth = 1.5;
-      g.stroke();
     };
-    apron([[50, 596], [104, 628], [146, 676], [146, 720], [50, 720]]);
-    apron(pbMirror([[50, 596], [104, 628], [146, 676], [146, 720], [50, 720]]));
-    const dr = g.createRadialGradient(184, 730, 4, 184, 730, 60);
-    dr.addColorStop(0, '#000');
-    dr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = dr;
-    g.fillRect(120, 670, 128, 60);
-    // saucer: a magic top hat seen from above
-    const [sx, sy] = PB_SAUCER;
-    g.fillStyle = '#12051f';
-    g.beginPath();
-    g.ellipse(sx, sy, 14, 13, 0, 0, Math.PI * 2);
+    // lacquered cabinet with a gold edge
+    const cab = g.createLinearGradient(0, 0, 0, PB_H);
+    cab.addColorStop(0, '#b3262f');
+    cab.addColorStop(1, '#6b121d');
+    g.fillStyle = cab;
+    g.fillRect(0, 0, PB_W, PB_H);
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 3;
+    roundRect(g, 2.5, 2.5, PB_W - 5, PB_H + 20, 12);
+    g.stroke();
+    // painted playfield
+    g.save();
+    this.shellPath(g);
+    g.clip();
+    const [wx, wy, wr] = PB_WHEEL;
+    g.fillStyle = '#1c5aa6';
+    g.fillRect(0, 0, PB_W, PB_H);
+    for (let i = 0; i < 14; i++) {
+      const a = (i * Math.PI * 2) / 14;
+      g.fillStyle = '#2a71c2';
+      g.beginPath();
+      g.moveTo(wx, wy);
+      g.lineTo(wx + Math.cos(a) * 700, wy + Math.sin(a) * 700);
+      g.lineTo(wx + Math.cos(a + Math.PI / 14) * 700, wy + Math.sin(a + Math.PI / 14) * 700);
+      g.closePath();
+      g.fill();
+    }
+    const vg = g.createRadialGradient(wx, 300, 120, wx, 300, 400);
+    vg.addColorStop(0, 'rgba(8,20,60,0)');
+    vg.addColorStop(1, 'rgba(8,20,60,0.72)');
+    g.fillStyle = vg;
+    g.fillRect(0, 0, PB_W, PB_H);
+    // night sky behind the bumpers
+    const sky = g.createLinearGradient(0, 0, 0, 290);
+    sky.addColorStop(0, '#2b1a5e');
+    sky.addColorStop(0.7, 'rgba(52,32,112,0.75)');
+    sky.addColorStop(1, 'rgba(52,32,112,0)');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, PB_W, 290);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 46; i++) {
+      g.fillStyle = `rgba(255,241,208,${(0.25 + rnd() * 0.5).toFixed(2)})`;
+      g.beginPath();
+      g.arc(24 + rnd() * 380, 26 + rnd() * 230, 0.6 + rnd() * 1.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    // bunting under the arch
+    const flags = ['#d8353a', '#fff1d0', '#12a594', '#ffb52e'];
+    for (let i = 0; i < 26; i++) {
+      const a = Math.PI * (1.04 + (0.92 * i) / 26);
+      const b = Math.PI * (1.04 + (0.92 * (i + 0.86)) / 26);
+      const m = (a + b) / 2;
+      g.fillStyle = flags[i % 4];
+      g.beginPath();
+      g.moveTo(230 + 212 * Math.cos(a), 150 + 128 * Math.sin(a));
+      g.lineTo(230 + 212 * Math.cos(b), 150 + 128 * Math.sin(b));
+      g.lineTo(230 + 196 * Math.cos(m), 150 + 110 * Math.sin(m));
+      g.closePath();
+      g.fill();
+    }
+    // painted lanes left and right, arrows point at the flippers
+    g.fillStyle = 'rgba(18,165,148,0.55)';
+    poly([[14, 300], [56, 300], [58, 398], [58, 460], [104, 484], [128, 545], [14, 483]]);
     g.fill();
-    const hr = g.createRadialGradient(sx - 3, sy - 3, 1, sx, sy, 11);
-    hr.addColorStop(0, '#3b1863');
+    poly(pbMirror([[14, 352], [64, 330], [58, 398], [58, 460], [104, 484], [128, 545], [14, 483]]));
+    g.fill();
+    g.strokeStyle = 'rgba(255,241,208,0.75)';
+    g.lineWidth = 3;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const cx of [37, 387]) {
+      for (let y = 412; y < 460; y += 15) {
+        g.beginPath();
+        g.moveTo(cx - 8, y);
+        g.lineTo(cx, y + 7);
+        g.lineTo(cx + 8, y);
+        g.stroke();
+      }
+    }
+    // the big top seen from above, rank bulbs round its rim
+    g.fillStyle = 'rgba(5,14,44,0.4)';
+    g.beginPath();
+    g.arc(wx + 4, wy + 6, wr + 17, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#8f1c26';
+    g.beginPath();
+    g.arc(wx, wy, wr + 17, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 2.5;
+    g.stroke();
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8 - Math.PI / 16;
+      g.fillStyle = i % 2 ? '#fff1d0' : '#e2403f';
+      g.beginPath();
+      g.moveTo(wx, wy);
+      g.arc(wx, wy, wr, a, a + Math.PI / 8);
+      g.closePath();
+      g.fill();
+    }
+    const sh = g.createLinearGradient(wx - wr, wy - wr, wx + wr, wy + wr);
+    sh.addColorStop(0, 'rgba(255,255,255,0.28)');
+    sh.addColorStop(0.5, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(60,5,20,0.42)');
+    g.fillStyle = sh;
+    g.beginPath();
+    g.arc(wx, wy, wr, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#f0b545';
+    g.stroke();
+    g.fillStyle = '#8f1c26';
+    g.beginPath();
+    g.arc(wx, wy, 19, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#ffcf3f';
+    this.star(g, wx, wy, 13);
+    g.fill();
+    // ribbon with the bonus lights
+    g.fillStyle = '#8f1c26';
+    roundRect(g, PB_MID - 62, 458, 124, 40, 20);
+    g.fill();
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 2;
+    g.stroke();
+    // shooter lane
+    g.fillStyle = '#12274f';
+    g.fillRect(PB_LANE_X, 200, 40, 460);
+    g.strokeStyle = 'rgba(255,207,63,0.75)';
+    g.lineWidth = 3;
+    for (let y = 270; y < 560; y += 34) {
+      g.beginPath();
+      g.moveTo(PB_LANE_C - 8, y + 7);
+      g.lineTo(PB_LANE_C, y);
+      g.lineTo(PB_LANE_C + 8, y + 7);
+      g.stroke();
+    }
+    // the way out and the tent-cloth apron on both sides of it
+    const out = g.createLinearGradient(0, 560, 0, PB_H);
+    out.addColorStop(0, 'rgba(4,8,26,0)');
+    out.addColorStop(1, 'rgba(4,8,26,0.95)');
+    g.fillStyle = out;
+    g.fillRect(130, 560, 166, 80);
+    for (const pts of [PB_APRON, pbMirror(PB_APRON)]) {
+      g.save();
+      poly(pts);
+      g.clip();
+      this.stripes(g, 14, PB_LANE_X, 480, PB_H, 18);
+      const ag = g.createLinearGradient(0, 490, 0, PB_H);
+      ag.addColorStop(0, 'rgba(70,8,24,0.45)');
+      ag.addColorStop(0.35, 'rgba(70,8,24,0)');
+      ag.addColorStop(1, 'rgba(70,8,24,0.45)');
+      g.fillStyle = ag;
+      g.fillRect(0, 480, PB_W, 160);
+      g.restore();
+    }
+    // magic top hat seen from above
+    const [sx, sy] = PB_SAUCER;
+    g.fillStyle = 'rgba(5,14,44,0.4)';
+    g.beginPath();
+    g.arc(sx + 3, sy + 4, 23, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#2b2140';
+    g.beginPath();
+    g.arc(sx, sy, 23, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 2;
+    g.stroke();
+    const hr = g.createRadialGradient(sx - 3, sy - 3, 1, sx, sy, 15);
+    hr.addColorStop(0, '#0a0614');
     hr.addColorStop(1, '#000');
     g.fillStyle = hr;
     g.beginPath();
-    g.arc(sx, sy, 10.5, 0, Math.PI * 2);
+    g.arc(sx, sy, 14, 0, Math.PI * 2);
     g.fill();
-    // unlit inserts
-    for (const ins of this.inserts) this.drawInsert(g, ins, false);
+    g.fillStyle = '#2b2140';
+    roundRect(g, sx - 24, sy + 21, 48, 17, 8.5);
+    g.fill();
+    // ramp mouth
+    g.fillStyle = '#ffb52e';
+    poly([[318, 346], [360, 346], [356, 330], [322, 330]]);
+    g.fill();
+    g.fillStyle = '#0d1c3d';
+    poly([[321, 338], [357, 338], [357, 268], [321, 290]]);
+    g.fill();
     g.restore();
+    for (const ins of this.inserts) this.drawInsert(g, ins, false);
 
+    // ticket booth between the ramp and the shooter lane
+    g.save();
+    poly([[360, 262], [PB_LANE_X, 234], [PB_LANE_X, 362], [360, 340]]);
+    g.clip();
+    this.stripes(g, 360, PB_LANE_X, 230, 365, 10);
+    g.fillStyle = 'rgba(40,6,20,0.25)';
+    g.fillRect(355, 230, 60, 140);
+    g.restore();
     // sling plastics
     for (const side of [0, 1]) {
-      const tri = [[76, 494], [76, 566], [108, 585]];
-      const [A, B, C] = side ? pbMirror(tri) : tri;
-      const pg = g.createLinearGradient(A[0], A[1], C[0], C[1]);
-      pg.addColorStop(0, '#ffd23f');
-      pg.addColorStop(1, '#ff4fa3');
+      const [A, B, C2] = side ? pbMirror(PB_SLING) : PB_SLING;
+      g.fillStyle = 'rgba(4,10,30,0.35)';
+      poly([A, B, C2].map(([x, y]) => [x + 3, y + 5]));
+      g.fill();
+      const pg = g.createLinearGradient(0, A[1], 0, C2[1]);
+      pg.addColorStop(0, '#ff6a50');
+      pg.addColorStop(1, '#c4202c');
       g.fillStyle = pg;
-      g.beginPath();
-      g.moveTo(A[0], A[1]);
-      g.lineTo(B[0], B[1]);
-      g.lineTo(C[0], C[1]);
-      g.closePath();
+      poly([A, B, C2]);
       g.fill();
-      g.fillStyle = 'rgba(255,255,255,0.35)';
-      g.beginPath();
-      g.moveTo(A[0] + (side ? -3 : 3), A[1] + 12);
-      g.lineTo(B[0] + (side ? -3 : 3), B[1] - 8);
-      g.lineTo(B[0] + (side ? -9 : 9), B[1] - 10);
-      g.closePath();
-      g.fill();
-    }
-    // walls as neon tubes
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    for (const sh of this.shapes) {
-      g.beginPath();
-      if (sh.kind === 'rail' && sh.pts.length > 10) {
-        g.moveTo(16, 720);
-        g.lineTo(16, 160);
-        g.ellipse(200, 160, 184, 142, 0, Math.PI, Math.PI * 2);
-        g.lineTo(384, 720);
-      } else {
-        sh.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      }
-      if (sh.kind === 'rail') {
-        g.strokeStyle = '#5c4b82';
-        g.lineWidth = sh.r * 2 + 2;
-        g.stroke();
-        g.shadowColor = '#33e1ff';
-        g.shadowBlur = 10;
-        g.strokeStyle = '#9ff3ff';
-        g.lineWidth = 2;
-        g.stroke();
-        g.shadowBlur = 0;
-      } else if (sh.kind === 'post') {
-        g.strokeStyle = '#d8dcf0';
-        g.lineWidth = 7;
-        g.stroke();
-        g.strokeStyle = '#ffffff';
-        g.lineWidth = 2;
-        g.stroke();
-      } else if (sh.kind === 'flap') {
-        g.strokeStyle = '#ffd23f';
-        g.lineWidth = 4;
-        g.shadowColor = '#ffd23f';
-        g.shadowBlur = 8;
-        g.stroke();
-        g.shadowBlur = 0;
-      } else if (sh.kind === 'sling') {
-        g.strokeStyle = '#ffffff';
-        g.lineWidth = 5;
-        g.stroke();
-      } else {
-        g.strokeStyle = '#ff4fa3';
-        g.lineWidth = sh.r * 2;
-        g.shadowColor = '#ff4fa3';
-        g.shadowBlur = 12;
-        g.stroke();
-        g.shadowBlur = 0;
-        g.strokeStyle = '#ffd1ec';
-        g.lineWidth = 1.6;
-        g.stroke();
-      }
-    }
-    // ramp mouth
-    g.fillStyle = 'rgba(51,225,255,0.14)';
-    g.beginPath();
-    g.moveTo(262, 378);
-    g.lineTo(272, 356);
-    g.lineTo(272, 308);
-    g.lineTo(314, 289);
-    g.lineTo(314, 356);
-    g.lineTo(324, 378);
-    g.closePath();
-    g.fill();
-    g.strokeStyle = 'rgba(51,225,255,0.65)';
-    g.lineWidth = 1.5;
-    for (let y = 318; y < 378; y += 12) {
-      g.beginPath();
-      g.moveTo(275, y);
-      g.lineTo(311, y);
+      const cx = (A[0] + B[0] + C2[0]) / 3;
+      const cy = (A[1] + B[1] + C2[1]) / 3;
+      g.strokeStyle = '#fff1d0';
+      g.lineWidth = 1.6;
+      poly([A, B, C2].map(([x, y]) => [cx + (x - cx) * 0.66, cy + (y - cy) * 0.66]));
       g.stroke();
+      g.fillStyle = '#ffcf3f';
+      this.star(g, cx, cy + 3, 7);
+      g.fill();
     }
-    g.strokeStyle = '#33e1ff';
-    g.lineWidth = 2.5;
-    g.beginPath();
-    g.moveTo(262, 378);
-    g.lineTo(324, 378);
-    g.stroke();
-    // the block between ramp and shooter lane: a ticket booth
-    g.fillStyle = '#3a1a66';
-    g.beginPath();
-    g.moveTo(316, 290);
-    g.lineTo(350, 262);
-    g.lineTo(350, 401);
-    g.lineTo(332, 396);
-    g.lineTo(316, 351);
-    g.closePath();
-    g.fill();
-    g.fillStyle = '#ffd23f';
-    g.font = `900 13px ${this.font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('★', 333, 326);
-    // plunger housing
-    g.fillStyle = '#120722';
-    g.fillRect(PB_LANE_X + 3, 700, 28, 20);
+    // metal and rubber
+    for (const w of this.shapes) {
+      const path = () => {
+        g.beginPath();
+        if (w.kind === 'rail' && w.pts.length > 10) {
+          g.moveTo(14, 660);
+          g.lineTo(14, 150);
+          g.ellipse(230, 150, 216, 132, 0, Math.PI, Math.PI * 2);
+          g.lineTo(446, 660);
+        } else {
+          w.pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        }
+      };
+      if (w.kind === 'sling' || w.kind === 'slingBody') {
+        g.lineCap = 'round';
+        path();
+        g.strokeStyle = '#26344f';
+        g.lineWidth = 7.4;
+        g.stroke();
+        path();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 5.4;
+        g.stroke();
+      } else if (w.kind === 'post') {
+        this.chrome(g, path, 7);
+        for (const [px, py] of w.pts) {
+          g.fillStyle = '#e2403f';
+          g.beginPath();
+          g.arc(px, py, 4.6, 0, Math.PI * 2);
+          g.fill();
+        }
+      } else if (w.kind === 'flap') {
+        this.chrome(g, path, 3);
+        g.fillStyle = '#ffcf3f';
+        g.beginPath();
+        g.arc(w.pts[1][0], w.pts[1][1], 4.5, 0, Math.PI * 2);
+        g.fill();
+      } else {
+        this.chrome(g, path, w.r * 2);
+      }
+    }
+    g.fillStyle = '#0a1530';
+    g.fillRect(PB_LANE_X + 4, 630, 32, 10);
     return c;
   }
 
@@ -13663,43 +13785,35 @@ class PinballGame {
       g.beginPath();
       pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     };
-    g.lineCap = 'round';
     g.lineJoin = 'round';
-    // shadow on the playfield
+    g.lineCap = 'butt';
     g.save();
-    g.translate(5, 7);
+    g.translate(4, 8);
     path(P);
-    g.strokeStyle = 'rgba(0,0,0,0.25)';
-    g.lineWidth = 28;
+    g.strokeStyle = 'rgba(4,10,30,0.3)';
+    g.lineWidth = 32;
     g.stroke();
     g.restore();
     path(P);
-    g.strokeStyle = 'rgba(140,230,255,0.16)';
-    g.lineWidth = 26;
+    g.strokeStyle = 'rgba(120,205,255,0.5)';
+    g.lineWidth = 31;
     g.stroke();
-    // cross ties
-    g.strokeStyle = 'rgba(200,245,255,0.35)';
-    g.lineWidth = 1.5;
-    const L = off(-13);
-    const R = off(13);
-    for (let i = 0; i < P.length; i += 4) {
+    path(P);
+    g.strokeStyle = 'rgba(235,250,255,0.28)';
+    g.lineWidth = 12;
+    g.stroke();
+    // roller-coaster sleepers
+    const L = off(-12);
+    const R = off(12);
+    g.strokeStyle = 'rgba(255,255,255,0.6)';
+    g.lineWidth = 2.4;
+    for (let i = 2; i < P.length - 1; i += 3) {
       g.beginPath();
       g.moveTo(L[i][0], L[i][1]);
       g.lineTo(R[i][0], R[i][1]);
       g.stroke();
     }
-    for (const [pts, col] of [[L, '#33e1ff'], [R, '#ff4fa3']]) {
-      path(pts);
-      g.shadowColor = col;
-      g.shadowBlur = 10;
-      g.strokeStyle = col;
-      g.lineWidth = 3;
-      g.stroke();
-      g.shadowBlur = 0;
-      g.strokeStyle = '#fff';
-      g.lineWidth = 1;
-      g.stroke();
-    }
+    for (const pts of [off(-15), off(15)]) this.chrome(g, () => path(pts), 3.4);
     return c;
   }
 
@@ -13707,27 +13821,26 @@ class PinballGame {
     const L = this.lay;
     const { c, g } = this.layer(L.pw, L.ph);
     const bg = g.createLinearGradient(0, 0, 0, L.ph);
-    bg.addColorStop(0, '#1d0a3a');
-    bg.addColorStop(1, '#0a0820');
+    bg.addColorStop(0, '#b3262f');
+    bg.addColorStop(1, '#6b121d');
     g.fillStyle = bg;
     roundRect(g, 1, 1, L.pw - 2, L.ph - 2, 12);
     g.fill();
-    const bd = g.createLinearGradient(0, 0, L.pw, L.ph);
-    bd.addColorStop(0, '#ff4fa3');
-    bd.addColorStop(1, '#33e1ff');
-    g.strokeStyle = bd;
-    g.lineWidth = 2;
-    g.shadowColor = '#ff4fa3';
-    g.shadowBlur = 8;
-    roundRect(g, 1.5, 1.5, L.pw - 3, L.ph - 3, 12);
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 3;
+    roundRect(g, 2.5, 2.5, L.pw - 5, L.ph - 5, 11);
     g.stroke();
-    g.shadowBlur = 0;
+    if (L.wide) {
+      g.fillStyle = 'rgba(40,4,14,0.45)';
+      roundRect(g, 9, 174, L.pw - 18, L.ph - 184, 8);
+      g.fill();
+    }
     const d = this.dmdRect();
     g.fillStyle = '#000';
     roundRect(g, d.x - L.px - 4, d.y - L.py - 4, d.w + 8, d.h + 8, 6);
     g.fill();
-    g.strokeStyle = 'rgba(255,255,255,0.18)';
-    g.lineWidth = 1;
+    g.strokeStyle = '#f0b545';
+    g.lineWidth = 1.5;
     g.stroke();
     if (L.wide) {
       // neon sign with the game's name
@@ -13736,15 +13849,14 @@ class PinballGame {
       const words = t('pinball.name').split(/\s+/);
       const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : words;
       lines.forEach((s, i) => {
-        let fs = 24;
+        let fs = 28;
         g.font = `900 ${fs}px ${this.font}`;
         while (g.measureText(s).width > L.pw - 24 && fs > 10) g.font = `900 ${--fs}px ${this.font}`;
         const y = lines.length > 1 ? 30 + i * 28 : 44;
-        g.shadowColor = i ? '#33e1ff' : '#ff4fa3';
-        g.shadowBlur = 14;
-        g.fillStyle = i ? '#bff6ff' : '#ffd1ec';
+        g.fillStyle = 'rgba(50,4,16,0.6)';
+        g.fillText(s, L.pw / 2 + 1.5, y + 2.5);
+        g.fillStyle = i ? '#ffcf3f' : '#fff1d0';
         g.fillText(s, L.pw / 2, y);
-        g.shadowBlur = 0;
       });
     }
     return c;
@@ -13787,7 +13899,7 @@ class PinballGame {
       { t: ballTxt, y: 1, h: 10, al: 'l' },
       { t: this.mult > 1 ? '×' + this.mult : '', y: 1, h: 10, al: 'r' },
       B(nf(this.score)),
-      bot(this.ballOnPlunger() && this.ball.inLane && blink ? up(t('pinball.launch')) : mtxt),
+      bot(this.ballOnPlunger() && blink ? up(t('pinball.launch')) : mtxt),
     ];
   }
 
@@ -13842,9 +13954,9 @@ class PinballGame {
     lit.clearRect(0, 0, dw, dh);
     for (let y = 0; y < PB_DMD_R; y++) {
       const u = y / (PB_DMD_R - 1);
-      const r = Math.round(80 + 175 * Math.min(1, u * 1.6));
-      const gch = Math.round(240 - 170 * Math.min(1, u * 1.4) + (u > 0.75 ? (u - 0.75) * 400 : 0));
-      const bch = Math.round(255 - 60 * u);
+      const r = 255;
+      const gch = Math.round(196 - 70 * u);
+      const bch = Math.round(70 - 40 * u);
       lit.fillStyle = `rgb(${r},${gch},${bch})`;
       lit.beginPath();
       let any = false;
@@ -13876,7 +13988,7 @@ class PinballGame {
   drawInsert(g, s, lit) {
     if (lit) {
       g.globalCompositeOperation = 'lighter';
-      const r = (s.w ? s.w * 0.6 : s.r) * 3;
+      const r = (s.w ? s.w * 0.5 : s.r) * 2.5;
       g.drawImage(this.glow(s.col), s.x - r, s.y - r, r * 2, r * 2);
       g.globalCompositeOperation = 'source-over';
     }
@@ -13893,8 +14005,8 @@ class PinballGame {
       g.closePath();
     } else if (s.shape === 'pill') {
       roundRect(g, -s.w / 2, -r, s.w, r * 2, r);
-    } else if (s.shape === 'gondola') {
-      roundRect(g, -r, -r * 0.7, r * 2, r * 1.5, r * 0.5);
+    } else if (s.shape === 'star') {
+      this.star(g, 0, 0, r);
     } else {
       g.arc(0, 0, r, 0, Math.PI * 2);
     }
@@ -13915,17 +14027,19 @@ class PinballGame {
         gr.addColorStop(1, s.col);
         g.fillStyle = gr;
       } else {
-        g.fillStyle = s.col + '30';
+        g.fillStyle = 'rgba(8,16,44,0.55)';
+        g.fill();
+        g.fillStyle = s.col + '38';
       }
       g.fill();
-      g.lineWidth = 1;
-      g.strokeStyle = lit ? '#ffffff' : s.col + '70';
+      g.lineWidth = 1.6;
+      g.strokeStyle = lit ? '#ffffff' : s.col + 'b0';
       g.stroke();
     }
     if (s.label) {
       if (s.rot) g.rotate(-s.rot);
-      g.fillStyle = lit ? '#2a0838' : s.col + '90';
-      g.font = `900 ${s.shape === 'pill' ? 8 : 8.5}px ${this.font}`;
+      g.fillStyle = lit ? '#3a1408' : s.col + 'd0';
+      g.font = `900 13px ${this.font}`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(s.label, 0, 0.5);
@@ -13953,16 +14067,16 @@ class PinballGame {
       else on = !dark && (flash || ins.on());
       if (on) this.drawInsert(g, ins, true);
     }
+    this.drawNet(g);
     this.drawTargets(g);
     this.drawSpinner(g);
     this.drawBumpers(g);
     this.drawSlings(g);
-    const b = this.ball;
-    if (b && b.mode !== 'ramp') this.drawBall(g, b, 1);
+    for (const b of this.balls) if (b.mode !== 'ramp' && !b.hop) this.drawBall(g, b, 1);
     for (const f of this.flips) this.drawFlipper(g, f);
     this.drawPlunger(g);
     g.drawImage(this.rampLayer, 0, 0, PB_W, PB_H);
-    if (b && b.mode === 'ramp') this.drawBall(g, b, 1.18);
+    for (const b of this.balls) if (b.mode === 'ramp' || b.hop) this.drawBall(g, b, 1.12);
     this.drawParts(g);
     if (this.tilted) {
       g.save();
@@ -13973,7 +14087,7 @@ class PinballGame {
       g.shadowColor = '#ff3b3b';
       g.shadowBlur = 20;
       g.fillStyle = '#ff6b6b';
-      g.fillText(t('pinball.m.tilt').toLocaleUpperCase(), 184, 300);
+      g.fillText(t('pinball.m.tilt').toLocaleUpperCase(), PB_MID, 300);
       g.restore();
     }
     // side display
@@ -13991,55 +14105,45 @@ class PinballGame {
       const [x, y] = PB_BUMPERS[i];
       const col = PB_BUMPER_COL[i];
       const f = this.tilted ? 0 : this.bumpFlash[i];
-      const idle = this.state === 'menu' || this.state === 'over' ? 0.5 + 0.5 * Math.sin(this.time * 3 + i * 2) : 0.35;
-      g.globalCompositeOperation = 'lighter';
-      const gr = 34 + f * 22;
-      g.globalAlpha = Math.min(1, idle * 0.6 + f);
-      g.drawImage(this.glow(col), x - gr, y - gr, gr * 2, gr * 2);
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
-      // skirt
-      g.fillStyle = 'rgba(0,0,0,0.35)';
-      g.beginPath();
-      g.arc(x + 3, y + 4, PB_BUMPER_R, 0, Math.PI * 2);
-      g.fill();
-      const sk = g.createRadialGradient(x - 6, y - 6, 2, x, y, PB_BUMPER_R);
-      sk.addColorStop(0, '#ffffff');
-      sk.addColorStop(0.35, col);
-      sk.addColorStop(1, '#2a0838');
-      g.fillStyle = sk;
-      g.beginPath();
-      g.arc(x, y, PB_BUMPER_R, 0, Math.PI * 2);
-      g.fill();
-      // light ring
-      g.strokeStyle = f > 0.1 ? '#ffffff' : col;
-      g.lineWidth = 2.5;
-      g.beginPath();
-      g.arc(x, y, PB_BUMPER_R - 4, 0, Math.PI * 2);
-      g.stroke();
-      // cap
-      const cr = 11 - f * 1.5;
-      const cap = g.createRadialGradient(x - 3, y - 4, 1, x, y, cr);
-      cap.addColorStop(0, '#ffffff');
-      cap.addColorStop(0.6, f > 0.1 ? '#fff6c8' : '#f3e9ff');
-      cap.addColorStop(1, col);
-      g.fillStyle = cap;
-      g.beginPath();
-      g.arc(x, y, cr, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = col;
-      g.save();
-      g.translate(x, y);
-      g.rotate(this.time * 0.8 + i);
-      g.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const rr = k % 2 ? 2.6 : 6;
-        const a = (k * Math.PI) / 5;
-        g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      const R = PB_BUMPER_R;
+      const disc = (r, fill, dx = 0, dy = 0) => {
+        g.fillStyle = fill;
+        g.beginPath();
+        g.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+        g.fill();
+      };
+      disc(R + 1, 'rgba(4,10,30,0.4)', 3, 6);
+      if (f > 0) {
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = f;
+        const gr = R * 2.3;
+        g.drawImage(this.glow(col), x - gr, y - gr, gr * 2, gr * 2);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'source-over';
       }
-      g.closePath();
+      disc(R, '#26344f');
+      disc(R - 1.5, f > 0.1 ? '#ffffff' : '#fff1d0');
+      // petals on the rim
+      g.fillStyle = col;
+      for (let k = 0; k < 10; k++) {
+        const a = (k * Math.PI) / 5;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.arc(x, y, R - 2.5, a, a + Math.PI / 10);
+        g.closePath();
+        g.fill();
+      }
+      const cr = R - 7 - f * 2;
+      disc(cr + 1.6, '#26344f');
+      const cap = g.createRadialGradient(x - cr * 0.4, y - cr * 0.5, 1, x, y, cr * 1.1);
+      cap.addColorStop(0, f > 0.1 ? '#ffffff' : '#ffffffcc');
+      cap.addColorStop(0.4, col);
+      cap.addColorStop(1, col);
+      disc(cr, col);
+      disc(cr, cap);
+      g.fillStyle = '#fff1d0';
+      this.star(g, x, y, 10);
       g.fill();
-      g.restore();
     }
   }
 
@@ -14047,22 +14151,53 @@ class PinballGame {
     for (let i = 0; i < 2; i++) {
       const f = this.slingFlash[i];
       if (f <= 0) continue;
-      const tri = [[76, 494], [108, 585]];
-      const [A, C] = i ? pbMirror(tri) : tri;
+      const [A, , C] = i ? pbMirror(PB_SLING) : PB_SLING;
+      const s = i ? -1 : 1;
       g.save();
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = f;
-      g.strokeStyle = '#ffe66b';
-      g.lineWidth = 7;
+      g.globalAlpha = Math.min(1, f * 1.5);
+      g.strokeStyle = '#ffe08a';
+      g.lineWidth = 6;
       g.lineCap = 'round';
-      g.shadowColor = '#ffd23f';
-      g.shadowBlur = 16;
       g.beginPath();
       g.moveTo(A[0], A[1]);
-      g.lineTo(C[0], C[1]);
+      g.quadraticCurveTo((A[0] + C[0]) / 2 + s * 16 * f, (A[1] + C[1]) / 2 - 8 * f, C[0], C[1]);
       g.stroke();
       g.restore();
     }
+  }
+
+  /** The safety net under the flippers. */
+  drawNet(g) {
+    const on = this.netOn() || this.state === 'menu';
+    const f = this.netFlash;
+    if (!on && f <= 0) return;
+    const y = PB_NET_Y;
+    const x0 = 146;
+    const x1 = PB_MID * 2 - x0;
+    const last = this.net === 0 && this.saveT < 3;
+    g.save();
+    g.globalAlpha = on ? (last && Math.sin(this.time * 20) < 0 ? 0.35 : 1) : f;
+    const dip = 14 * f;
+    const at = (x) => y + dip * Math.max(0, 1 - Math.abs(x - this.netX) / 60);
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(141,255,217,0.55)';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    for (let x = x0 + 4; x < x1 - 8; x += 11) {
+      g.moveTo(x, at(x));
+      g.lineTo(x + 11, at(x + 11) + 13);
+      g.moveTo(x + 11, at(x + 11));
+      g.lineTo(x, at(x) + 13);
+    }
+    g.stroke();
+    g.shadowColor = '#3cf0b8';
+    g.shadowBlur = 8;
+    g.strokeStyle = '#8dffd9';
+    g.lineWidth = 4;
+    g.beginPath();
+    for (let x = x0; x <= x1; x += 6) g.lineTo(x, at(x));
+    g.stroke();
+    g.restore();
   }
 
   drawTargets(g) {
@@ -14071,137 +14206,132 @@ class PinballGame {
       const y = PB_DROPS[i];
       const x = PB_DROP_X;
       if (!this.drops[i]) {
-        g.fillStyle = '#05020b';
-        g.fillRect(x - 4, y - 11, 8, 22);
+        g.fillStyle = '#0a1530';
+        roundRect(g, x - 3, y - 13, 7, 26, 3);
+        g.fill();
         continue;
       }
-      g.fillStyle = 'rgba(0,0,0,0.35)';
-      g.fillRect(x - 2, y - 9, 9, 22);
-      const dg = g.createLinearGradient(x - 5, 0, x + 5, 0);
-      dg.addColorStop(0, '#d9a400');
-      dg.addColorStop(0.5, '#ffe14d');
-      dg.addColorStop(1, '#fff3a8');
-      g.fillStyle = dg;
-      roundRect(g, x - 5, y - 12, 10, 24, 4);
-      g.fill();
-      g.fillStyle = '#ff8a1f';
+      g.fillStyle = 'rgba(4,10,30,0.35)';
       g.beginPath();
-      g.moveTo(x + 5, y - 6);
-      g.lineTo(x + 10, y - 3);
-      g.lineTo(x + 5, y);
+      g.ellipse(x + 5, y + 7, 12, 12, 0, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = '#7a4a00';
+      g.lineWidth = 1.4;
+      g.fillStyle = '#ffcf3f';
+      g.beginPath();
+      g.ellipse(x + 1, y + 5, 10, 8.5, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#ff7a2e';
+      g.beginPath();
+      g.moveTo(x + 8, y - 9);
+      g.lineTo(x + 16, y - 6);
+      g.lineTo(x + 8, y - 3);
       g.closePath();
       g.fill();
-      g.fillStyle = '#1a0630';
-      g.beginPath();
-      g.arc(x + 1, y - 7, 1.6, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#e0a800';
-      g.beginPath();
-      g.ellipse(x - 0.5, y + 5, 3.5, 4.5, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    // bells
-    for (let i = 0; i < 3; i++) {
-      const y = PB_TARGETS[i];
-      const x = PB_TARGET_X;
-      const on = this.targets[i] && !this.tilted;
-      const f = this.targetFlash[i];
-      if (on || f > 0) {
-        g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = Math.min(1, 0.5 + f);
-        g.drawImage(this.glow('#ff5a6e'), x - 22, y - 22, 44, 44);
-        g.globalAlpha = 1;
-        g.globalCompositeOperation = 'source-over';
-      }
-      const tg = g.createLinearGradient(x - 4, 0, x + 4, 0);
-      tg.addColorStop(0, on ? '#ffffff' : '#ff9aa8');
-      tg.addColorStop(1, on ? '#ff5a6e' : '#b0203a');
-      g.fillStyle = tg;
-      roundRect(g, x - 4, y - 11, 8, 22, 3);
-      g.fill();
-      g.strokeStyle = '#ffd23f';
-      g.lineWidth = 1;
       g.stroke();
+      g.fillStyle = '#ffcf3f';
+      g.beginPath();
+      g.arc(x + 3, y - 6, 7, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#ffcf3f';
+      g.fillRect(x - 2, y - 2, 9, 4);
+      g.strokeStyle = '#c98a00';
+      g.beginPath();
+      g.arc(x - 1, y + 4, 4.5, 0.2, Math.PI * 0.9);
+      g.stroke();
+      g.fillStyle = '#1b1030';
+      g.beginPath();
+      g.arc(x + 5, y - 7.5, 1.7, 0, Math.PI * 2);
+      g.fill();
     }
   }
 
   drawSpinner(g) {
-    const h = 1.2 + 4.5 * Math.abs(Math.sin(this.spinA));
-    g.fillStyle = '#0d0620';
-    g.fillRect(17, 328, 38, 4);
-    const sg = g.createLinearGradient(0, 330 - h, 0, 330 + h);
-    sg.addColorStop(0, '#ffffff');
-    sg.addColorStop(0.5, '#9ff3ff');
-    sg.addColorStop(1, '#3a7fa0');
-    g.fillStyle = sg;
-    g.fillRect(19, 330 - h, 34, h * 2);
-    g.fillStyle = '#ff4fa3';
-    g.fillRect(19, 329.2, 34, 1.6);
+    const h = 1.5 + 8 * Math.abs(Math.cos(this.spinA));
+    const y = 256;
+    g.fillStyle = '#26344f';
+    g.fillRect(17, y - 1.5, 38, 3);
+    g.fillStyle = Math.sin(this.spinA) > 0 ? '#e2403f' : '#fff1d0';
+    roundRect(g, 21, y - h, 30, h * 2, Math.min(3, h));
+    g.fill();
+    g.strokeStyle = '#26344f';
+    g.lineWidth = 1.4;
+    g.stroke();
   }
 
   drawFlipper(g, f) {
     const L = PB_FLIP.len;
     const r0 = PB_FLIP.r0;
     const r1 = PB_FLIP.r1;
+    const shape = (d) => {
+      const k = (r0 - r1) / L;
+      const a = Math.acos(k);
+      g.beginPath();
+      g.arc(0, 0, r0 - d, a, -a);
+      g.arc(L, 0, r1 - d, -a, a);
+      g.closePath();
+    };
+    g.save();
+    g.translate(f.px + 3, f.py + 6);
+    g.rotate(f.a);
+    shape(0);
+    g.fillStyle = 'rgba(4,10,30,0.4)';
+    g.fill();
+    g.restore();
     g.save();
     g.translate(f.px, f.py);
     g.rotate(f.a);
     if (f === this.flips[1]) g.scale(1, -1);
-    const shape = () => {
-      g.beginPath();
-      g.arc(0, 0, r0, Math.PI / 2, -Math.PI / 2);
-      g.lineTo(L, -r1);
-      g.arc(L, 0, r1, -Math.PI / 2, Math.PI / 2);
-      g.closePath();
-    };
-    g.save();
-    g.translate(3, 4);
-    shape();
-    g.fillStyle = 'rgba(0,0,0,0.35)';
+    shape(0);
+    g.fillStyle = this.tilted ? '#6d6478' : '#e2333a';
     g.fill();
-    g.restore();
-    shape();
+    shape(3.4);
     const fg = g.createLinearGradient(0, -r0, 0, r0);
     fg.addColorStop(0, '#ffffff');
-    fg.addColorStop(0.5, '#ffe3f4');
-    fg.addColorStop(1, '#ff9fd2');
+    fg.addColorStop(0.55, '#fff1d0');
+    fg.addColorStop(1, '#e6c78e');
     g.fillStyle = fg;
     g.fill();
-    g.lineWidth = 3;
-    g.strokeStyle = this.tilted ? '#6b5a80' : '#ff2f95';
-    g.shadowColor = '#ff2f95';
-    g.shadowBlur = this.tilted ? 0 : 10;
-    g.stroke();
-    g.shadowBlur = 0;
-    g.fillStyle = '#cfd6ef';
+    g.fillStyle = '#f0b545';
     g.beginPath();
-    g.arc(0, 0, 3.5, 0, Math.PI * 2);
+    g.arc(0, 0, 5, 0, Math.PI * 2);
     g.fill();
+    g.strokeStyle = '#8a5a10';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(-3, 0);
+    g.lineTo(3, 0);
+    g.stroke();
     g.restore();
   }
 
   drawPlunger(g) {
-    const pull = this.pull || this.plRet * 0.4;
-    const y = PB_PLUNGE_Y + pull * 26;
-    g.fillStyle = '#ffd23f';
-    g.fillRect(358, y, 20, 5);
-    g.strokeStyle = '#b8bfd8';
-    g.lineWidth = 2;
-    g.beginPath();
-    const coils = 6;
-    const top = y + 5;
-    const len = 720 - top;
-    for (let i = 0; i <= coils * 2; i++) {
-      const yy = top + (len * i) / (coils * 2);
-      g.lineTo(i % 2 ? 376 : 360, yy);
+    const y = this.plungerY() + this.plRet * 10;
+    const cx = PB_LANE_C;
+    g.strokeStyle = '#26344f';
+    g.lineJoin = 'round';
+    for (const [col, w] of [['#26344f', 4.5], ['#c5d0e4', 2.4]]) {
+      g.strokeStyle = col;
+      g.lineWidth = w;
+      g.beginPath();
+      for (let i = 0; i <= 8; i++) g.lineTo(cx + (i % 2 ? 9 : -9), y + 5 + ((PB_H - y - 5) * i) / 8);
+      g.stroke();
     }
-    g.stroke();
+    g.fillStyle = '#e2333a';
+    roundRect(g, cx - 13, y, 26, 7, 3);
+    g.fill();
     if (this.pull > 0) {
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = this.pull;
-      g.drawImage(this.glow('#ff4fa3'), 344, y - 30, 48, 60);
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
+      // power gauge beside the ball
+      const h = 90;
+      g.fillStyle = 'rgba(4,10,30,0.7)';
+      roundRect(g, cx - 5, 470, 10, h, 5);
+      g.fill();
+      g.fillStyle = this.pull > 0.85 ? '#ff6b4a' : '#ffcf3f';
+      const u = Math.max(10, h * this.pull);
+      roundRect(g, cx - 5, 470 + h - u, 10, u, 5);
+      g.fill();
     }
   }
 
@@ -14212,7 +14342,7 @@ class PinballGame {
       const n = b.trail.length / 2;
       for (let i = 0; i < n; i++) {
         g.globalAlpha = ((i + 1) / n) * 0.22;
-        g.fillStyle = '#7fe9ff';
+        g.fillStyle = '#ffe9b0';
         g.beginPath();
         g.arc(b.trail[i * 2], b.trail[i * 2 + 1], r * (0.5 + (0.5 * i) / n), 0, Math.PI * 2);
         g.fill();
@@ -14226,18 +14356,20 @@ class PinballGame {
     g.fill();
     const bg = g.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r);
     bg.addColorStop(0, '#ffffff');
-    bg.addColorStop(0.3, '#e4e9f7');
-    bg.addColorStop(0.75, '#8a93b5');
-    bg.addColorStop(1, '#2b2f4a');
+    bg.addColorStop(0.35, '#e9eef8');
+    bg.addColorStop(0.75, '#93a0ba');
+    bg.addColorStop(1, '#2e3a55');
     g.fillStyle = bg;
     g.beginPath();
     g.arc(b.x, b.y, r, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = 'rgba(255,79,163,0.55)';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.arc(b.x, b.y, r * 0.78, Math.PI * 0.15, Math.PI * 0.85);
+    g.strokeStyle = '#1c2740';
+    g.lineWidth = 1;
     g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    g.beginPath();
+    g.ellipse(b.x - r * 0.36, b.y - r * 0.42, r * 0.26, r * 0.17, -0.7, 0, Math.PI * 2);
+    g.fill();
   }
 
   drawParts(g) {
@@ -14251,11 +14383,12 @@ class PinballGame {
     g.globalCompositeOperation = 'source-over';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `800 12px ${this.font}`;
+    g.font = `900 16px ${this.font}`;
     for (const p of this.pops) {
-      g.globalAlpha = Math.max(0, 1 - p.t / 0.9);
-      g.fillStyle = 'rgba(0,0,0,0.6)';
-      g.fillText(p.text, p.x + 1, p.y + 1);
+      g.globalAlpha = clamp(1.6 - p.t / 0.56, 0, 1);
+      g.strokeStyle = 'rgba(20,10,40,0.85)';
+      g.lineWidth = 4;
+      g.strokeText(p.text, p.x, p.y);
       g.fillStyle = p.col;
       g.fillText(p.text, p.x, p.y);
     }
@@ -14272,8 +14405,8 @@ class PinballGame {
         const on = i < ballsLeft;
         const bx = x + i * (r * 2 + 5);
         const bg = g.createRadialGradient(bx - r * 0.35, y - r * 0.4, 0.5, bx, y, r);
-        bg.addColorStop(0, on ? '#ffffff' : '#4a3a66');
-        bg.addColorStop(1, on ? '#7d88b0' : '#22163a');
+        bg.addColorStop(0, on ? '#ffffff' : '#7d3a3f');
+        bg.addColorStop(1, on ? '#7d88b0' : '#3a0d16');
         g.fillStyle = bg;
         g.beginPath();
         g.arc(bx, y, r, 0, Math.PI * 2);
@@ -14295,7 +14428,7 @@ class PinballGame {
       if (u > 0) {
         const bg = g.createLinearGradient(x, 0, x + w, 0);
         bg.addColorStop(0, col);
-        bg.addColorStop(1, '#33e1ff');
+        bg.addColorStop(1, '#ffcf3f');
         g.fillStyle = bg;
         roundRect(g, x, y, Math.max(h, w * u), h, h / 2);
         g.fill();
@@ -14319,7 +14452,7 @@ class PinballGame {
     const ms = this.mission;
     const label = (txt, x, y, col) => {
       g.font = font(800, 10);
-      g.fillStyle = col || '#ff8fcf';
+      g.fillStyle = col || '#ffcf7a';
       g.fillText(txt.toLocaleUpperCase(LOCALES[LANG] || 'en-US'), x, y);
     };
     g.textBaseline = 'middle';
@@ -14339,23 +14472,24 @@ class PinballGame {
       y += 62;
       label(t('pinball.mission'), x, y);
       g.font = font(700, 13);
-      g.fillStyle = '#e9e4ff';
+      g.fillStyle = '#fff4dd';
       const lines = wrapText(t('pinball.ms.' + ms.k), w);
       lines.slice(0, 3).forEach((s, i) => g.fillText(s, x, y + 18 + i * 16));
       y += 20 + Math.min(3, lines.length) * 16;
-      bar(x, y, w - 46, 7, ms.prog / ms.need, '#ff4fa3');
+      bar(x, y, w - 46, 7, ms.prog / ms.need, '#ff8a3d');
       g.font = font(800, 12);
-      g.fillStyle = '#bff6ff';
+      g.fillStyle = '#ffe08a';
       g.textAlign = 'right';
       g.fillText(ms.prog + ' / ' + ms.need, x + w, y + 4);
       g.textAlign = 'left';
       y += 28;
       // status chips
       const chips = [];
-      if (play && this.mult > 1) chips.push([t('pinball.mult', { n: this.mult }), '#c77dff']);
-      if (play && this.extra > 0) chips.push([t('pinball.m.again'), '#ff4fa3']);
-      if (play && this.extraLit) chips.push([t('pinball.m.extraLit'), '#ff9b3d']);
-      if (this.saveT > 0 && play) chips.push([t('pinball.saveOn'), '#33e1ff']);
+      if (play && this.mult > 1) chips.push([t('pinball.mult', { n: this.mult }), '#4be08a']);
+      if (play && this.extra > 0) chips.push([t('pinball.m.again'), '#ffcf3f']);
+      if (play && this.extraLit) chips.push([t('pinball.m.extraLit'), '#ffb52e']);
+      if (this.multi && play) chips.unshift([t('pinball.m.multi'), '#ff8a3d']);
+      if (this.netOn()) chips.push([t('pinball.saveOn'), '#8dffd9']);
       g.font = font(800, 11);
       for (const [txt, col] of chips.slice(0, 4)) {
         const tw = Math.min(w, g.measureText(txt).width + 16);
@@ -14369,7 +14503,7 @@ class PinballGame {
         g.fillText(txt, x + 8, y + 0.5, w - 16);
         y += 24;
       }
-      y = Math.max(y, 470);
+      y = Math.max(y, 416);
       label(t('pinball.tiltLabel'), x, y);
       for (let i = 0; i < 3; i++) {
         const on = this.tilted || this.tiltMeter > i + 0.05;
@@ -14384,7 +14518,7 @@ class PinballGame {
       g.fillText(nf(Math.max(this.best, this.score)), x, y + 18);
       y += 44;
       g.font = font(500, 10.5);
-      g.fillStyle = 'rgba(233,228,255,0.6)';
+      g.fillStyle = 'rgba(255,244,221,0.72)';
       for (const k of ['left', 'right', 'plunge', 'nudge']) {
         for (const s of wrapText(t('pinball.ctl.' + k), w)) {
           if (y > L.ph - 10) break;
@@ -14397,7 +14531,7 @@ class PinballGame {
       const x = d.w + 24;
       const w = L.pw - x - 10;
       g.font = font(900, 13);
-      g.fillStyle = '#ffd1ec';
+      g.fillStyle = '#fff1d0';
       const rk = t('pinball.r' + this.rank);
       g.fillText(t('pinball.name'), x, 12, w * 0.55);
       g.font = font(800, 11);
@@ -14413,13 +14547,13 @@ class PinballGame {
         g.fill();
       }
       g.font = font(700, 10.5);
-      g.fillStyle = '#e9e4ff';
+      g.fillStyle = '#fff4dd';
       const lines = wrapText(t('pinball.ms.' + ms.k), w);
       lines.slice(0, 2).forEach((s, i) => g.fillText(s, x, 45 + i * 13, w));
-      bar(x, 66, w - 40, 6, ms.prog / ms.need, '#ff4fa3');
+      bar(x, 66, w - 40, 6, ms.prog / ms.need, '#ff8a3d');
       g.textAlign = 'right';
       g.font = font(800, 11);
-      g.fillStyle = '#bff6ff';
+      g.fillStyle = '#ffe08a';
       g.fillText(ms.prog + '/' + ms.need, x + w, 69);
       g.textAlign = 'left';
       const tags = [];
@@ -14427,10 +14561,11 @@ class PinballGame {
       else if (this.mult > 1) tags.push('×' + this.mult);
       if (play && this.extra) tags.push('+1');
       if (play && this.extraLit) tags.push('EXTRA');
-      if (this.saveT > 0 && play) tags.push('SAVE');
+      if (this.multi && play) tags.unshift('MULTI');
+      if (this.netOn()) tags.push('SAVE');
       if (tags.length) {
         g.font = font(800, 10);
-        g.fillStyle = '#c77dff';
+        g.fillStyle = '#ffcf3f';
         g.fillText(tags.join(' · '), x, 86, w);
       }
     }
@@ -14439,140 +14574,146 @@ class PinballGame {
 
 const PIN_I18N = {
   en: {
-    'pinball.name': 'Neon Carnival',
-    'pinball.desc': 'A classic pinball table at a night carnival: flippers, plunger, pop bumpers, a roller-coaster ramp and a ferris-wheel loop. Finish missions, climb the ranks and chase the high score.',
+    'pinball.name': 'Funfair Pinball',
+    'pinball.desc': 'A classic pinball table at a night funfair: flippers, plunger, pop bumpers, a roller-coaster ramp and a loop round the big top. A safety net catches the ball, the magic hat starts a multiball.',
     'pinball.hint': 'Flippers: Z or ←, / or → · plunger: hold Space or ↓ · shake: ↑ · Esc — back to games',
     'pinball.play': 'Play', 'pinball.again': 'Play again', 'pinball.over': 'Game over', 'pinball.newBest': 'New best!',
     'pinball.best': 'Best: {n}', 'pinball.bestLabel': 'Best', 'pinball.top': 'High scores', 'pinball.noTop': 'No games yet — be the first!',
     'pinball.ball': 'Ball {n}', 'pinball.balls': 'Balls', 'pinball.rank': 'Rank', 'pinball.rankIs': 'Rank: {r}', 'pinball.mission': 'Mission',
     'pinball.press': 'Press Space', 'pinball.launch': 'Pull the plunger', 'pinball.resume': 'Press Space or tap to continue',
-    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Ball save', 'pinball.tiltLabel': 'Tilt',
+    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Net is ready', 'pinball.tiltLabel': 'Tilt',
     'pinball.ctl.left': 'Z or ← — left flipper', 'pinball.ctl.right': '/ or → — right flipper', 'pinball.ctl.plunge': 'Hold Space or ↓, let go — plunger',
     'pinball.ctl.nudge': '↑ or N — shake the table (not too often!)', 'pinball.ctl.touch': 'Touch: left or right half — flippers, display — shake',
+    'pinball.m.net': 'Net ready!', 'pinball.m.multi': 'Multiball',
     'pinball.m.save': 'Ball saved', 'pinball.m.extra': 'Extra ball', 'pinball.m.extraLit': 'Extra ball is lit', 'pinball.m.again': 'Shoot again',
     'pinball.m.tilt': 'Tilt', 'pinball.m.danger': 'Careful!', 'pinball.m.skill': 'Skill shot', 'pinball.m.combo': 'Combo', 'pinball.m.bonus': 'Bonus',
     'pinball.m.mission': 'Mission complete', 'pinball.m.ramp': 'Roller coaster', 'pinball.m.orbit': 'Ferris loop', 'pinball.m.ducks': 'All ducks down',
-    'pinball.m.bells': 'All bells ring', 'pinball.m.stars': 'Lucky stars', 'pinball.m.hat': 'Magic hat',
-    'pinball.ms.bumpers': 'Hit the pop bumpers', 'pinball.ms.ramp': 'Ride the roller-coaster ramp', 'pinball.ms.orbit': 'Loop round the ferris wheel (left lane)',
-    'pinball.ms.drops': 'Knock down all three ducks', 'pinball.ms.lanes': 'Light all three star lanes at the top', 'pinball.ms.targets': 'Ring all three bells on the right',
+    'pinball.m.stars': 'Lucky stars', 'pinball.m.hat': 'Magic hat',
+    'pinball.ms.bumpers': 'Hit the pop bumpers', 'pinball.ms.ramp': 'Ride the roller-coaster ramp', 'pinball.ms.orbit': 'Loop round the big top (left lane)',
+    'pinball.ms.drops': 'Knock down all three ducks', 'pinball.ms.lanes': 'Light all three star lanes at the top',
     'pinball.ms.saucer': 'Sink the ball in the magic hat', 'pinball.ms.spinner': 'Turn the spinner in the left lane', 'pinball.ms.slings': 'Hit the slingshots above the flippers',
     'pinball.mn.bumpers': 'Bumpers', 'pinball.mn.ramp': 'Coaster', 'pinball.mn.orbit': 'Loops', 'pinball.mn.drops': 'Ducks', 'pinball.mn.lanes': 'Stars',
-    'pinball.mn.targets': 'Bells', 'pinball.mn.saucer': 'Magic hat', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Slings',
+    'pinball.mn.saucer': 'Magic hat', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Slings',
     'pinball.r0': 'Visitor', 'pinball.r1': 'Ticket holder', 'pinball.r2': 'Balloon seller', 'pinball.r3': 'Juggler', 'pinball.r4': 'Clown',
     'pinball.r5': 'Acrobat', 'pinball.r6': 'Fire-eater', 'pinball.r7': 'Magician', 'pinball.r8': 'Lion tamer', 'pinball.r9': 'Ringmaster',
   },
   ru: {
-    'pinball.name': 'Неоновый луна-парк',
-    'pinball.desc': 'Классический пинбол в ночном луна-парке: флипперы, пружина, бамперы, горка-аттракцион и петля вокруг колеса обозрения. Выполняй задания, расти в звании и бей рекорды.',
+    'pinball.name': 'Пинбол «Луна-парк»',
+    'pinball.desc': 'Классический пинбол в луна-парке: флипперы, пружина, бамперы, горка-аттракцион и петля вокруг шатра. Сетка ловит упавший шар, а волшебная шляпа запускает сразу три.',
     'pinball.hint': 'Флипперы: Z или ←, / или → · пружина: держи пробел или ↓ · толчок: ↑ · Esc — к списку игр',
     'pinball.play': 'Играть', 'pinball.again': 'Ещё раз', 'pinball.over': 'Игра окончена', 'pinball.newBest': 'Новый рекорд!',
     'pinball.best': 'Рекорд: {n}', 'pinball.bestLabel': 'Рекорд', 'pinball.top': 'Таблица рекордов', 'pinball.noTop': 'Пока никто не играл — будь первым!',
     'pinball.ball': 'Шар {n}', 'pinball.balls': 'Шары', 'pinball.rank': 'Звание', 'pinball.rankIs': 'Звание: {r}', 'pinball.mission': 'Задание',
     'pinball.press': 'Нажми пробел', 'pinball.launch': 'Оттяни пружину', 'pinball.resume': 'Нажми пробел или коснись экрана',
-    'pinball.mult': 'Бонус ×{n}', 'pinball.saveOn': 'Шар застрахован', 'pinball.tiltLabel': 'Тряска',
+    'pinball.mult': 'Бонус ×{n}', 'pinball.saveOn': 'Сетка натянута', 'pinball.tiltLabel': 'Тряска',
     'pinball.ctl.left': 'Z или ← — левый флиппер', 'pinball.ctl.right': '/ или → — правый флиппер', 'pinball.ctl.plunge': 'Держи пробел или ↓ и отпусти — пружина',
     'pinball.ctl.nudge': '↑ или N — толкнуть стол (не слишком часто!)', 'pinball.ctl.touch': 'Касание: левая или правая половина — флипперы, табло — толчок',
+    'pinball.m.net': 'Сетка готова!', 'pinball.m.multi': 'Мультибол',
     'pinball.m.save': 'Шар спасён', 'pinball.m.extra': 'Лишний шар', 'pinball.m.extraLit': 'Лишний шар горит', 'pinball.m.again': 'Ещё шар',
     'pinball.m.tilt': 'Тилт', 'pinball.m.danger': 'Осторожно!', 'pinball.m.skill': 'Меткий запуск', 'pinball.m.combo': 'Комбо', 'pinball.m.bonus': 'Бонус',
     'pinball.m.mission': 'Задание выполнено', 'pinball.m.ramp': 'Американская горка', 'pinball.m.orbit': 'Петля колеса', 'pinball.m.ducks': 'Все утки сбиты',
-    'pinball.m.bells': 'Все колокола звенят', 'pinball.m.stars': 'Счастливые звёзды', 'pinball.m.hat': 'Волшебная шляпа',
-    'pinball.ms.bumpers': 'Отбей шар от бамперов', 'pinball.ms.ramp': 'Прокати шар по горке', 'pinball.ms.orbit': 'Проведи шар петлёй вокруг колеса (левый жёлоб)',
-    'pinball.ms.drops': 'Сбей всех трёх уток', 'pinball.ms.lanes': 'Зажги все три звезды наверху', 'pinball.ms.targets': 'Позвони во все три колокола справа',
+    'pinball.m.stars': 'Счастливые звёзды', 'pinball.m.hat': 'Волшебная шляпа',
+    'pinball.ms.bumpers': 'Отбей шар от бамперов', 'pinball.ms.ramp': 'Прокати шар по горке', 'pinball.ms.orbit': 'Проведи шар петлёй вокруг шатра (левый жёлоб)',
+    'pinball.ms.drops': 'Сбей всех трёх уток', 'pinball.ms.lanes': 'Зажги все три звезды наверху',
     'pinball.ms.saucer': 'Загони шар в волшебную шляпу', 'pinball.ms.spinner': 'Раскрути вертушку в левом жёлобе', 'pinball.ms.slings': 'Попади в рогатки над флипперами',
     'pinball.mn.bumpers': 'Бамперы', 'pinball.mn.ramp': 'Горка', 'pinball.mn.orbit': 'Петли', 'pinball.mn.drops': 'Утки', 'pinball.mn.lanes': 'Звёзды',
-    'pinball.mn.targets': 'Колокола', 'pinball.mn.saucer': 'Шляпа', 'pinball.mn.spinner': 'Вертушка', 'pinball.mn.slings': 'Рогатки',
+    'pinball.mn.saucer': 'Шляпа', 'pinball.mn.spinner': 'Вертушка', 'pinball.mn.slings': 'Рогатки',
     'pinball.r0': 'Гость', 'pinball.r1': 'С билетиком', 'pinball.r2': 'Продавец шариков', 'pinball.r3': 'Жонглёр', 'pinball.r4': 'Клоун',
     'pinball.r5': 'Акробат', 'pinball.r6': 'Глотатель огня', 'pinball.r7': 'Фокусник', 'pinball.r8': 'Укротитель львов', 'pinball.r9': 'Шпрехшталмейстер',
   },
   uk: {
-    'pinball.name': 'Неоновий луна-парк',
-    'pinball.desc': 'Класичний пінбол у нічному луна-парку: фліпери, пружина, бампери, гірка-атракціон і петля довкола оглядового колеса. Виконуй завдання, зростай у званні й бий рекорди.',
+    'pinball.name': 'Пінбол «Луна-парк»',
+    'pinball.desc': 'Класичний пінбол у луна-парку: фліпери, пружина, бампери, гірка-атракціон і петля довкола шатра. Сітка ловить кулю, що падає, а чарівний капелюх запускає одразу три.',
     'pinball.hint': 'Фліпери: Z або ←, / або → · пружина: тримай пробіл або ↓ · поштовх: ↑ · Esc — до списку ігор',
     'pinball.play': 'Грати', 'pinball.again': 'Ще раз', 'pinball.over': 'Гру закінчено', 'pinball.newBest': 'Новий рекорд!',
     'pinball.best': 'Рекорд: {n}', 'pinball.bestLabel': 'Рекорд', 'pinball.top': 'Таблиця рекордів', 'pinball.noTop': 'Ще ніхто не грав — будь першим!',
     'pinball.ball': 'Куля {n}', 'pinball.balls': 'Кулі', 'pinball.rank': 'Звання', 'pinball.rankIs': 'Звання: {r}', 'pinball.mission': 'Завдання',
     'pinball.press': 'Натисни пробіл', 'pinball.launch': 'Відтягни пружину', 'pinball.resume': 'Натисни пробіл або торкнися екрана',
-    'pinball.mult': 'Бонус ×{n}', 'pinball.saveOn': 'Кулю застраховано', 'pinball.tiltLabel': 'Трусіння',
+    'pinball.mult': 'Бонус ×{n}', 'pinball.saveOn': 'Сітку натягнуто', 'pinball.tiltLabel': 'Трусіння',
     'pinball.ctl.left': 'Z або ← — лівий фліпер', 'pinball.ctl.right': '/ або → — правий фліпер', 'pinball.ctl.plunge': 'Тримай пробіл або ↓ і відпусти — пружина',
     'pinball.ctl.nudge': '↑ або N — штовхнути стіл (не надто часто!)', 'pinball.ctl.touch': 'Дотик: ліва чи права половина — фліпери, табло — поштовх',
+    'pinball.m.net': 'Сітка готова!', 'pinball.m.multi': 'Мультибол',
     'pinball.m.save': 'Кулю врятовано', 'pinball.m.extra': 'Зайва куля', 'pinball.m.extraLit': 'Зайва куля горить', 'pinball.m.again': 'Ще куля',
     'pinball.m.tilt': 'Тілт', 'pinball.m.danger': 'Обережно!', 'pinball.m.skill': 'Влучний запуск', 'pinball.m.combo': 'Комбо', 'pinball.m.bonus': 'Бонус',
     'pinball.m.mission': 'Завдання виконано', 'pinball.m.ramp': 'Американська гірка', 'pinball.m.orbit': 'Петля колеса', 'pinball.m.ducks': 'Усі качки збиті',
-    'pinball.m.bells': 'Усі дзвони дзвенять', 'pinball.m.stars': 'Щасливі зірки', 'pinball.m.hat': 'Чарівний капелюх',
-    'pinball.ms.bumpers': 'Відбий кулю від бамперів', 'pinball.ms.ramp': 'Прокоти кулю гіркою', 'pinball.ms.orbit': 'Проведи кулю петлею довкола колеса (лівий жолоб)',
-    'pinball.ms.drops': 'Збий усіх трьох качок', 'pinball.ms.lanes': 'Запали всі три зірки нагорі', 'pinball.ms.targets': 'Подзвони в усі три дзвони праворуч',
+    'pinball.m.stars': 'Щасливі зірки', 'pinball.m.hat': 'Чарівний капелюх',
+    'pinball.ms.bumpers': 'Відбий кулю від бамперів', 'pinball.ms.ramp': 'Прокоти кулю гіркою', 'pinball.ms.orbit': 'Проведи кулю петлею довкола шатра (лівий жолоб)',
+    'pinball.ms.drops': 'Збий усіх трьох качок', 'pinball.ms.lanes': 'Запали всі три зірки нагорі',
     'pinball.ms.saucer': 'Заведи кулю в чарівний капелюх', 'pinball.ms.spinner': 'Розкрути вертушку в лівому жолобі', 'pinball.ms.slings': 'Влуч у рогатки над фліперами',
     'pinball.mn.bumpers': 'Бампери', 'pinball.mn.ramp': 'Гірка', 'pinball.mn.orbit': 'Петлі', 'pinball.mn.drops': 'Качки', 'pinball.mn.lanes': 'Зірки',
-    'pinball.mn.targets': 'Дзвони', 'pinball.mn.saucer': 'Капелюх', 'pinball.mn.spinner': 'Вертушка', 'pinball.mn.slings': 'Рогатки',
+    'pinball.mn.saucer': 'Капелюх', 'pinball.mn.spinner': 'Вертушка', 'pinball.mn.slings': 'Рогатки',
     'pinball.r0': 'Гість', 'pinball.r1': 'З квитком', 'pinball.r2': 'Продавець кульок', 'pinball.r3': 'Жонглер', 'pinball.r4': 'Клоун',
     'pinball.r5': 'Акробат', 'pinball.r6': 'Ковтач вогню', 'pinball.r7': 'Фокусник', 'pinball.r8': 'Приборкувач левів', 'pinball.r9': 'Розпорядник манежу',
   },
   de: {
-    'pinball.name': 'Neon-Rummel',
-    'pinball.desc': 'Ein klassischer Flipper auf dem nächtlichen Rummel: Flipperfinger, Federstange, Pop-Bumper, eine Achterbahn-Rampe und ein Looping ums Riesenrad. Erfülle Missionen, steig im Rang auf und jag den Highscore.',
+    'pinball.name': 'Rummel Flipper',
+    'pinball.desc': 'Ein klassischer Flipper auf dem Rummel: Flipperfinger, Federstange, Pop-Bumper, eine Achterbahn-Rampe und ein Looping ums Zirkuszelt. Ein Netz fängt die Kugel auf, der Zauberhut startet den Multiball.',
     'pinball.hint': 'Flipper: Z oder ←, / oder → · Federstange: Leertaste oder ↓ halten · rütteln: ↑ · Esc — zurück zu den Spielen',
     'pinball.play': 'Spielen', 'pinball.again': 'Noch mal', 'pinball.over': 'Spiel vorbei', 'pinball.newBest': 'Neuer Rekord!',
     'pinball.best': 'Rekord: {n}', 'pinball.bestLabel': 'Rekord', 'pinball.top': 'Bestenliste', 'pinball.noTop': 'Noch keine Spiele — sei die Nummer eins!',
     'pinball.ball': 'Kugel {n}', 'pinball.balls': 'Kugeln', 'pinball.rank': 'Rang', 'pinball.rankIs': 'Rang: {r}', 'pinball.mission': 'Mission',
     'pinball.press': 'Leertaste drücken', 'pinball.launch': 'Feder spannen', 'pinball.resume': 'Leertaste drücken oder tippen',
-    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Ball-Save', 'pinball.tiltLabel': 'Tilt',
+    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Netz gespannt', 'pinball.tiltLabel': 'Tilt',
     'pinball.ctl.left': 'Z oder ← — linker Flipper', 'pinball.ctl.right': '/ oder → — rechter Flipper', 'pinball.ctl.plunge': 'Leertaste oder ↓ halten, loslassen — Federstange',
     'pinball.ctl.nudge': '↑ oder N — Tisch rütteln (nicht zu oft!)', 'pinball.ctl.touch': 'Touch: linke oder rechte Hälfte — Flipper, Anzeige — rütteln',
+    'pinball.m.net': 'Netz bereit!', 'pinball.m.multi': 'Multiball',
     'pinball.m.save': 'Kugel gerettet', 'pinball.m.extra': 'Extrakugel', 'pinball.m.extraLit': 'Extrakugel leuchtet', 'pinball.m.again': 'Noch eine Kugel',
     'pinball.m.tilt': 'Tilt', 'pinball.m.danger': 'Vorsicht!', 'pinball.m.skill': 'Skill-Shot', 'pinball.m.combo': 'Kombo', 'pinball.m.bonus': 'Bonus',
     'pinball.m.mission': 'Mission erfüllt', 'pinball.m.ramp': 'Achterbahn', 'pinball.m.orbit': 'Riesenrad-Looping', 'pinball.m.ducks': 'Alle Enten getroffen',
-    'pinball.m.bells': 'Alle Glocken läuten', 'pinball.m.stars': 'Glückssterne', 'pinball.m.hat': 'Zauberhut',
-    'pinball.ms.bumpers': 'Triff die Pop-Bumper', 'pinball.ms.ramp': 'Fahr die Achterbahn-Rampe hoch', 'pinball.ms.orbit': 'Schick die Kugel ums Riesenrad (linke Bahn)',
-    'pinball.ms.drops': 'Wirf alle drei Enten um', 'pinball.ms.lanes': 'Lass alle drei Sterne oben leuchten', 'pinball.ms.targets': 'Läute alle drei Glocken rechts',
+    'pinball.m.stars': 'Glückssterne', 'pinball.m.hat': 'Zauberhut',
+    'pinball.ms.bumpers': 'Triff die Pop-Bumper', 'pinball.ms.ramp': 'Fahr die Achterbahn-Rampe hoch', 'pinball.ms.orbit': 'Schick die Kugel ums Zirkuszelt (linke Bahn)',
+    'pinball.ms.drops': 'Wirf alle drei Enten um', 'pinball.ms.lanes': 'Lass alle drei Sterne oben leuchten',
     'pinball.ms.saucer': 'Versenk die Kugel im Zauberhut', 'pinball.ms.spinner': 'Dreh den Spinner in der linken Bahn', 'pinball.ms.slings': 'Triff die Schleudern über den Flippern',
     'pinball.mn.bumpers': 'Bumper', 'pinball.mn.ramp': 'Achterbahn', 'pinball.mn.orbit': 'Loopings', 'pinball.mn.drops': 'Enten', 'pinball.mn.lanes': 'Sterne',
-    'pinball.mn.targets': 'Glocken', 'pinball.mn.saucer': 'Zauberhut', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Schleudern',
+    'pinball.mn.saucer': 'Zauberhut', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Schleudern',
     'pinball.r0': 'Besucher', 'pinball.r1': 'Ticketinhaber', 'pinball.r2': 'Ballonverkäufer', 'pinball.r3': 'Jongleur', 'pinball.r4': 'Clown',
     'pinball.r5': 'Akrobat', 'pinball.r6': 'Feuerschlucker', 'pinball.r7': 'Zauberer', 'pinball.r8': 'Löwenbändiger', 'pinball.r9': 'Zirkusdirektor',
   },
   fr: {
-    'pinball.name': 'Fête foraine néon',
-    'pinball.desc': 'Un flipper classique dans une fête foraine nocturne : batteurs, lanceur, bumpers, une rampe montagnes russes et une boucle autour de la grande roue. Remplis des missions, monte en grade et vise le record.',
+    'pinball.name': 'Flipper forain',
+    'pinball.desc': 'Un flipper classique à la fête foraine : batteurs, lanceur, bumpers, une rampe montagnes russes et une boucle autour du chapiteau. Un filet rattrape la bille et le chapeau magique lance le multibille.',
     'pinball.hint': 'Batteurs : Z ou ←, / ou → · lanceur : maintenir Espace ou ↓ · secouer : ↑ · Échap — retour aux jeux',
     'pinball.play': 'Jouer', 'pinball.again': 'Rejouer', 'pinball.over': 'Partie terminée', 'pinball.newBest': 'Nouveau record !',
     'pinball.best': 'Record : {n}', 'pinball.bestLabel': 'Record', 'pinball.top': 'Meilleurs scores', 'pinball.noTop': 'Aucune partie pour l’instant — à toi !',
     'pinball.ball': 'Bille {n}', 'pinball.balls': 'Billes', 'pinball.rank': 'Grade', 'pinball.rankIs': 'Grade : {r}', 'pinball.mission': 'Mission',
     'pinball.press': 'Appuie sur Espace', 'pinball.launch': 'Tire le lanceur', 'pinball.resume': 'Appuie sur Espace ou touche l’écran',
-    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Bille sauvée', 'pinball.tiltLabel': 'Tilt',
+    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Filet tendu', 'pinball.tiltLabel': 'Tilt',
     'pinball.ctl.left': 'Z ou ← — batteur gauche', 'pinball.ctl.right': '/ ou → — batteur droit', 'pinball.ctl.plunge': 'Maintiens Espace ou ↓, relâche — lanceur',
     'pinball.ctl.nudge': '↑ ou N — secouer la table (pas trop souvent !)', 'pinball.ctl.touch': 'Tactile : moitié gauche ou droite — batteurs, écran — secouer',
+    'pinball.m.net': 'Filet prêt !', 'pinball.m.multi': 'Multibille',
     'pinball.m.save': 'Bille sauvée', 'pinball.m.extra': 'Bille en plus', 'pinball.m.extraLit': 'Bille en plus allumée', 'pinball.m.again': 'Encore une bille',
     'pinball.m.tilt': 'Tilt', 'pinball.m.danger': 'Attention !', 'pinball.m.skill': 'Tir d’adresse', 'pinball.m.combo': 'Combo', 'pinball.m.bonus': 'Bonus',
     'pinball.m.mission': 'Mission réussie', 'pinball.m.ramp': 'Montagnes russes', 'pinball.m.orbit': 'Boucle de la roue', 'pinball.m.ducks': 'Tous les canards tombés',
-    'pinball.m.bells': 'Toutes les cloches sonnent', 'pinball.m.stars': 'Étoiles porte-bonheur', 'pinball.m.hat': 'Chapeau magique',
-    'pinball.ms.bumpers': 'Touche les bumpers', 'pinball.ms.ramp': 'Monte la rampe des montagnes russes', 'pinball.ms.orbit': 'Fais le tour de la grande roue (couloir gauche)',
-    'pinball.ms.drops': 'Fais tomber les trois canards', 'pinball.ms.lanes': 'Allume les trois étoiles du haut', 'pinball.ms.targets': 'Fais sonner les trois cloches à droite',
+    'pinball.m.stars': 'Étoiles porte-bonheur', 'pinball.m.hat': 'Chapeau magique',
+    'pinball.ms.bumpers': 'Touche les bumpers', 'pinball.ms.ramp': 'Monte la rampe des montagnes russes', 'pinball.ms.orbit': 'Fais le tour du chapiteau (couloir gauche)',
+    'pinball.ms.drops': 'Fais tomber les trois canards', 'pinball.ms.lanes': 'Allume les trois étoiles du haut',
     'pinball.ms.saucer': 'Envoie la bille dans le chapeau magique', 'pinball.ms.spinner': 'Fais tourner le spinner du couloir gauche', 'pinball.ms.slings': 'Touche les lance-pierres au-dessus des batteurs',
     'pinball.mn.bumpers': 'Bumpers', 'pinball.mn.ramp': 'Rampe', 'pinball.mn.orbit': 'Boucles', 'pinball.mn.drops': 'Canards', 'pinball.mn.lanes': 'Étoiles',
-    'pinball.mn.targets': 'Cloches', 'pinball.mn.saucer': 'Chapeau', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Lance-pierres',
+    'pinball.mn.saucer': 'Chapeau', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Lance-pierres',
     'pinball.r0': 'Visiteur', 'pinball.r1': 'Ticket en main', 'pinball.r2': 'Marchand de ballons', 'pinball.r3': 'Jongleur', 'pinball.r4': 'Clown',
     'pinball.r5': 'Acrobate', 'pinball.r6': 'Cracheur de feu', 'pinball.r7': 'Magicien', 'pinball.r8': 'Dompteur de lions', 'pinball.r9': 'Monsieur Loyal',
   },
   es: {
-    'pinball.name': 'Feria de neón',
-    'pinball.desc': 'Un pinball clásico en una feria nocturna: flippers, lanzador, bumpers, una rampa de montaña rusa y un rizo alrededor de la noria. Cumple misiones, sube de rango y bate el récord.',
+    'pinball.name': 'Pinball Feria',
+    'pinball.desc': 'Un pinball clásico en la feria: flippers, lanzador, bumpers, una rampa de montaña rusa y un rizo alrededor de la carpa. Una red atrapa la bola y el sombrero mágico lanza el multibola.',
     'pinball.hint': 'Flippers: Z o ←, / o → · lanzador: mantén Espacio o ↓ · sacudir: ↑ · Esc — volver a los juegos',
     'pinball.play': 'Jugar', 'pinball.again': 'Otra vez', 'pinball.over': 'Fin de la partida', 'pinball.newBest': '¡Nuevo récord!',
     'pinball.best': 'Récord: {n}', 'pinball.bestLabel': 'Récord', 'pinball.top': 'Mejores puntuaciones', 'pinball.noTop': 'Aún no hay partidas: ¡sé el primero!',
     'pinball.ball': 'Bola {n}', 'pinball.balls': 'Bolas', 'pinball.rank': 'Rango', 'pinball.rankIs': 'Rango: {r}', 'pinball.mission': 'Misión',
     'pinball.press': 'Pulsa Espacio', 'pinball.launch': 'Tira del lanzador', 'pinball.resume': 'Pulsa Espacio o toca la pantalla',
-    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Bola salvada', 'pinball.tiltLabel': 'Tilt',
+    'pinball.mult': 'Bonus ×{n}', 'pinball.saveOn': 'Red tendida', 'pinball.tiltLabel': 'Tilt',
     'pinball.ctl.left': 'Z o ← — flipper izquierdo', 'pinball.ctl.right': '/ o → — flipper derecho', 'pinball.ctl.plunge': 'Mantén Espacio o ↓ y suelta — lanzador',
     'pinball.ctl.nudge': '↑ o N — sacudir la mesa (¡no muy a menudo!)', 'pinball.ctl.touch': 'Táctil: mitad izquierda o derecha — flippers, marcador — sacudir',
+    'pinball.m.net': '¡Red lista!', 'pinball.m.multi': 'Multibola',
     'pinball.m.save': 'Bola salvada', 'pinball.m.extra': 'Bola extra', 'pinball.m.extraLit': 'Bola extra encendida', 'pinball.m.again': 'Otra bola',
     'pinball.m.tilt': 'Tilt', 'pinball.m.danger': '¡Cuidado!', 'pinball.m.skill': 'Tiro certero', 'pinball.m.combo': 'Combo', 'pinball.m.bonus': 'Bonus',
     'pinball.m.mission': 'Misión cumplida', 'pinball.m.ramp': 'Montaña rusa', 'pinball.m.orbit': 'Rizo de la noria', 'pinball.m.ducks': 'Todos los patos abajo',
-    'pinball.m.bells': 'Suenan todas las campanas', 'pinball.m.stars': 'Estrellas de la suerte', 'pinball.m.hat': 'Sombrero mágico',
-    'pinball.ms.bumpers': 'Golpea los bumpers', 'pinball.ms.ramp': 'Sube la rampa de la montaña rusa', 'pinball.ms.orbit': 'Da la vuelta a la noria (carril izquierdo)',
-    'pinball.ms.drops': 'Derriba los tres patos', 'pinball.ms.lanes': 'Enciende las tres estrellas de arriba', 'pinball.ms.targets': 'Haz sonar las tres campanas de la derecha',
+    'pinball.m.stars': 'Estrellas de la suerte', 'pinball.m.hat': 'Sombrero mágico',
+    'pinball.ms.bumpers': 'Golpea los bumpers', 'pinball.ms.ramp': 'Sube la rampa de la montaña rusa', 'pinball.ms.orbit': 'Da la vuelta a la carpa (carril izquierdo)',
+    'pinball.ms.drops': 'Derriba los tres patos', 'pinball.ms.lanes': 'Enciende las tres estrellas de arriba',
     'pinball.ms.saucer': 'Mete la bola en el sombrero mágico', 'pinball.ms.spinner': 'Haz girar el spinner del carril izquierdo', 'pinball.ms.slings': 'Golpea los tirachinas sobre los flippers',
     'pinball.mn.bumpers': 'Bumpers', 'pinball.mn.ramp': 'Rampa', 'pinball.mn.orbit': 'Rizos', 'pinball.mn.drops': 'Patos', 'pinball.mn.lanes': 'Estrellas',
-    'pinball.mn.targets': 'Campanas', 'pinball.mn.saucer': 'Sombrero', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Tirachinas',
+    'pinball.mn.saucer': 'Sombrero', 'pinball.mn.spinner': 'Spinner', 'pinball.mn.slings': 'Tirachinas',
     'pinball.r0': 'Visitante', 'pinball.r1': 'Con entrada', 'pinball.r2': 'Globero', 'pinball.r3': 'Malabarista', 'pinball.r4': 'Payaso',
     'pinball.r5': 'Acróbata', 'pinball.r6': 'Tragafuegos', 'pinball.r7': 'Mago', 'pinball.r8': 'Domador de leones', 'pinball.r9': 'Maestro de pista',
   },
@@ -16532,63 +16673,38 @@ const POSTERS = {
   <rect width="680" height="383" fill="url(#tpVig)"/>
 </svg>`,
   pinball: `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d0a63"/><stop offset=".6" stop-color="#170a45"/><stop offset="1" stop-color="#0b0d33"/></linearGradient>
-    <radialGradient id="pp-glow-p"><stop offset="0" stop-color="#ff4fa3" stop-opacity=".9"/><stop offset="1" stop-color="#ff4fa3" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pp-glow-c"><stop offset="0" stop-color="#33e1ff" stop-opacity=".9"/><stop offset="1" stop-color="#33e1ff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pp-glow-y"><stop offset="0" stop-color="#ffd23f" stop-opacity=".9"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
-    <radialGradient id="pp-b1" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff4fa3"/><stop offset="1" stop-color="#5a0b3d"/></radialGradient>
-    <radialGradient id="pp-b2" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#33e1ff"/><stop offset="1" stop-color="#0b3d5a"/></radialGradient>
-    <radialGradient id="pp-b3" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffd23f"/><stop offset="1" stop-color="#5a3d0b"/></radialGradient>
-    <radialGradient id="pp-ball" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#e4e9f7"/><stop offset=".8" stop-color="#8a93b5"/><stop offset="1" stop-color="#2b2f4a"/></radialGradient>
-    <linearGradient id="pp-flip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ff9fd2"/></linearGradient>
-    <linearGradient id="pp-tent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#9b1d6a"/></linearGradient>
-  </defs>
-  <rect width="320" height="180" fill="url(#pp-sky)"/>
-  <g opacity=".08" fill="#ff4fa3"><path d="M160 -20 L20 180 H60Z"/><path d="M160 -20 L120 180 H160Z"/><path d="M160 -20 L220 180 H260Z"/><path d="M160 -20 L300 180 H340Z"/></g>
-  <g fill="#fff"><circle cx="20" cy="20" r="1"/><circle cx="118" cy="14" r=".8"/><circle cx="210" cy="22" r="1.1"/><circle cx="300" cy="12" r=".9"/><circle cx="262" cy="40" r=".7"/><circle cx="140" cy="40" r=".7"/><circle cx="12" cy="120" r=".8"/></g>
-  <!-- ferris wheel -->
-  <g transform="translate(64 80)">
-    <path d="M-30 86 L0 0 L30 86" fill="none" stroke="#c77dff" stroke-width="3" opacity=".7"/>
-    <g stroke="#33e1ff" stroke-width="1.2" opacity=".55"><path d="M-52 0 H52"/><path d="M0 -52 V52"/><path d="M-37 -37 L37 37"/><path d="M-37 37 L37 -37"/></g>
-    <circle r="52" fill="none" stroke="#ff4fa3" stroke-width="3"/>
-    <circle r="44" fill="none" stroke="#33e1ff" stroke-width="1.2" opacity=".6"/>
-    <circle r="7" fill="#2a0f4a" stroke="#ffd23f" stroke-width="2"/>
-    <g stroke="#1a0630" stroke-width=".8">
-      <rect x="-5" y="-58" width="10" height="8" rx="2" fill="#ffd23f"/><rect x="32" y="-44" width="10" height="8" rx="2" fill="#7dff6a"/>
-      <rect x="47" y="-4" width="10" height="8" rx="2" fill="#33e1ff"/><rect x="32" y="36" width="10" height="8" rx="2" fill="#c77dff"/>
-      <rect x="-5" y="50" width="10" height="8" rx="2" fill="#ff4fa3"/><rect x="-42" y="36" width="10" height="8" rx="2" fill="#ff9b3d"/>
-      <rect x="-57" y="-4" width="10" height="8" rx="2" fill="#ffd23f"/><rect x="-42" y="-44" width="10" height="8" rx="2" fill="#7dff6a"/>
-    </g>
-  </g>
-  <!-- circus tent -->
-  <g transform="translate(262 92)">
-    <path d="M-48 70 L-40 18 L0 -22 L40 18 L48 70Z" fill="url(#pp-tent)"/>
-    <g fill="#fff" opacity=".85"><path d="M0 -22 L-24 70 H-12Z"/><path d="M0 -22 L12 70 H24Z"/><path d="M0 -22 L40 18 L44 40Z"/><path d="M0 -22 L-40 18 L-44 40Z"/></g>
-    <path d="M0 -22 V-36 L14 -31 L0 -26" fill="#ffd23f"/>
-    <path d="M-12 70 Q0 40 12 70Z" fill="#1a0630"/>
-  </g>
-  <!-- bumpers -->
-  <circle cx="138" cy="62" r="34" fill="url(#pp-glow-p)"/>
-  <circle cx="196" cy="48" r="32" fill="url(#pp-glow-c)"/>
-  <circle cx="176" cy="104" r="32" fill="url(#pp-glow-y)"/>
-  <circle cx="140" cy="66" r="17" fill="#000" opacity=".3"/><circle cx="138" cy="62" r="17" fill="url(#pp-b1)"/><circle cx="138" cy="62" r="13" fill="none" stroke="#fff" stroke-width="2"/>
-  <circle cx="198" cy="52" r="16" fill="#000" opacity=".3"/><circle cx="196" cy="48" r="16" fill="url(#pp-b2)"/><circle cx="196" cy="48" r="12" fill="none" stroke="#fff" stroke-width="2"/>
-  <circle cx="178" cy="108" r="16" fill="#000" opacity=".3"/><circle cx="176" cy="104" r="16" fill="url(#pp-b3)"/><circle cx="176" cy="104" r="12" fill="none" stroke="#fff" stroke-width="2"/>
-  <g fill="#fff"><path d="M138 55 l2 4.5 5 .5 -3.8 3.3 1.1 4.9 -4.3 -2.6 -4.3 2.6 1.1 -4.9 -3.8 -3.3 5 -.5z"/><path d="M196 41 l2 4.5 5 .5 -3.8 3.3 1.1 4.9 -4.3 -2.6 -4.3 2.6 1.1 -4.9 -3.8 -3.3 5 -.5z"/><path d="M176 97 l2 4.5 5 .5 -3.8 3.3 1.1 4.9 -4.3 -2.6 -4.3 2.6 1.1 -4.9 -3.8 -3.3 5 -.5z"/></g>
-  <!-- ball with a neon trail -->
-  <path d="M232 88 Q222 112 214 128" fill="none" stroke="#7fe9ff" stroke-width="9" stroke-linecap="round" opacity=".25"/>
-  <path d="M228 98 Q220 116 214 128" fill="none" stroke="#7fe9ff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
-  <g fill="#ffe66b"><circle cx="236" cy="84" r="1.6"/><circle cx="242" cy="92" r="1.2"/><circle cx="230" cy="78" r="1.1"/></g>
-  <circle cx="216" cy="133" r="9" fill="#000" opacity=".3"/>
-  <circle cx="213" cy="129" r="9" fill="url(#pp-ball)"/>
-  <!-- flippers -->
-  <g stroke="#ff2f95" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M108 160 a8 8 0 0 1 2 -15.5 L156 150 a4.5 4.5 0 0 1 -1 9 Z" fill="url(#pp-flip)"/>
-    <path d="M232 160 a8 8 0 0 0 -2 -15.5 L184 140 a4.5 4.5 0 0 0 1 9 Z" fill="url(#pp-flip)"/>
-  </g>
-  <g fill="#c77dff"><circle cx="150" cy="172" r="4"/><circle cx="170" cy="174" r="4" fill="#ff4fa3"/><circle cx="190" cy="172" r="4" fill="#33e1ff"/></g>
-</svg>`,
+<defs><linearGradient id="pp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1a5e"/><stop offset="1" stop-color="#1c5aa6"/></linearGradient><radialGradient id="pp-ball" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#e9eef8"/><stop offset=".8" stop-color="#93a0ba"/><stop offset="1" stop-color="#2e3a55"/></radialGradient><linearGradient id="pp-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f3dcae"/></linearGradient></defs>
+<rect width="320" height="180" fill="url(#pp-sky)"/>
+<path fill="#3f86d6" opacity=".35" d="M160 196 L-170.0 196.0 A330 330 0 0 1 -165.0 138.7Z M160 196 L-150.1 83.1 A330 330 0 0 1 -125.8 31.0Z M160 196 L-92.8 -16.1 A330 330 0 0 1 -52.1 -56.8Z M160 196 L-5.0 -89.8 A330 330 0 0 1 47.1 -114.1Z M160 196 L102.7 -129.0 A330 330 0 0 1 160.0 -134.0Z M160 196 L217.3 -129.0 A330 330 0 0 1 272.9 -114.1Z M160 196 L325.0 -89.8 A330 330 0 0 1 372.1 -56.8Z M160 196 L412.8 -16.1 A330 330 0 0 1 445.8 31.0Z M160 196 L470.1 83.1 A330 330 0 0 1 485.0 138.7Z"/>
+<path d="M0 4 Q160 48 320 4" fill="none" stroke="#fff1d0" stroke-width="1.5"/>
+<path fill="#d8353a" d="M4 5.1 L19 8.9 L11.5 22.9Z"/>
+<path fill="#fff1d0" d="M24 10.1 L39 13.4 L31.5 27.7Z"/>
+<path fill="#12a594" d="M44 14.4 L59 17.2 L51.5 31.8Z"/>
+<path fill="#ffb52e" d="M64 18.1 L79 20.4 L71.5 35.2Z"/>
+<path fill="#d8353a" d="M84 21.0 L99 22.8 L91.5 37.9Z"/>
+<path fill="#fff1d0" d="M104 23.3 L119 24.6 L111.5 39.9Z"/>
+<path fill="#12a594" d="M124 24.9 L139 25.6 L131.5 41.3Z"/>
+<path fill="#ffb52e" d="M144 25.8 L159 26.0 L151.5 41.9Z"/>
+<path fill="#d8353a" d="M164 26.0 L179 25.7 L171.5 41.9Z"/>
+<path fill="#fff1d0" d="M184 25.5 L199 24.7 L191.5 41.2Z"/>
+<path fill="#12a594" d="M204 24.3 L219 23.0 L211.5 39.8Z"/>
+<path fill="#ffb52e" d="M224 22.5 L239 20.6 L231.5 37.7Z"/>
+<path fill="#d8353a" d="M244 19.9 L259 17.6 L251.5 34.9Z"/>
+<path fill="#fff1d0" d="M264 16.7 L279 13.8 L271.5 31.4Z"/>
+<path fill="#12a594" d="M284 12.8 L299 9.4 L291.5 27.3Z"/>
+<path fill="#ffb52e" d="M304 8.2 L319 4.3 L311.5 22.4Z"/>
+<circle cx="69" cy="89" r="25" fill="#0a1530" opacity=".4"/><circle cx="66" cy="84" r="25" fill="#fff1d0" stroke="#26344f" stroke-width="2"/>
+<path fill="#e8413c" d="M66 84 L89.0 84.0 A23 23 0 0 1 87.9 91.1Z M66 84 L84.6 97.5 A23 23 0 0 1 79.5 102.6Z M66 84 L73.1 105.9 A23 23 0 0 1 66.0 107.0Z M66 84 L58.9 105.9 A23 23 0 0 1 52.5 102.6Z M66 84 L47.4 97.5 A23 23 0 0 1 44.1 91.1Z M66 84 L43.0 84.0 A23 23 0 0 1 44.1 76.9Z M66 84 L47.4 70.5 A23 23 0 0 1 52.5 65.4Z M66 84 L58.9 62.1 A23 23 0 0 1 66.0 61.0Z M66 84 L73.1 62.1 A23 23 0 0 1 79.5 65.4Z M66 84 L84.6 70.5 A23 23 0 0 1 87.9 76.9Z"/>
+<circle cx="66" cy="84" r="18" fill="#e8413c" stroke="#26344f" stroke-width="2"/><ellipse cx="60" cy="75" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 60 75)"/><path fill="#fff1d0" d="M66.0 75.0 L68.7 81.3 L75.5 81.9 L70.4 86.4 L71.9 93.1 L66.0 89.6 L60.1 93.1 L61.6 86.4 L56.5 81.9 L63.3 81.3Z"/>
+<circle cx="257" cy="89" r="25" fill="#0a1530" opacity=".4"/><circle cx="254" cy="84" r="25" fill="#fff1d0" stroke="#26344f" stroke-width="2"/>
+<path fill="#12a594" d="M254 84 L277.0 84.0 A23 23 0 0 1 275.9 91.1Z M254 84 L272.6 97.5 A23 23 0 0 1 267.5 102.6Z M254 84 L261.1 105.9 A23 23 0 0 1 254.0 107.0Z M254 84 L246.9 105.9 A23 23 0 0 1 240.5 102.6Z M254 84 L235.4 97.5 A23 23 0 0 1 232.1 91.1Z M254 84 L231.0 84.0 A23 23 0 0 1 232.1 76.9Z M254 84 L235.4 70.5 A23 23 0 0 1 240.5 65.4Z M254 84 L246.9 62.1 A23 23 0 0 1 254.0 61.0Z M254 84 L261.1 62.1 A23 23 0 0 1 267.5 65.4Z M254 84 L272.6 70.5 A23 23 0 0 1 275.9 76.9Z"/>
+<circle cx="254" cy="84" r="18" fill="#12a594" stroke="#26344f" stroke-width="2"/><ellipse cx="248" cy="75" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 248 75)"/><path fill="#fff1d0" d="M254.0 75.0 L256.7 81.3 L263.5 81.9 L258.4 86.4 L259.9 93.1 L254.0 89.6 L248.1 93.1 L249.6 86.4 L244.5 81.9 L251.3 81.3Z"/>
+<circle cx="163" cy="77" r="28" fill="#0a1530" opacity=".4"/><circle cx="160" cy="72" r="28" fill="#fff1d0" stroke="#26344f" stroke-width="2"/>
+<path fill="#ffb52e" d="M160 72 L186.0 72.0 A26 26 0 0 1 184.7 80.0Z M160 72 L181.0 87.3 A26 26 0 0 1 175.3 93.0Z M160 72 L168.0 96.7 A26 26 0 0 1 160.0 98.0Z M160 72 L152.0 96.7 A26 26 0 0 1 144.7 93.0Z M160 72 L139.0 87.3 A26 26 0 0 1 135.3 80.0Z M160 72 L134.0 72.0 A26 26 0 0 1 135.3 64.0Z M160 72 L139.0 56.7 A26 26 0 0 1 144.7 51.0Z M160 72 L152.0 47.3 A26 26 0 0 1 160.0 46.0Z M160 72 L168.0 47.3 A26 26 0 0 1 175.3 51.0Z M160 72 L181.0 56.7 A26 26 0 0 1 184.7 64.0Z"/>
+<circle cx="160" cy="72" r="21" fill="#ffb52e" stroke="#26344f" stroke-width="2"/><ellipse cx="154" cy="63" rx="7" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 154 63)"/><path fill="#fff1d0" d="M160.0 63.0 L162.7 69.3 L169.5 69.9 L164.4 74.4 L165.9 81.1 L160.0 77.6 L154.1 81.1 L155.6 74.4 L150.5 69.9 L157.3 69.3Z"/>
+<g><path d="M0 116 L84 150 L98 180 H0Z" fill="#fff1d0"/><path fill="#d8353a" d="M0 116 L14 121.7 V180 H0Z M28 127.300 L42 133 V180 H28Z M56 138.700 L70 144.300 V180 H56Z"/><path d="M0 114 L84 148" stroke="#26344f" stroke-width="8"/><path d="M0 114 L84 148" stroke="#dfe7f5" stroke-width="5"/><g transform="translate(88 151) rotate(22)"><path d="M0 -10 L52 -6 A6 6 0 0 1 52 6 L0 10 A10 10 0 0 1 0 -10Z" fill="url(#pp-fl)" stroke="#e2333a" stroke-width="4"/><circle r="4" fill="#f0b545"/></g></g>
+<g transform="translate(320 0) scale(-1 1)"><path d="M0 116 L84 150 L98 180 H0Z" fill="#fff1d0"/><path fill="#d8353a" d="M0 116 L14 121.7 V180 H0Z M28 127.300 L42 133 V180 H28Z M56 138.700 L70 144.300 V180 H56Z"/><path d="M0 114 L84 148" stroke="#26344f" stroke-width="8"/><path d="M0 114 L84 148" stroke="#dfe7f5" stroke-width="5"/><g transform="translate(88 151) rotate(22)"><path d="M0 -10 L52 -6 A6 6 0 0 1 52 6 L0 10 A10 10 0 0 1 0 -10Z" fill="url(#pp-fl)" stroke="#e2333a" stroke-width="4"/><circle r="4" fill="#f0b545"/></g></g>
+<path d="M206 104 Q196 118 188 128" stroke="#ffe9b0" stroke-width="12" stroke-linecap="round" opacity=".3" fill="none"/><circle cx="188" cy="136" r="13" fill="#0a1530" opacity=".35"/><circle cx="185" cy="131" r="13" fill="url(#pp-ball)" stroke="#1c2740"/><ellipse cx="180" cy="125.500" rx="3.500" ry="2.200" fill="#fff" transform="rotate(-40 180 125.500)"/></svg>`,
   dash: `<svg viewBox="0 0 680 383" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="ndBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0838"/><stop offset="1" stop-color="#06020e"/></linearGradient>
