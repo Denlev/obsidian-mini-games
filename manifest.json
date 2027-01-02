@@ -3,7 +3,8 @@
   "name": "Mini Games",
   "version": "0.1.0",
   "minAppVersion": "1.5.0",
-  "description": "A small collection of mini games to play in a tab.",
+  "description": "Eleven small games in a tab: number tiles, motocross, match-3, pinball, falling blocks, a quiz, world flags and more. Works offline and saves your records.",
   "author": "denlev",
+  "fundingUrl": "https://donatello.to/denlev",
   "isDesktopOnly": false
 }

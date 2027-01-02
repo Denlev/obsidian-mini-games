@@ -1638,6 +1638,29 @@
   display: flex;
 }
 
+/* ---------- quiet donation link under the games ---------- */
+
+.mg-support {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  width: fit-content;
+  min-height: 44px;
+  margin: var(--size-4-4) auto 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  text-decoration: none;
+}
+
+.mg-support:hover {
+  color: var(--text-normal);
+  text-decoration: underline;
+}
+
+.mg-support-icon {
+  display: flex;
+}
+
 /* ---------- Большая викторина ---------- */
 
 .mg5-stage {
@@ -2254,9 +2277,14 @@
 }
 
 .mg6-timer-bar {
+  width: 100%;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, #40c057, #82c91e);
+}
+
+.mg6-timer-bar.is-running {
+  width: 0;
 }
 
 .mg6-timer-bar.is-low {
@@ -3859,3 +3887,7 @@
 .mg-card-body { flex: 1; }
 .mg-card-name { font-size: 17px; font-weight: 700; }
 .mg-card-best { margin-top: auto; padding-top: 4px; color: var(--text-muted); font-weight: 600; }
+
+.mg-probe {
+  display: none;
+}

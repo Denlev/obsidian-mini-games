@@ -202,16 +202,16 @@ class PinballGame {
         this.acc -= PB_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    this.raf = window.requestAnimationFrame(this.loop);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
-    cancelAnimationFrame(this.raf);
-    clearTimeout(this.overTimer);
-    clearTimeout(this.extraTimer);
+    window.cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.overTimer);
+    window.clearTimeout(this.extraTimer);
     this.ro.disconnect();
     if ((this.state === 'play' || this.state === 'drain') && this.score > this.best) this.ctx.saveBest(this.score);
     this.canvas.removeEventListener('pointerdown', this.onDown);
@@ -434,8 +434,8 @@ class PinballGame {
     this.confetti(PB_WHEEL[0], PB_WHEEL[1], 60);
     if (this.done % 3 === 0) {
       this.extraLit = true;
-      clearTimeout(this.extraTimer);
-      this.extraTimer = setTimeout(() => {
+      window.clearTimeout(this.extraTimer);
+      this.extraTimer = window.setTimeout(() => {
         if (this.state === 'play' && this.extraLit) this.say(t('pinball.m.extraLit'), t('pinball.mn.saucer'), 2.2);
       }, 2700);
     }
@@ -507,7 +507,7 @@ class PinballGame {
     }
     this.syncInput();
     this.say(t('pinball.over'), nf(this.score), 99);
-    this.overTimer = setTimeout(() => {
+    this.overTimer = window.setTimeout(() => {
       if (this.state === 'over') this.showOver();
     }, 1400);
   }
@@ -1669,7 +1669,7 @@ class PinballGame {
       const sub = { t: m.b ? up(m.b) : nf(this.score), y: 33, h: 10 };
       if (!on) return [sub];
       if (this.dmdFits(head, 17)) return [{ t: head, y: 6, h: 19 }, sub];
-      const words = head.split(/(?<=-)|\s+/);
+      const words = head.replace(/-(?=\S)/g, '- ').split(/\s+/);
       const cut = Math.max(1, Math.ceil(words.length / 2));
       const part = (a) => a.join(' ').replace(/- /g, '-');
       return [{ t: part(words.slice(0, cut)), y: 2, h: 13 }, { t: part(words.slice(cut)), y: 17, h: 13 }, sub];

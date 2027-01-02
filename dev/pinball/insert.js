@@ -39,4 +39,3 @@ css = css.replace(/\s*$/, '\n') + fs.readFileSync(path.join(dir, 'pinball.css'),
 
 fs.writeFileSync(mainPath, main);
 fs.writeFileSync(cssPath, css);
-console.log('inserted');

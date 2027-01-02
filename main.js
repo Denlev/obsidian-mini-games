@@ -27,6 +27,7 @@ const I18N = {
     'app.soonDesc': 'New games will appear here.',
     'app.allGames': 'All games',
     'app.open': 'Open mini games',
+    'app.support': 'Support the author',
     'app.best': 'Best: {n}',
     'tier.easy': 'Easy',
     'tier.medium': 'Medium',
@@ -45,7 +46,7 @@ const I18N = {
     'common.levels': 'Levels',
 
     'plane.name': 'Little Bird',
-    'plane.desc': 'Tap to flap and steer the little bird through the gaps between brick towers. Pixel art, medals and just one more try.',
+    'plane.desc': 'Tap to flap and steer the little bird through the gaps in the bamboo. Pixel art, medals and just one more try.',
     'plane.hint': 'Space, ↑ or tap — flap · Esc — back to games',
     'plane.ready': 'Get ready!',
     'plane.start': 'Tap or press space to flap',
@@ -134,6 +135,7 @@ const I18N = {
     'app.soonDesc': 'Здесь появятся новые игры.',
     'app.allGames': 'Все игры',
     'app.open': 'Открыть мини-игры',
+    'app.support': 'Поддержать автора',
     'app.best': 'Рекорд: {n}',
     'tier.easy': 'Лёгкие',
     'tier.medium': 'Средние',
@@ -152,7 +154,7 @@ const I18N = {
     'common.levels': 'Уровни',
 
     'plane.name': 'Птичка',
-    'plane.desc': 'Тапай, чтобы птичка взмахнула крыльями и пролетела между кирпичными башнями. Пиксель-арт, медали и «ещё одна попытка».',
+    'plane.desc': 'Тапай, чтобы птичка взмахнула крыльями и пролетела между стволами бамбука. Пиксель-арт, медали и «ещё одна попытка».',
     'plane.hint': 'Пробел, ↑ или тап — взмах · Esc — к списку игр',
     'plane.ready': 'Приготовься!',
     'plane.start': 'Тап или пробел — взмах',
@@ -241,6 +243,7 @@ const I18N = {
     'app.soonDesc': 'Тут з’являться нові ігри.',
     'app.allGames': 'Усі ігри',
     'app.open': 'Відкрити міні-ігри',
+    'app.support': 'Підтримати автора',
     'app.best': 'Рекорд: {n}',
     'tier.easy': 'Легкі',
     'tier.medium': 'Середні',
@@ -259,7 +262,7 @@ const I18N = {
     'common.levels': 'Рівні',
 
     'plane.name': 'Пташка',
-    'plane.desc': 'Тапай, щоб пташка змахнула крилами й пролетіла між цегляними вежами. Піксель-арт, медалі й «ще одна спроба».',
+    'plane.desc': 'Тапай, щоб пташка змахнула крилами й пролетіла між стеблами бамбука. Піксель-арт, медалі й «ще одна спроба».',
     'plane.hint': 'Пробіл, ↑ або тап — змах · Esc — до списку ігор',
     'plane.ready': 'Приготуйся!',
     'plane.start': 'Тап або пробіл — змах',
@@ -348,6 +351,7 @@ const I18N = {
     'app.soonDesc': 'Hier erscheinen neue Spiele.',
     'app.allGames': 'Alle Spiele',
     'app.open': 'Minispiele öffnen',
+    'app.support': 'Autor unterstützen',
     'app.best': 'Rekord: {n}',
     'tier.easy': 'Leicht',
     'tier.medium': 'Mittel',
@@ -366,7 +370,7 @@ const I18N = {
     'common.levels': 'Level',
 
     'plane.name': 'Vögelchen',
-    'plane.desc': 'Tippe, damit das Vögelchen flattert und durch die Lücken zwischen Backsteintürmen fliegt. Pixelgrafik, Medaillen und noch ein Versuch.',
+    'plane.desc': 'Tippe, damit das Vögelchen flattert und durch die Lücken im Bambus fliegt. Pixelgrafik, Medaillen und noch ein Versuch.',
     'plane.hint': 'Leertaste, ↑ oder Tippen — flattern · Esc — zur Spieleliste',
     'plane.ready': 'Mach dich bereit!',
     'plane.start': 'Tippen oder Leertaste — flattern',
@@ -455,6 +459,7 @@ const I18N = {
     'app.soonDesc': 'De nouveaux jeux arriveront ici.',
     'app.allGames': 'Tous les jeux',
     'app.open': 'Ouvrir les mini-jeux',
+    'app.support': 'Soutenir l’auteur',
     'app.best': 'Record : {n}',
     'tier.easy': 'Faciles',
     'tier.medium': 'Moyens',
@@ -473,7 +478,7 @@ const I18N = {
     'common.levels': 'Niveaux',
 
     'plane.name': 'Petit oiseau',
-    'plane.desc': 'Touche l’écran pour faire battre des ailes au petit oiseau entre les tours de briques. Pixel art, médailles et encore un essai.',
+    'plane.desc': 'Touche l’écran pour faire battre des ailes au petit oiseau entre les bambous. Pixel art, médailles et encore un essai.',
     'plane.hint': 'Espace, ↑ ou toucher — battre des ailes · Échap — liste des jeux',
     'plane.ready': 'Prépare-toi !',
     'plane.start': 'Touche ou espace pour battre des ailes',
@@ -562,6 +567,7 @@ const I18N = {
     'app.soonDesc': 'Aquí aparecerán juegos nuevos.',
     'app.allGames': 'Todos los juegos',
     'app.open': 'Abrir minijuegos',
+    'app.support': 'Apoyar al autor',
     'app.best': 'Récord: {n}',
     'tier.easy': 'Fáciles',
     'tier.medium': 'Intermedios',
@@ -580,7 +586,7 @@ const I18N = {
     'common.levels': 'Niveles',
 
     'plane.name': 'Pajarito',
-    'plane.desc': 'Toca para que el pajarito aletee entre las torres de ladrillo. Pixel art, medallas y un intento más.',
+    'plane.desc': 'Toca para que el pajarito aletee entre los bambúes. Pixel art, medallas y un intento más.',
     'plane.hint': 'Espacio, ↑ o toque — aletear · Esc — lista de juegos',
     'plane.ready': '¡Prepárate!',
     'plane.start': 'Toca o pulsa espacio para aletear',
@@ -700,8 +706,7 @@ function clamp(v, min, max) {
 
 /** Resolves theme CSS variables to plain rgb() strings usable on a canvas. */
 function themeColors(node) {
-  const probe = el('span', null, node);
-  probe.style.display = 'none';
+  const probe = el('span', 'mg-probe', node);
   const get = (expr) => {
     probe.style.color = '';
     probe.style.color = expr;
@@ -1371,7 +1376,7 @@ const mgMusic = {
     if (this.cur && this.cur.id === id) return;
     if (!this.ensure()) return;
     const c = this.ctx;
-    clearTimeout(this.idleTimer);
+    window.clearTimeout(this.idleTimer);
     if (!document.hidden && c.state === 'suspended') c.resume().catch(() => {});
     this.fadeOut(0.3);
     const s = muSession(c, this.mix, id);
@@ -1381,7 +1386,7 @@ const mgMusic = {
       f.gain.linearRampToValueAtTime(1, now + 0.8);
     }
     this.cur = s;
-    if (!this.timer) this.timer = setInterval(() => this.tick(), 40);
+    if (!this.timer) this.timer = window.setInterval(() => this.tick(), 40);
     this.tick();
   },
 
@@ -1397,7 +1402,7 @@ const mgMusic = {
       f.gain.setValueAtTime(f.gain.value, now);
       f.gain.setTargetAtTime(0, now, tc);
     }
-    setTimeout(() => s.fades.forEach((f) => f.disconnect()), tc * 8000 + 400);
+    window.setTimeout(() => s.fades.forEach((f) => f.disconnect()), tc * 8000 + 400);
     this.idleSoon();
   },
 
@@ -1412,8 +1417,8 @@ const mgMusic = {
 
   /** Stops the audio clock after a few quiet seconds. */
   idleSoon() {
-    clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => {
+    window.clearTimeout(this.idleTimer);
+    this.idleTimer = window.setTimeout(() => {
       if (!this.cur && this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
     }, 4000);
   },
@@ -1421,7 +1426,7 @@ const mgMusic = {
   tick() {
     const s = this.cur;
     if (!s) {
-      clearInterval(this.timer);
+      window.clearInterval(this.timer);
       this.timer = 0;
       return;
     }
@@ -1459,8 +1464,8 @@ const mgMusic = {
   dispose() {
     this.want = null;
     this.cur = null;
-    clearInterval(this.timer);
-    clearTimeout(this.idleTimer);
+    window.clearInterval(this.timer);
+    window.clearTimeout(this.idleTimer);
     this.timer = 0;
     if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
     if (this.ctx) this.ctx.close().catch(() => {});
@@ -1705,16 +1710,16 @@ class BirdGame {
         this.acc -= B_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
+    this.raf = window.requestAnimationFrame(this.loop);
     mgMusic.toggleButton(this.wrap, 'music.sound').classList.add('mg-music-corner');
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
     mgMusic.stop();
-    cancelAnimationFrame(this.raf);
+    window.cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onPointer);
     this.wrap.removeEventListener('keydown', this.onKey);
@@ -2326,7 +2331,7 @@ class MergeGame {
     if (!this.restore(ctx.loadState())) this.newGame();
     this.resize();
     mgMusic.play('merge');
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
@@ -2361,7 +2366,7 @@ class MergeGame {
   }
 
   clear() {
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
     this.timer = null;
     this.pending = null;
     this.cells = Array.from({ length: N }, () => Array(N).fill(null));
@@ -2515,13 +2520,13 @@ class MergeGame {
       f.addEventListener('animationend', () => f.remove());
     }
     this.pending = { merged: [...merged], gone };
-    this.timer = setTimeout(() => this.finish(), SLIDE_MS);
+    this.timer = window.setTimeout(() => this.finish(), SLIDE_MS);
   }
 
   /** Ends the slide: removes merged-away tiles, bumps merged ones, adds a new tile. */
   finish() {
     if (!this.pending) return;
-    clearTimeout(this.timer);
+    window.clearTimeout(this.timer);
     this.timer = null;
     const { merged, gone } = this.pending;
     this.pending = null;
@@ -3141,7 +3146,7 @@ class MotoGame {
 
     this.showLevels();
     mgMusic.play('moto');
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
@@ -3245,7 +3250,7 @@ class MotoGame {
   /* ----- riding ----- */
 
   stopRide() {
-    cancelAnimationFrame(this.raf);
+    window.cancelAnimationFrame(this.raf);
     this.raf = 0;
     if (this.ro) this.ro.disconnect();
     this.ro = null;
@@ -3314,9 +3319,9 @@ class MotoGame {
         this.acc -= M.STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(loop);
+      this.raf = window.requestAnimationFrame(loop);
     };
-    this.raf = requestAnimationFrame(loop);
+    this.raf = window.requestAnimationFrame(loop);
   }
 
   buildPad() {
@@ -3538,8 +3543,6 @@ class MotoGame {
     const halfH = this.ch / 2 / scale;
     const left = this.cam.x - halfW;
     const right = this.cam.x + halfW;
-    const top = this.cam.y - halfH;
-    const bottom = this.cam.y + halfH;
 
     const jx = (Math.random() - 0.5) * 12 * this.shake;
     const jy = (Math.random() - 0.5) * 12 * this.shake;
@@ -4538,7 +4541,7 @@ class SweetsGame {
     this.wrap.addEventListener('keydown', this.onKey);
     this.showLevels();
     mgMusic.play('sweets');
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
@@ -4646,7 +4649,7 @@ class SweetsGame {
     layout();
     this.mapRo = new ResizeObserver(layout);
     this.mapRo.observe(map);
-    if (current && current.scrollIntoView) setTimeout(() => current.isConnected && current.scrollIntoView({ block: 'center' }), 0);
+    if (current && current.scrollIntoView) window.setTimeout(() => current.isConnected && current.scrollIntoView({ block: 'center' }), 0);
   }
 
   /* ----- playing ----- */
@@ -4655,7 +4658,7 @@ class SweetsGame {
     if (this.mapRo) this.mapRo.disconnect();
     this.mapRo = null;
     this.token++;
-    clearTimeout(this.hintTimer);
+    window.clearTimeout(this.hintTimer);
     if (this.ro) this.ro.disconnect();
     this.ro = null;
     this.game = null;
@@ -4968,7 +4971,7 @@ class SweetsGame {
   /* ----- animation ----- */
 
   async animate(steps, token) {
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const wait = (ms) => new Promise((r) => window.setTimeout(r, ms));
     for (const st of steps) {
       if (token !== this.token) return;
       if (st.type === 'swap') {
@@ -5009,7 +5012,7 @@ class SweetsGame {
       if (!r) continue;
       this.els.delete(c.id);
       r.el.classList.add('is-gone');
-      setTimeout(() => r.el.remove(), 280);
+      window.setTimeout(() => r.el.remove(), 280);
       this.burst(c.x, c.y, c.color, many ? 2 : 5);
     }
     for (const s of st.stones) {
@@ -5040,7 +5043,7 @@ class SweetsGame {
   showFall(st) {
     let longest = 0;
     const ms = (d) => 110 + 55 * d;
-    const land = (id, d) => setTimeout(() => this.squash(id, 'is-land'), ms(d) - 10);
+    const land = (id, d) => window.setTimeout(() => this.squash(id, 'is-land'), ms(d) - 10);
     for (const m of st.moves) {
       const d = m.y - m.from;
       this.place(m.id, m.x, m.y, ms(d));
@@ -5062,7 +5065,7 @@ class SweetsGame {
     const e = el('div', cls, this.fx);
     e.style.setProperty('--x', x);
     e.style.setProperty('--y', y);
-    setTimeout(() => e.remove(), life);
+    window.setTimeout(() => e.remove(), life);
     return e;
   }
 
@@ -5117,7 +5120,7 @@ class SweetsGame {
   rainbowFx(from, targets) {
     this.fxAt('mg4-ring is-rainbow', from.x, from.y, 650);
     const svg = svgEl('svg', { class: 'mg4-bolts', viewBox: `0 0 ${SW} ${SH}`, preserveAspectRatio: 'none' }, this.fx);
-    setTimeout(() => svg.remove(), 600);
+    window.setTimeout(() => svg.remove(), 600);
     const x0 = from.x + 0.5;
     const y0 = from.y + 0.5;
     targets.slice(0, 40).forEach((k, i) => {
@@ -5149,7 +5152,7 @@ class SweetsGame {
       e.style.setProperty('--rot', Math.round(Math.random() * 900 - 450) + 'deg');
       e.style.animationDelay = Math.round(Math.random() * 400) + 'ms';
       e.style.animationDuration = 1100 + Math.round(Math.random() * 700) + 'ms';
-      setTimeout(() => e.remove(), 2600);
+      window.setTimeout(() => e.remove(), 2600);
     }
   }
 
@@ -5160,14 +5163,14 @@ class SweetsGame {
 
   toast(text) {
     const e = el('div', 'mg4-toast', this.fx, text);
-    setTimeout(() => e.remove(), 1100);
+    window.setTimeout(() => e.remove(), 1100);
   }
 
   /* ----- hints ----- */
 
   scheduleHint() {
-    clearTimeout(this.hintTimer);
-    this.hintTimer = setTimeout(() => {
+    window.clearTimeout(this.hintTimer);
+    this.hintTimer = window.setTimeout(() => {
       if (!this.game || this.busy || this.game.result) return;
       const m = this.game.findMove();
       if (!m) return;
@@ -5180,7 +5183,7 @@ class SweetsGame {
   }
 
   clearHint() {
-    clearTimeout(this.hintTimer);
+    window.clearTimeout(this.hintTimer);
     if (!this.hint) return;
     for (const c of this.hint) {
       const r = this.pieceEl(c);
@@ -5496,7 +5499,7 @@ class QuizGame {
         el('div', 'mg5-loading mg6-loading', this.wrap, t('quiz.noSupport'));
       }
     );
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
@@ -5507,7 +5510,7 @@ class QuizGame {
   }
 
   later(ms, fn) {
-    this.timers.push(setTimeout(fn, ms));
+    this.timers.push(window.setTimeout(fn, ms));
   }
 
   /** Shown question indexes per difficulty, kept until every question of that level has been shown. */
@@ -6130,7 +6133,7 @@ class FlagsGame {
         el('div', 'mg6-loading', this.wrap, t('flags.noSupport'));
       }
     );
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
@@ -6146,7 +6149,7 @@ class FlagsGame {
   }
 
   later(ms, fn) {
-    this.timers.push(setTimeout(fn, ms));
+    this.timers.push(window.setTimeout(fn, ms));
   }
 
   save() {
@@ -6365,12 +6368,12 @@ class FlagsGame {
     if (g.mode === 'marathon') {
       const limit = this.timeLimit();
       const bar = this.timerBar;
-      bar.style.transition = 'none';
-      bar.style.width = '100%';
-      bar.classList.remove('is-low');
+      bar.style.transition = '';
+      bar.style.width = '';
+      bar.classList.remove('is-low', 'is-running');
       void bar.offsetWidth;
       bar.style.transition = 'width ' + limit + 'ms linear';
-      bar.style.width = '0%';
+      bar.classList.add('is-running');
       this.later(limit * 0.7, () => bar.classList.add('is-low'));
       this.later(limit, () => this.pick(-1));
     }
@@ -6413,7 +6416,7 @@ class FlagsGame {
     const ok = i === right;
     const bar = this.timerBar;
     bar.style.width = getComputedStyle(bar).width;
-    bar.style.transition = 'none';
+    bar.style.transition = '';
 
     this.optEls.forEach((b) => (b.disabled = true));
     this.optEls[right].classList.add('is-right');
@@ -6472,7 +6475,7 @@ class FlagsGame {
       p.style.background = colors[k % colors.length];
       p.style.setProperty('--dx', Math.cos(a) * d + 'px');
       p.style.setProperty('--dy', Math.sin(a) * d - 20 + 'px');
-      setTimeout(() => p.remove(), 800);
+      window.setTimeout(() => p.remove(), 800);
     }
   }
 
@@ -6586,24 +6589,6 @@ class FlagsGame {
       [t('flags.learn'), () => this.continents()],
     ]);
   }
-}
-
-/* ---------- posters for the home page (original cartoon art, SVG) ---------- */
-
-function posterBooks(x, yBottom, n, flip) {
-  const colors = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac'];
-  let out = '';
-  let y = yBottom;
-  for (let i = 0; i < n; i++) {
-    const h = 11 + ((i * 7) % 6);
-    const inset = (i * 5) % 7;
-    const c = colors[(i * 3 + (flip ? 2 : 0)) % colors.length];
-    const by = flip ? y : y - h;
-    out += `<rect x="${x + inset}" y="${by}" width="${46 - inset}" height="${h}" rx="2" fill="${c}" stroke="#2b2b40" stroke-width="2"/>`;
-    out += `<rect x="${x + inset + 14}" y="${by + h * 0.3}" width="14" height="${h * 0.4}" rx="1" fill="#fff" opacity=".6"/>`;
-    y = flip ? y + h : y - h;
-  }
-  return out;
 }
 
 /* ---------- game: Ракетный ранец (jetpack runner) ---------- */
@@ -6770,15 +6755,15 @@ class JetGame {
         this.acc -= J_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    this.raf = window.requestAnimationFrame(this.loop);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
     mgMusic.stop();
-    cancelAnimationFrame(this.raf);
+    window.cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.canvas.removeEventListener('pointerdown', this.onDown);
     this.canvas.removeEventListener('pointerup', this.onUp);
@@ -8479,7 +8464,6 @@ class JetGame {
     g.scale(0.5, 0.5);
     const skin = '#e2a37a';
     const skinLine = '#7a4a2c';
-    const olive = '#6f7d4a';
     const oliveDark = '#353d22';
     // rocket pack
     for (const px of [-44, -28]) {
@@ -9409,15 +9393,15 @@ class DiscoGame {
         this.acc -= D_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    this.raf = window.requestAnimationFrame(this.loop);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
     mgMusic.stop();
-    cancelAnimationFrame(this.raf);
+    window.cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.wrap.removeEventListener('keydown', this.onKey);
     this.wrap.removeEventListener('keyup', this.onKeyUp);
@@ -11086,14 +11070,14 @@ class DashGame {
         this.acc -= DASH_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    this.raf = window.requestAnimationFrame(this.loop);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
-    cancelAnimationFrame(this.raf);
+    window.cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     const m = nMusic();
     if (m) m.stop();
@@ -11239,7 +11223,7 @@ class DashGame {
       }
       this.persist();
     }
-    setTimeout(() => {
+    window.setTimeout(() => {
       if (this.state === 'win') this.showWin(first);
     }, 900);
   }
@@ -12324,11 +12308,11 @@ class PinballGame {
         this.acc -= PB_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
+    this.raf = window.requestAnimationFrame(this.loop);
     mgMusic.play('pinball');
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   /** The first ball in play; more than one only during a multiball. */
@@ -12346,9 +12330,9 @@ class PinballGame {
 
   destroy() {
     mgMusic.stop();
-    cancelAnimationFrame(this.raf);
-    clearTimeout(this.overTimer);
-    clearTimeout(this.extraTimer);
+    window.cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.overTimer);
+    window.clearTimeout(this.extraTimer);
     this.ro.disconnect();
     if ((this.state === 'play' || this.state === 'drain') && this.score > this.best) this.ctx.saveBest(this.score);
     this.canvas.removeEventListener('pointerdown', this.onDown);
@@ -12571,8 +12555,8 @@ class PinballGame {
     this.confetti(PB_WHEEL[0], PB_WHEEL[1], 60);
     if (this.done % 3 === 0) {
       this.extraLit = true;
-      clearTimeout(this.extraTimer);
-      this.extraTimer = setTimeout(() => {
+      window.clearTimeout(this.extraTimer);
+      this.extraTimer = window.setTimeout(() => {
         if (this.state === 'play' && this.extraLit) this.say(t('pinball.m.extraLit'), t('pinball.mn.saucer'), 2.2);
       }, 2700);
     }
@@ -12656,7 +12640,7 @@ class PinballGame {
     }
     this.syncInput();
     this.say(t('pinball.over'), nf(this.score), 99);
-    this.overTimer = setTimeout(() => {
+    this.overTimer = window.setTimeout(() => {
       if (this.state === 'over') this.showOver();
     }, 1400);
   }
@@ -13851,7 +13835,7 @@ class PinballGame {
       const sub = { t: m.b ? up(m.b) : nf(this.score), y: 33, h: 10 };
       if (!on) return [sub];
       if (this.dmdFits(head, 17)) return [{ t: head, y: 6, h: 19 }, sub];
-      const words = head.split(/(?<=-)|\s+/);
+      const words = head.replace(/-(?=\S)/g, '- ').split(/\s+/);
       const cut = Math.max(1, Math.ceil(words.length / 2));
       const part = (a) => a.join(' ').replace(/- /g, '-');
       return [{ t: part(words.slice(0, cut)), y: 2, h: 13 }, { t: part(words.slice(cut)), y: 17, h: 13 }, sub];
@@ -14807,13 +14791,6 @@ function tpGap(a, b) {
   return ((a.w + b.w) * TP_D) / 2;
 }
 
-function tpWave(x0, x1, y, amp, per, ph) {
-  const pts = [];
-  const dir = x1 > x0 ? 1 : -1;
-  for (let x = x0; dir > 0 ? x <= x1 : x >= x1; x += dir * 4) pts.push([x, y + amp * Math.sin((x - x0) / per + ph)]);
-  return pts;
-}
-
 /** Adds points along the straight runs, so that a displacement can bend them. */
 function tpDense(pts) {
   const out = [pts[0]];
@@ -15276,15 +15253,15 @@ class TempleGame {
         this.acc -= TP_STEP;
       }
       this.draw();
-      this.raf = requestAnimationFrame(this.loop);
+      this.raf = window.requestAnimationFrame(this.loop);
     };
-    this.raf = requestAnimationFrame(this.loop);
-    setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
+    this.raf = window.requestAnimationFrame(this.loop);
+    window.setTimeout(() => this.wrap.focus({ preventScroll: true }), 0);
   }
 
   destroy() {
-    cancelAnimationFrame(this.raf);
-    clearTimeout(this.panelTimer);
+    window.cancelAnimationFrame(this.raf);
+    window.clearTimeout(this.panelTimer);
     this.ro.disconnect();
     const m = tpMusic();
     if (m) m.stop();
@@ -15360,7 +15337,7 @@ class TempleGame {
   }
 
   startLevel(i) {
-    clearTimeout(this.panelTimer);
+    window.clearTimeout(this.panelTimer);
     this.setLevel(i);
     this.score = 0;
     this.shots = [];
@@ -15460,7 +15437,7 @@ class TempleGame {
       const v = 80 + Math.random() * 260;
       this.parts.push({ x: this.owl.x, y: this.owl.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: 0, max: 0.9 + Math.random() * 0.8, col: TP_COLORS[i % this.lv.n].hi, s: 2 + Math.random() * 3, g: 220 });
     }
-    this.panelTimer = setTimeout(() => {
+    this.panelTimer = window.setTimeout(() => {
       if (this.state === 'win') this.showWin(stars, bonus, newBest);
     }, 900);
   }
@@ -15527,7 +15504,7 @@ class TempleGame {
   }
 
   showMenu() {
-    clearTimeout(this.panelTimer);
+    window.clearTimeout(this.panelTimer);
     this.state = 'menu';
     this.shots = [];
     for (const tr of this.tracks) tr.balls = [];
@@ -16998,6 +16975,9 @@ function formatBest(game, n) {
 
 /* ---------- view ---------- */
 
+/** Voluntary donations; the same link is in manifest.json (fundingUrl) and README.md. */
+const SUPPORT_URL = 'https://donatello.to/denlev';
+
 class MiniGamesView extends ItemView {
   constructor(leaf, plugin) {
     super(leaf);
@@ -17077,6 +17057,13 @@ class MiniGamesView extends ItemView {
     const body = el('div', 'mg-card-body', soon);
     el('div', 'mg-card-name', body, t('app.soon'));
     el('div', 'mg-card-desc', body, t('app.soonDesc'));
+
+    const support = el('a', 'mg-support', root);
+    support.href = SUPPORT_URL;
+    support.target = '_blank';
+    support.rel = 'noopener';
+    setIcon(el('span', 'mg-support-icon', support), 'heart');
+    el('span', null, support, t('app.support'));
   }
 
   showGame(game) {
@@ -17161,8 +17148,8 @@ class MiniGamesPlugin extends Plugin {
 
   /** Games save after every move; batch the writes so data.json isn't rewritten each time. */
   requestSave() {
-    clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => {
+    window.clearTimeout(this.saveTimer);
+    this.saveTimer = window.setTimeout(() => {
       this.saveTimer = null;
       this.saveData(this.data);
     }, 500);
@@ -17171,7 +17158,7 @@ class MiniGamesPlugin extends Plugin {
   onunload() {
     mgMusic.dispose();
     if (this.saveTimer) {
-      clearTimeout(this.saveTimer);
+      window.clearTimeout(this.saveTimer);
       this.saveData(this.data);
     }
   }
