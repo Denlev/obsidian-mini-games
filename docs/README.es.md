@@ -33,7 +33,7 @@ Descarga `manifest.json`, `main.js` y `styles.css` de la [última versión](http
 
 ## Cómo jugar
 
-1. Pulsa el icono del mando en la barra lateral o ejecuta **Abrir minijuegos** desde la paleta de comandos.
+1. Pulsa **Cmd+P** (**Ctrl+P** en Windows y Linux), escribe **Mini Games** y pulsa Intro. También puedes pulsar el icono del mando en la barra lateral.
 2. Elige un juego. Los controles aparecen debajo del área de juego.
 3. Pulsa Esc o **Todos los juegos** para volver al inicio.
 

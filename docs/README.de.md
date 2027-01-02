@@ -33,7 +33,7 @@ Lade `manifest.json`, `main.js` und `styles.css` aus dem [neuesten Release](http
 
 ## So spielst du
 
-1. Klicke auf das Gamepad-Symbol in der Seitenleiste oder führe **Minispiele öffnen** in der Befehlspalette aus.
+1. Drücke **Cmd+P** (**Strg+P** unter Windows und Linux), gib **Mini Games** ein und drücke Enter. Oder klicke auf das Gamepad-Symbol in der Seitenleiste.
 2. Wähle ein Spiel. Die Steuerung steht unter dem Spielfeld.
 3. Mit Esc oder **Alle Spiele** kommst du zurück zur Startseite.
 

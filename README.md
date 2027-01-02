@@ -33,7 +33,7 @@ Download `manifest.json`, `main.js`, and `styles.css` from the [latest release](
 
 ## How to play
 
-1. Click the gamepad icon in the ribbon, or run **Open mini games** from the command palette.
+1. Press **Cmd+P** (**Ctrl+P** on Windows and Linux), type **Mini Games** and press Enter. Or click the gamepad icon in the ribbon.
 2. Choose a game. The controls are shown under the playing field.
 3. Press Esc or **All games** to return to the home page.
 
